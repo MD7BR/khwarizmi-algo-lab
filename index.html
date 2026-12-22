@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl" data-lang="ar">
 <head>
 <meta charset="UTF-8" />
+<meta name="theme-color" content="#14110f" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>CPCS 324 · Algorithms II — Al-Khwarizmi Brass Drafting Workshop</title>
 <link rel="stylesheet" href="workshop.css" />
@@ -117,8 +119,8 @@
   <section class="hero-stage">
     <div class="hero-copy">
       <div class="hero-meta">
-        <span data-en-only>KAU · FCIT · Final Exam: Thu Dec 24, 13:30</span>
-        <span data-ar-only>جامعة الملك عبدالعزيز · اختبار الفاينل: الخميس 24 ديسمبر · 1:30 ظهرا</span>
+        <span data-en-only>CPCS 324 · Final Exam: Thu Dec 24, 13:30</span>
+        <span data-ar-only>CPCS 324 · اختبار الفاينل: الخميس 24 ديسمبر · 1:30 ظهرا</span>
       </div>
       <h1 data-en-only>CPCS 324 · Design and Analysis of Algorithms</h1>
       <h1 data-ar-only>مقرر <bdi dir="ltr">CPCS 324</bdi> · تصميم وتحليل الخوارزميات</h1>
@@ -337,5 +339,6 @@
     if (e.key === 'l' || e.key === 'L') setLang(document.documentElement.getAttribute('data-lang') === 'en' ? 'ar' : 'en');
   });
 </script>
+<script src="workshop-ui.js"></script>
 </body>
 </html>
