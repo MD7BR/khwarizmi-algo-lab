@@ -1150,3 +1150,87 @@ code {
   margin-inline-start: 8px;
 }
 
+/* ==========================================================================
+   TOUCH DRAG FIX (Android / iPhone / iPad) — Stop Page Scroll on Draggables
+   ========================================================================== */
+[draggable="true"],
+.is-draggable,
+.cs-tile.active-src,
+.key-chip.current,
+.hp-pattern-strip.draggable {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.touch-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  padding: 8px 14px;
+  border-radius: var(--r-ctrl);
+  background: var(--brass-bright);
+  color: var(--walnut-950);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%) scale(1.05);
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   BATTLE MODE (باتل) — Arabic Demos + Algorithm Steps Only (Ch 06 Keeps Theory)
+   ========================================================================== */
+.lang-btn[data-set-lang="battle"][aria-pressed="true"] {
+  background: var(--brass-bright);
+  color: var(--walnut-950);
+}
+.battle-banner {
+  display: none;
+  background: rgba(216, 166, 66, 0.12);
+  border: 1px solid rgba(216, 166, 66, 0.45);
+  border-inline-start: 4px solid var(--brass-bright);
+  border-radius: var(--r-ctrl);
+  padding: 10px 16px;
+  margin-block-end: 18px;
+  font-size: 0.88rem;
+  color: var(--chalk-primary);
+}
+html[data-battle="1"] .battle-banner { display: block; }
+
+/* In Battle Mode on chapters Ch 00–05: hide theory prose/fluff, keep demos + steps + formulas */
+html[data-battle="1"]:not([data-chapter="ch06"]) .hero-art,
+html[data-battle="1"]:not([data-chapter="ch06"]) .hero-copy p,
+html[data-battle="1"]:not([data-chapter="ch06"]) .intuition-panel,
+html[data-battle="1"]:not([data-chapter="ch06"]) .derive-box,
+html[data-battle="1"]:not([data-chapter="ch06"]) #sec-practice {
+  display: none !important;
+}
+html[data-battle="1"]:not([data-chapter="ch06"]) .hero-stage {
+  grid-template-columns: 1fr;
+  min-height: auto;
+}
+html[data-battle="1"]:not([data-chapter="ch06"]) .hero-copy {
+  padding: 20px 24px;
+}
+html[data-battle="1"]:not([data-chapter="ch06"]) .sheet {
+  padding: 20px 22px;
+  margin-block-end: 18px;
+}
+/* Compact visual-only keep: on Ch 00–05 keep formula sheets, kinetic stages, and cards that contain steps/tables */
+html[data-battle="1"]:not([data-chapter="ch06"]) .sub-card:not(:has(ol)):not(:has(table)):not(:has(pre)) {
+  display: none !important;
+}
+/* On Ch 06 (P / NP / NP-Complete): keep ALL essential theory + Venn demo + Fall 2025 Final */
+html[data-battle="1"][data-chapter="ch06"] .hero-art {
+  display: none !important;
+}
+html[data-battle="1"][data-chapter="ch06"] .hero-stage {
+  grid-template-columns: 1fr;
+  min-height: auto;
+}
+

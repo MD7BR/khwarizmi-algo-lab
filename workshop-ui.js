@@ -12,22 +12,153 @@
   const getLang = () => document.documentElement.getAttribute('data-lang') || 'ar';
   const t = (en, ar) => (getLang() === 'ar' ? ar : en);
 
-  /* ==================== 1. PERSISTENT LANGUAGE MEMORY ==================== */
-  const savedLang = localStorage.getItem(LANG_KEY);
-  if (savedLang === 'en' || savedLang === 'ar') {
-    const targetBtn = document.querySelector('.lang-btn[data-set-lang="' + savedLang + '"]');
-    if (targetBtn && getLang() !== savedLang) {
-      targetBtn.click();
-    }
+  /* Tag current chapter on <html> so CSS knows when on Ch 06 (P/NP exception) */
+  const curPath = window.location.pathname;
+  const curChMatch = curPath.match(/ch0[0-6]/);
+  if (curChMatch) {
+    document.documentElement.setAttribute('data-chapter', curChMatch[0]);
+  } else if (curPath.includes('exam-simulator')) {
+    document.documentElement.setAttribute('data-chapter', 'exam');
+  } else {
+    document.documentElement.setAttribute('data-chapter', 'index');
   }
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      localStorage.setItem(LANG_KEY, btn.dataset.setLang);
+
+  /* ==================== 1. LANGUAGE SWITCHER + BATTLE MODE (باتل) + PERSISTENCE ==================== */
+  const langSwitch = document.querySelector('.lang-switch');
+  let battleBtn = null;
+  if (langSwitch && !langSwitch.querySelector('[data-set-lang="battle"]')) {
+    battleBtn = document.createElement('button');
+    battleBtn.type = 'button';
+    battleBtn.className = 'lang-btn';
+    battleBtn.setAttribute('data-set-lang', 'battle');
+    battleBtn.setAttribute('aria-pressed', 'false');
+    battleBtn.setAttribute('title', 'وضع الباتل: الأجهزة التفاعلية وخطوات الخوارزمية فقط');
+    battleBtn.textContent = 'باتل';
+    langSwitch.appendChild(battleBtn);
+  }
+
+  function applyMode(mode) {
+    const isBattle = mode === 'battle';
+    const lang = mode === 'en' ? 'en' : 'ar';
+    document.documentElement.setAttribute('data-lang', lang);
+    document.documentElement.setAttribute('lang', lang);
+    document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    if (isBattle) {
+      document.documentElement.setAttribute('data-battle', '1');
+    } else {
+      document.documentElement.removeAttribute('data-battle');
+    }
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.setLang === mode));
     });
-  });
-  window.addEventListener('workshop:lang', e => {
-    if (e.detail === 'en' || e.detail === 'ar') localStorage.setItem(LANG_KEY, e.detail);
-  });
+    try { localStorage.setItem(LANG_KEY, mode); } catch {}
+    window.dispatchEvent(new CustomEvent('workshop:lang', { detail: lang }));
+  }
+
+  // Capture clicks on ALL 3 buttons (عربي / English / باتل) before page listeners
+  if (langSwitch) {
+    langSwitch.addEventListener('click', e => {
+      const btn = e.target.closest('.lang-btn');
+      if (!btn) return;
+      const mode = btn.dataset.setLang;
+      if (mode === 'battle' || mode === 'ar' || mode === 'en') {
+        e.stopImmediatePropagation();
+        applyMode(mode);
+      }
+    }, true);
+  }
+
+  const savedLang = localStorage.getItem(LANG_KEY);
+  if (savedLang === 'en' || savedLang === 'ar' || savedLang === 'battle') {
+    applyMode(savedLang);
+  }
+
+  // Inject compact Battle Mode banner inside <main>
+  const battleMain = document.querySelector('main.page-wrap');
+  if (battleMain && !battleMain.querySelector('.battle-banner')) {
+    const bb = document.createElement('div');
+    bb.className = 'battle-banner';
+    const isCh06 = document.documentElement.getAttribute('data-chapter') === 'ch06';
+    bb.innerHTML = isCh06
+      ? '<strong>وضع الباتل (P / NP):</strong> هذا الفصل محتفظ بالنظري المطلوب للامتحان مع مصنف <bdi dir="ltr">Venn</bdi> التفاعلي وحل الفاينل.'
+      : '<strong>وضع الباتل نشط:</strong> تم إخفاء الشرح المطوّل وإبقاء القوانين وخطوات الخوارزمية والأجهزة التفاعلية فقط (فصل <bdi dir="ltr">P/NP</bdi> يحتفظ بالنظري المطلوب للامتحان).';
+    battleMain.insertBefore(bb, battleMain.firstChild);
+  }
+
+  /* ==================== 1b. ANDROID / PHONE / TABLET TOUCH DRAG SHIM ==================== */
+  (function initTouchDragShim() {
+    let dragEl = null;
+    let ghostEl = null;
+    let lastHover = null;
+    let startX = 0, startY = 0, moved = false;
+
+    function findDropTarget(el) {
+      if (!el) return null;
+      return el.closest('.cs-tile.drop-slot, .hash-bucket, #zone-p, #zone-npc, #zone-nphard, [data-zone]');
+    }
+
+    document.addEventListener('touchstart', e => {
+      const target = e.target.closest('[draggable="true"], .is-draggable');
+      if (!target || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      dragEl = target;
+      startX = touch.clientX;
+      startY = touch.clientY;
+      moved = false;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', e => {
+      if (!dragEl || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) > 8) {
+        moved = true;
+        // Select the item cleanly first (so click-to-place targets know what's selected)
+        dragEl.click();
+        ghostEl = document.createElement('div');
+        ghostEl.className = 'touch-drag-ghost';
+        ghostEl.textContent = (dragEl.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 28);
+        document.body.appendChild(ghostEl);
+      }
+      if (moved) {
+        e.preventDefault(); // Stop Android/iPad page scrolling while dragging!
+        if (ghostEl) {
+          ghostEl.style.left = touch.clientX + 'px';
+          ghostEl.style.top = touch.clientY + 'px';
+        }
+        const under = document.elementFromPoint(touch.clientX, touch.clientY);
+        const drop = findDropTarget(under);
+        if (lastHover && lastHover !== drop) lastHover.classList.remove('drop-hover');
+        if (drop) {
+          drop.classList.add('drop-hover');
+          lastHover = drop;
+        } else {
+          lastHover = null;
+        }
+      }
+    }, { passive: false });
+
+    function endTouch(e) {
+      if (!dragEl) return;
+      if (lastHover) lastHover.classList.remove('drop-hover');
+      if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+      if (moved && e.changedTouches && e.changedTouches.length) {
+        const touch = e.changedTouches[0];
+        const under = document.elementFromPoint(touch.clientX, touch.clientY);
+        const drop = findDropTarget(under);
+        if (drop) {
+          // Dispatch click on the drop zone so Counting Sort / Hashing / Venn all place cleanly!
+          drop.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        }
+      }
+      dragEl = null;
+      lastHover = null;
+      moved = false;
+    }
+    document.addEventListener('touchend', endTouch, { passive: true });
+    document.addEventListener('touchcancel', endTouch, { passive: true });
+  })();
 
   /* ==================== 2. MOBILE / iPAD TAP-TO-INSPECT TOOLTIPS ==================== */
   let activeTipTarget = null;
