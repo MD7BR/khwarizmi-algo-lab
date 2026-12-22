@@ -32,8 +32,8 @@
     battleBtn.className = 'lang-btn';
     battleBtn.setAttribute('data-set-lang', 'battle');
     battleBtn.setAttribute('aria-pressed', 'false');
-    battleBtn.setAttribute('title', 'وضع الباتل: الأجهزة التفاعلية وخطوات الخوارزمية فقط');
-    battleBtn.textContent = 'باتل';
+    battleBtn.setAttribute('title', 'وضع الزبدة: الأجهزة التفاعلية وخطوات الخوارزمية فقط');
+    battleBtn.textContent = 'الزبدة';
     langSwitch.appendChild(battleBtn);
   }
 
@@ -80,8 +80,8 @@
     bb.className = 'battle-banner';
     const isCh06 = document.documentElement.getAttribute('data-chapter') === 'ch06';
     bb.innerHTML = isCh06
-      ? '<strong>وضع الباتل (P / NP):</strong> هذا الفصل محتفظ بالنظري المطلوب للامتحان مع مصنف <bdi dir="ltr">Venn</bdi> التفاعلي وحل الفاينل.'
-      : '<strong>وضع الباتل نشط:</strong> تم إخفاء الشرح المطوّل وإبقاء القوانين وخطوات الخوارزمية والأجهزة التفاعلية فقط (فصل <bdi dir="ltr">P/NP</bdi> يحتفظ بالنظري المطلوب للامتحان).';
+      ? '<strong>وضع الزبدة (P / NP):</strong> هذا الفصل محتفظ بالنظري المطلوب للامتحان مع مصنف <bdi dir="ltr">Venn</bdi> التفاعلي وحل الفاينل.'
+      : '<strong>وضع الزبدة نشط:</strong> تم إخفاء الشرح المطوّل وإبقاء القوانين وخطوات الخوارزمية والأجهزة التفاعلية فقط (فصل <bdi dir="ltr">P/NP</bdi> يحتفظ بالنظري المطلوب للامتحان).';
     battleMain.insertBefore(bb, battleMain.firstChild);
   }
 

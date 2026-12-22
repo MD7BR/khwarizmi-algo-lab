@@ -1183,7 +1183,7 @@ code {
 }
 
 /* ==========================================================================
-   BATTLE MODE (باتل) — Arabic Demos + Algorithm Steps Only (Ch 06 Keeps Theory)
+   AL-ZUBDA MODE (الزبدة) — Arabic Demos + Algorithm Steps Only (Ch 06 Keeps Theory)
    ========================================================================== */
 .lang-btn[data-set-lang="battle"][aria-pressed="true"] {
   background: var(--brass-bright);
