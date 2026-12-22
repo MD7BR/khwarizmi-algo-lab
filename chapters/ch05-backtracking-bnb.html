@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CPCS 324 · Chapter 05 — Backtracking &amp; Branch and Bound (Al-Khwarizmi Workshop)</title>
+<link rel="stylesheet" href="../workshop.css" />
+<style>
+  /* Chapter 05 Stage-Specific Styles (Strictly Using Workshop Tokens) */
+  .nq-layout {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 780px) {
+    .nq-layout { grid-template-columns: 1fr; }
+  }
+  .nq-board-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .nq-board {
+    display: grid;
+    grid-template-columns: repeat(4, 54px);
+    grid-template-rows: repeat(4, 54px);
+    border: 2px solid var(--brass-bright);
+    border-radius: var(--r-ctrl);
+    overflow: hidden;
+    position: relative;
+  }
+  .nq-cell {
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    user-select: none;
+    position: relative;
+    transition: background-color 180ms ease;
+  }
+  .nq-cell.light { background: #362e27; }
+  .nq-cell.dark  { background: #231d19; }
+  .nq-cell.active-row { box-shadow: inset 0 0 0 1.5px rgba(216, 166, 66, 0.55); cursor: pointer; }
+  .nq-cell.active-row:hover { background: rgba(216, 166, 66, 0.2); }
+  .nq-cell.has-queen { color: var(--brass-bright); }
+  .nq-cell.solved { background: rgba(73, 179, 136, 0.25); color: var(--verdigris-bright); }
+  .nq-cell.conflict { background: rgba(224, 99, 83, 0.34); color: var(--vermilion-bright); }
+  .nq-coord {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--chalk-muted);
+  }
+  .nq-tree-svg, .bnb-tree-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Branch & Bound Assignment Layout */
+  .bnb-layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .bnb-layout { grid-template-columns: 1fr; }
+  }
+  .bnb-mat {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+  .bnb-mat th, .bnb-mat td {
+    border: 1px solid var(--walnut-line);
+    padding: 7px 8px;
+    text-align: center;
+    color: var(--chalk-primary);
+  }
+  .bnb-mat th { background: var(--walnut-800); color: var(--brass-bright); }
+  .bnb-mat td.picked {
+    background: rgba(73, 179, 136, 0.28);
+    color: #fff;
+    font-weight: 700;
+    border-color: var(--verdigris-bright);
+  }
+  .bnb-mat td.blocked {
+    opacity: 0.3;
+  }
+  .bnb-mat td.row-min {
+    background: rgba(91, 155, 213, 0.18);
+    color: var(--lapis-bright);
+    font-weight: 700;
+  }
+  .bnb-node { cursor: default; }
+  .bnb-node.clickable { cursor: pointer; }
+  .bnb-node.clickable:hover rect { stroke: var(--brass-bright); stroke-width: 2.6; }
+</style>
+</head>
+<body>
+
+<div id="floating-tip" hidden></div>
+
+<!-- QUIET WORKBENCH NAVIGATION -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">A2</span>
+    <span data-en-only>CPCS 324 · Algorithms Workshop</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 324</bdi> · ورشة الخوارزميات</span>
+  </div>
+
+  <nav class="topbar-links" aria-label="Chapter navigation">
+    <a class="nav-link" href="../index.html"><span data-en-only>Course Map</span><span data-ar-only>خريطة المقرر</span></a>
+    <a class="nav-link" href="ch00-algorithm-analysis.html"><span data-en-only>00 · Analysis</span><span data-ar-only>00 · تحليل الخوارزميات</span></a>
+    <a class="nav-link" href="ch01-time-space-tradeoffs.html"><span data-en-only>01 · Trade-Offs</span><span data-ar-only>01 · الوقت والمساحة</span></a>
+    <a class="nav-link" href="ch02-dynamic-programming.html"><span data-en-only>02 · DP</span><span data-ar-only>02 · البرمجة الديناميكية</span></a>
+    <a class="nav-link" href="ch03-greedy.html"><span data-en-only>03 · Greedy</span><span data-ar-only>03 · الخوارزميات الجشعة</span></a>
+    <a class="nav-link" href="ch04-iterative-improvement.html"><span data-en-only>04 · Iterative</span><span data-ar-only>04 · التحسين التكراري</span></a>
+    <a class="nav-link active" href="ch05-backtracking-bnb.html"><span data-en-only>05 · Backtracking &amp; B&amp;B</span><span data-ar-only>05 · التراجع والتحديد</span></a>
+    <a class="nav-link" href="ch06-p-np-final-exam.html"><span data-en-only>06 · P/NP &amp; Final</span><span data-ar-only>06 · <bdi dir="ltr">P</bdi> و <bdi dir="ltr">NP</bdi> والفاينل</span></a>
+    <a class="nav-link" href="exam-simulator.html"><span data-en-only>Exam Simulator</span><span data-ar-only>محاكي الفاينل</span></a>
+  </nav>
+
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+
+  <!-- ASYMMETRIC HERO SCENE -->
+  <section class="hero-stage">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span data-en-only>Decks 25 &amp; 26 · Coping with NP-Hard Problems</span>
+        <span data-ar-only>سلايدات 25 و 26 · التعامل مع المسائل الصعبة <bdi dir="ltr">NP-Hard</bdi></span>
+      </div>
+
+      <h1 data-en-only>Backtracking &amp; Branch and Bound</h1>
+      <h1 data-ar-only>التراجع <bdi dir="ltr">Backtracking</bdi> والتفرع والتحديد <bdi dir="ltr">Branch &amp; Bound</bdi></h1>
+
+      <p data-en-only>When polynomial-time algorithms don't exist, build solutions one component at a time in a State-Space Tree and prune dead branches early. Place 4-Queens with live conflict detection and prune Assignment branches using Best-First lower bounds.</p>
+      <p data-ar-only>لما ما يكون في خوارزمية سريعة بوقت كثير حدود، نبني الحل قطعة قطعة داخل شجرة حالات (<bdi dir="ltr">State-Space Tree</bdi>) ونقص الفروع الميتة بدري. جرّب مسألة 4 ملكات بيدك وشوف التراجع، وقص فروع مسألة التعيين بـ <bdi dir="ltr">Branch &amp; Bound</bdi>.</p>
+
+      <div class="hero-actions">
+        <a class="btn-primary" href="#sec-nqueens">
+          <span data-en-only>Start with 4-Queens Board</span>
+          <span data-ar-only>ابدأ برقعة 4 ملكات</span>
+          <svg class="icon-dir" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </a>
+        <a class="btn-secondary" href="#sec-assignment">
+          <span data-en-only>Jump to Branch &amp; Bound Tree</span>
+          <span data-ar-only>روح لشجرة <bdi dir="ltr">Branch &amp; Bound</bdi></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Custom Studio-Drafted Pruned State-Space Tree SVG (Zero Text) -->
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="brassNode05" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#e8c36a"/>
+            <stop offset="60%" stop-color="#b5801e"/>
+            <stop offset="100%" stop-color="#6b4a11"/>
+          </radialGradient>
+        </defs>
+        <!-- Tree Edges -->
+        <g stroke-width="2.5" fill="none">
+          <line x1="210" y1="54" x2="112" y2="146" stroke="#786c5e" stroke-dasharray="5 5"/>
+          <line x1="210" y1="54" x2="210" y2="146" stroke="#d8a642" stroke-width="3.5"/>
+          <line x1="210" y1="54" x2="310" y2="146" stroke="#786c5e" stroke-dasharray="5 5"/>
+
+          <line x1="210" y1="146" x2="148" y2="246" stroke="#49b388" stroke-width="3.5"/>
+          <line x1="210" y1="146" x2="274" y2="246" stroke="#786c5e" stroke-dasharray="5 5"/>
+        </g>
+
+        <!-- Root -->
+        <circle cx="210" cy="54" r="20" fill="#181411" stroke="url(#brassNode05)" stroke-width="4.5"/>
+        <circle cx="210" cy="54" r="6" fill="#d8a642"/>
+
+        <!-- Pruned Left -->
+        <circle cx="112" cy="146" r="18" fill="#181411" stroke="#e06353" stroke-width="3"/>
+        <path d="M104 138 L120 154 M120 138 L104 154" stroke="#e06353" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- Active Middle -->
+        <circle cx="210" cy="146" r="19" fill="#181411" stroke="#d8a642" stroke-width="4"/>
+        <circle cx="210" cy="146" r="6" fill="#d8a642"/>
+
+        <!-- Pruned Right -->
+        <circle cx="310" cy="146" r="18" fill="#181411" stroke="#e06353" stroke-width="3"/>
+        <path d="M302 138 L318 154 M318 138 L302 154" stroke="#e06353" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- Optimal Leaf -->
+        <circle cx="148" cy="246" r="22" fill="#181411" stroke="#49b388" stroke-width="4.5"/>
+        <path d="M139 246 L145 252 L158 239" fill="none" stroke="#49b388" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Pruned Leaf -->
+        <circle cx="274" cy="246" r="18" fill="#181411" stroke="#e06353" stroke-width="3"/>
+        <path d="M266 238 L282 254 M282 238 L266 254" stroke="#e06353" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SECTION JUMP BAR -->
+  <nav class="section-nav" aria-label="Chapter sections">
+    <a class="section-chip" href="#sec-nqueens"><span class="num">01</span><span data-en-only>Backtracking &amp; 4-Queens</span><span data-ar-only>التراجع و 4 ملكات</span></a>
+    <a class="section-chip" href="#sec-ham-sub"><span class="num">02</span><span data-en-only>Hamiltonian &amp; Subset-Sum</span><span data-ar-only>الدورة الهاميلتونية ومجموع الجزئية</span></a>
+    <a class="section-chip" href="#sec-assignment"><span class="num">03</span><span data-en-only>B&amp;B Assignment Problem</span><span data-ar-only>التفرع والتحديد (التعيين)</span></a>
+    <a class="section-chip" href="#sec-knap-tsp"><span class="num">04</span><span data-en-only>B&amp;B Knapsack &amp; TSP</span><span data-ar-only>الحقيبة و <bdi dir="ltr">TSP</bdi></span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">05</span><span data-en-only>Exam Practice</span><span data-ar-only>تمارين الفاينل</span></a>
+  </nav>
+
+  <!-- ==================== SECTION 01: BACKTRACKING & N-QUEENS (DECK 25) ==================== -->
+  <article class="sheet" id="sec-nqueens">
+    <div class="sheet-header">
+      <h2 data-en-only>01 · Backtracking &amp; The n-Queens Problem</h2>
+      <h2 data-ar-only>01 · التراجع <bdi dir="ltr">Backtracking</bdi> ومسألة <bdi dir="ltr">n-Queens</bdi></h2>
+      <span class="sheet-tag"><span data-en-only>Deck 25 · Slides 1–87</span><span data-ar-only>ملف 25 · سلايدات 1–87</span></span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only><strong>Backtracking</strong> is a smart upgrade to Exhaustive Search. It builds a <strong>State-Space Tree</strong> in <strong>Depth-First Search (DFS)</strong> order, adding one component at a time. If a partial node can still lead to a valid answer, it is <strong>Promising</strong>; if it violates a constraint, it is <strong>Non-Promising</strong> — we prune its entire subtree immediately and <strong>backtrack</strong> to its parent.</p>
+      <p data-ar-only>التراجع (<bdi dir="ltr">Backtracking</bdi>) هو نسخة ذكية من البحث الشامل (<bdi dir="ltr">Exhaustive Search</bdi>). يبني شجرة حالات (<bdi dir="ltr">State-Space Tree</bdi>) بأسلوب البحث بالعمق (<bdi dir="ltr">DFS</bdi>) ويضيف الحل قطعة قطعة. لو العقدة ما تخالف الشروط نسميها <strong>واعدة (<bdi dir="ltr">Promising</bdi>)</strong> ونكمل تحتها؛ ولو تخالف نوقف فورا ونقص فرعها كامل ونرجع للأب (<bdi dir="ltr">Backtrack</bdi>).</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>n-Queens Constraint Check (No Same Row, Column, or Diagonal) — Hover any symbol</div>
+      <div class="formula-title" data-ar-only>شرط مسألة <bdi dir="ltr">n-Queens</bdi> (لا نفس العمود ولا نفس القطر) — مرّر الماوس على أي رمز</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.12rem;">
+          <msub class="term-tip" data-term="col_check"><mi>c</mi><mi>i</mi></msub><mo>≠</mo><msub><mi>c</mi><mi>j</mi></msub>
+          <mspace width="1.4em"/>
+          <mtext>and</mtext>
+          <mspace width="1.4em"/>
+          <mo>|</mo><msub class="term-tip" data-term="diag_check"><mi>c</mi><mi>i</mi></msub><mo>−</mo><msub><mi>c</mi><mi>j</mi></msub><mo>|</mo>
+          <mo>≠</mo>
+          <mo>|</mo><mi>i</mi><mo>−</mo><mi>j</mi><mo>|</mo>
+          <mspace width="0.8em"/><mtext>(for all rows i ≠ j)</mtext>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>cᵢ</code> — <span data-en-only>Column placed for Queen <code>i</code> (each queen already gets its own row <code>i</code>)</span><span data-ar-only>رقم العمود للملكة بالصف <bdi dir="ltr">i</bdi> (كل ملكة بصف لحالها)</span></div>
+        <div><code>|cᵢ − cⱼ| = |i − j|</code> — <span data-en-only>Exact test for two queens attacking on the same diagonal</span><span data-ar-only>اختبار التهديد القطري: لو فرق الأعمدة يساوي فرق الصفوف يعني يتهاوشون</span></div>
+      </div>
+    </div>
+
+    <!-- KINETIC STAGE 1: 4-QUEENS BACKTRACKING BOARD + STATE-SPACE TREE -->
+    <section class="kinetic-stage" aria-label="4-Queens Backtracking Board and State-Space Tree">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus · 4-Queens Board + Live State-Space Tree (Deck 25, Slides 66–87)</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل · رقعة 4 ملكات مع شجرة الحالات (سلايدات 66–87)</div>
+          <div class="stage-subtitle" data-en-only>Watch DFS hit two dead ends under Q1=(1,1) and backtrack to Q1=(1,2) → (2,4,1,3), or place queens row-by-row yourself!</div>
+          <div class="stage-subtitle" data-ar-only>شوف الـ <bdi dir="ltr">DFS</bdi> كيف يعلق بطريقين مسدودين تحت <bdi dir="ltr">(1,1)</bdi> ويتراجع لين الحل <bdi dir="ltr">(2, 4, 1, 3)</bdi>، أو رتب الملكات صف بصف بيدك!</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-nq-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
+          <button class="mode-btn" data-nq-mode="diy"><span data-en-only>Run Yourself</span><span data-ar-only>جرّب بيدك</span></button>
+        </div>
+      </div>
+
+      <div class="stage-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:var(--brass-bright);"></span><span data-en-only>Active queen / promising node</span><span data-ar-only>ملكة موضوعة / عقدة واعدة</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--vermilion-bright);"></span><span data-en-only>Conflict or Dead End (Backtrack!)</span><span data-ar-only>تعارض أو طريق مسدود (تراجع!)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>Valid 4-Queens Solution (2, 4, 1, 3)</span><span data-ar-only>حل صحيح كامل <bdi dir="ltr">(2, 4, 1, 3)</bdi></span></span>
+      </div>
+
+      <div class="track-viewport">
+        <div class="nq-layout">
+          <div class="nq-board-wrap">
+            <div class="nq-board" id="nq-board"></div>
+            <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--chalk-muted);" id="nq-tuple"><span data-en-only>Tuple: [ —, —, —, — ]</span><span data-ar-only>الترتيب: <bdi dir="ltr">[ —, —, —, — ]</bdi></span></div>
+          </div>
+          <svg id="nq-tree" class="nq-tree-svg" viewBox="0 0 460 260" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="nq-btn-step"><span data-en-only>Next Step</span><span data-ar-only>الخطوة الجاية</span></button>
+          <button class="ctrl-btn" id="nq-btn-back" hidden><span data-en-only>Backtrack (Undo Row)</span><span data-ar-only>تراجع خطوة</span></button>
+          <button class="ctrl-btn" id="nq-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة من الأول</span></button>
+        </div>
+      </div>
+      <div class="stage-status" id="nq-status"></div>
+    </section>
+  </article>
+
+  <!-- ==================== SECTION 02: HAMILTONIAN CIRCUIT & SUBSET-SUM (DECK 25) ==================== -->
+  <article class="sheet" id="sec-ham-sub">
+    <div class="sheet-header">
+      <h2 data-en-only>02 · Hamiltonian Circuit &amp; Subset-Sum Backtracking</h2>
+      <h2 data-ar-only>02 · الدورة الهاميلتونية <bdi dir="ltr">Hamiltonian Circuit</bdi> ومجموع الجزئية <bdi dir="ltr">Subset-Sum</bdi></h2>
+      <span class="sheet-tag"><span data-en-only>Deck 25 · Slides 89–141</span><span data-ar-only>ملف 25 · سلايدات 89–141</span></span>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-en-only>Hamiltonian Circuit vs. Euler Circuit (Slides 99–125)</h3>
+        <h3 data-ar-only>الفرق بين <bdi dir="ltr">Hamiltonian</bdi> و <bdi dir="ltr">Euler</bdi> (سلايدات 99–125)</h3>
+        <ul data-en-only>
+          <li><strong>Euler Circuit:</strong> Uses every <strong>edge</strong> exactly once (exists iff every vertex has even degree — easy, polynomial!).</li>
+          <li><strong>Hamiltonian Circuit:</strong> Simple circuit visiting every <strong>vertex</strong> exactly once and returning to start (NP-Hard!).</li>
+          <li><strong>Deck 25 Trace (root <code>a</code>, alphabetical ties):</strong>
+            <code>a→b→c→d→e→f</code> (dead end: no edge <code>f→a</code>!) → backtrack to <code>c</code> → <code>c→e</code> (dead end) → backtrack to <code>b</code> → <code>a→b→f→e→c→d→a</code> (<strong>Solution!</strong>).</li>
+        </ul>
+        <ul data-ar-only>
+          <li><strong>دورة <bdi dir="ltr">Euler</bdi>:</strong> تمر على كل <strong>حافة</strong> مرة وحدة بالضبط (سهلة: شرطها درجة كل عقدة زوجية).</li>
+          <li><strong>دورة <bdi dir="ltr">Hamiltonian</bdi>:</strong> تمر على كل <strong>عقدة</strong> مرة وحدة بالضبط وترجع لنقطة البداية (صعبة <bdi dir="ltr">NP-Hard</bdi>!).</li>
+          <li><strong>تتبع سلايد 25 (الجذر <bdi dir="ltr">a</bdi> والترتيب أبجدي):</strong> <bdi dir="ltr">a→b→c→d→e→f</bdi> طريق مسدود (ما في رجعة لـ <bdi dir="ltr">a</bdi>) → نتراجع لـ <bdi dir="ltr">c</bdi> ثم <bdi dir="ltr">b</bdi> → نلاقي الحل <bdi dir="ltr">a→b→f→e→c→d→a</bdi>.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-en-only>Subset-Sum Problem (Slides 127–141)</h3>
+        <h3 data-ar-only>مسألة <bdi dir="ltr">Subset-Sum</bdi> (سلايدات 127–141)</h3>
+        <ul data-en-only>
+          <li>Given positive integers <code>S = {s₁, …, sₙ}</code> sorted ascending (<code>s₁ ≤ … ≤ sₙ</code>) and target <code>d</code>, find a subset summing to <code>d</code>.</li>
+          <li><strong>Binary State-Space Tree:</strong> Left branch = <strong>include</strong> <code>sᵢ</code> (add to sum <code>s'</code>); Right branch = <strong>exclude</strong> <code>sᵢ</code>.</li>
+          <li><strong>Slide 129 Example:</strong> <code>S = {1, 2, 5, 6, 8}, d = 9</code> → solutions <code>{1, 2, 6}</code> and <code>{1, 8}</code>.</li>
+          <li><strong>Slide 141 Example:</strong> <code>S = {3, 5, 6, 7}, d = 15</code> → solution <code>{3, 5, 7}</code>.</li>
+        </ul>
+        <ul data-ar-only>
+          <li>عندك مجموعة أرقام موجبة مرتبة تصاعديا <bdi dir="ltr">S = {s₁, …, sₙ}</bdi> وهدف <bdi dir="ltr">d</bdi>، وتبي مجموعة جزئية مجموعها يساوي <bdi dir="ltr">d</bdi>.</li>
+          <li><strong>شجرة ثنائية:</strong> الفرع اليسار يعني <strong>ناخذ</strong> <bdi dir="ltr">sᵢ</bdi> (نجمعه على <bdi dir="ltr">s'</bdi>)، والفرع اليمين يعني <strong>نتركه</strong>.</li>
+          <li><strong>مثال سلايد 129:</strong> <bdi dir="ltr">S = {1, 2, 5, 6, 8}, d = 9</bdi> → الحلول <bdi dir="ltr">{1, 2, 6}</bdi> و <bdi dir="ltr">{1, 8}</bdi>.</li>
+          <li><strong>مثال سلايد 141:</strong> <bdi dir="ltr">S = {3, 5, 6, 7}, d = 15</bdi> → الحل <bdi dir="ltr">{3, 5, 7}</bdi>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Subset-Sum Two Pruning Inequalities (Slide 140) — Hover any symbol</div>
+      <div class="formula-title" data-ar-only>شرطي التقليم بمسألة <bdi dir="ltr">Subset-Sum</bdi> (سلايد 140) — مرّر الماوس على أي رمز</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.12rem;">
+          <msup class="term-tip" data-term="sprime"><mi>s</mi><mo>'</mo></msup><mo>+</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>&gt;</mo><mi>d</mi>
+          <mspace width="1.6em"/>
+          <mtext>OR</mtext>
+          <mspace width="1.6em"/>
+          <msup class="term-tip" data-term="sprime"><mi>s</mi><mo>'</mo></msup>
+          <mo>+</mo>
+          <munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mi>i</mi><mo>+</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>s</mi><mi>j</mi></msub>
+          <mo>&lt;</mo><mi>d</mi>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>s' + sᵢ₊₁ &gt; d</code> — <span data-en-only>Too big! Even adding the smallest remaining element overshoots <code>d</code></span><span data-ar-only>تعدى الهدف! حتى لو أضفت أصغر رقم باقي راح تتجاوز <bdi dir="ltr">d</bdi></span></div>
+        <div><code>s' + ∑(remaining) &lt; d</code> — <span data-en-only>Too small! Even taking ALL remaining elements can't reach <code>d</code></span><span data-ar-only>ما يكفي! حتى لو أخذت كل الأرقام الباقية ما راح توصل لـ <bdi dir="ltr">d</bdi></span></div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 03: BRANCH & BOUND ASSIGNMENT (DECK 26) ==================== -->
+  <article class="sheet" id="sec-assignment">
+    <div class="sheet-header">
+      <h2 data-en-only>03 · Branch and Bound — Assignment Problem</h2>
+      <h2 data-ar-only>03 · التفرع والتحديد <bdi dir="ltr">Branch &amp; Bound</bdi> — مسألة التعيين</h2>
+      <span class="sheet-tag"><span data-en-only>Deck 26 · Slides 1–56</span><span data-ar-only>ملف 26 · سلايدات 1–56</span></span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only>While Backtracking solves feasibility problems with DFS, <strong>Branch &amp; Bound</strong> solves <strong>optimization problems</strong> using <strong>Best-First Search</strong>. Every node carries a <strong>Bound</strong> (lower bound <code>lb</code> for minimization, upper bound <code>ub</code> for maximization) estimating the best possible outcome in its subtree. We always branch on the <strong>most promising live node</strong> and prune any node whose bound is NOT better than the best complete solution found so far.</p>
+      <p data-ar-only>بينما <bdi dir="ltr">Backtracking</bdi> يمشي بـ <bdi dir="ltr">DFS</bdi>، أسلوب <bdi dir="ltr">Branch &amp; Bound</bdi> مصمم لمسائل <strong>التحسين (<bdi dir="ltr">Optimization</bdi>)</strong> ويمشي بأسلوب <strong>الأفضل أولا (<bdi dir="ltr">Best-First</bdi>)</strong>. كل عقدة لها حد (<bdi dir="ltr">lb</bdi> للتقليل أو <bdi dir="ltr">ub</bdi> للتعظيم)، ودايما نتفرع من العقدة الأفضل، وأي عقدة حدها مو أحسن من أفضل حل كامل لقيناه نقصها فورا بـ <bdi dir="ltr">X</bdi>!</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Assignment Problem Lower Bound Formula (Deck 26, Slides 11–14) — Hover any symbol</div>
+      <div class="formula-title" data-ar-only>معادلة الحد الأدنى <bdi dir="ltr">lb</bdi> لمسألة التعيين (سلايدات 11–14) — مرّر الماوس على أي رمز</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.12rem;">
+          <mi class="term-tip" data-term="lb">lb</mi><mo>=</mo>
+          <mtext>Assigned Cost</mtext><mo>+</mo>
+          <munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mtext>unassigned</mtext></mrow></munder>
+          <munder><mo>min</mo><mrow><mi>j</mi><mo>∉</mo><mtext>used jobs</mtext></mrow></munder>
+          <mi>C</mi><mo>[</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>]</mo>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>Root lb</code> — <span data-en-only>Sum of each row's minimum: <code>2 + 3 + 1 + 4 = 10</code> (upper bound <code>9 + 7 + 8 + 9 = 33</code>)</span><span data-ar-only>مجموع أصغر رقم بكل صف: <bdi dir="ltr">2 + 3 + 1 + 4 = 10</bdi> (والحد الأعلى 33)</span></div>
+        <div><code>3 Pruning Rules</code> — <span data-en-only>(1) Bound not better than best so far, (2) Constraint violated, (3) Complete single solution</span><span data-ar-only>نوقف الفرع لو: حده مو أحسن من أفضل حل، أو خالف شرط، أو صار حل كامل</span></div>
+      </div>
+    </div>
+
+    <!-- KINETIC STAGE 2: BRANCH & BOUND ASSIGNMENT PROBLEM -->
+    <section class="kinetic-stage" aria-label="Branch and Bound Assignment Problem Stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus · Best-First Branch &amp; Bound Assignment (Deck 26 Exact 4×4 Matrix)</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل · شجرة <bdi dir="ltr">Branch &amp; Bound</bdi> لمسألة التعيين (مصفوفة سلايد 26)</div>
+          <div class="stage-subtitle" data-en-only>Watch Best-First expand the lowest-lb node and stamp red X on pruned branches, or click the lowest-lb live node yourself!</div>
+          <div class="stage-subtitle" data-ar-only>شوف كيف يختار العقدة بأصغر <bdi dir="ltr">lb</bdi> ويختم <bdi dir="ltr">X</bdi> أحمر على الفروع المقصوصة، أو اضغط على أصغر <bdi dir="ltr">lb</bdi> بيدك!</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-bnb-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
+          <button class="mode-btn" data-bnb-mode="diy"><span data-en-only>Run Yourself</span><span data-ar-only>جرّب بيدك</span></button>
+        </div>
+      </div>
+
+      <div class="stage-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:var(--brass-bright);"></span><span data-en-only>Live promising node (pick smallest lb!)</span><span data-ar-only>عقدة حية واعدة (اختر أصغر <bdi dir="ltr">lb</bdi>!)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>Optimal solution (min cost)</span><span data-ar-only>الحل الأمثل (أقل تكلفة)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--vermilion-bright);"></span><span data-en-only>Pruned branch (lb ≥ best)</span><span data-ar-only>فرع مقصوص بـ <bdi dir="ltr">X</bdi> (<bdi dir="ltr">lb ≥ best</bdi>)</span></span>
+      </div>
+
+      <div class="track-viewport">
+        <div class="bnb-layout">
+          <div>
+            <table class="bnb-mat" id="bnb-matrix"></table>
+            <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--brass-bright); margin-top:10px; text-align:center;" id="bnb-best-pill"><span data-en-only>Best Complete Cost: ∞</span><span data-ar-only>أفضل تكلفة كاملة: <bdi dir="ltr">∞</bdi></span></div>
+          </div>
+          <svg id="bnb-tree" class="bnb-tree-svg" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="bnb-btn-step"><span data-en-only>Expand Best Node</span><span data-ar-only>افتح أفضل عقدة</span></button>
+          <button class="ctrl-btn" id="bnb-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة من الأول</span></button>
+          <button class="ctrl-btn" id="bb-btn-rand"><span data-en-only>🎲 Random 4×4 Costs</span><span data-ar-only>🎲 مصفوفة تكاليف عشوائية</span></button>
+        </div>
+      </div>
+      <div class="stage-status" id="bnb-status"></div>
+    </section>
+
+    <details class="derive-box">
+      <summary>
+        <span data-en-only>Why can we prune Node 6 (lb = 14) immediately once we find a complete solution of cost 13?</span>
+        <span data-ar-only>ليش نقدر نقص العقدة 6 (<bdi dir="ltr">lb = 14</bdi>) فورا أول ما نلاقي حل كامل تكلفته 13؟</span>
+      </summary>
+      <p data-en-only style="margin-block:8px 0;">Because <code>lb = 14</code> is a mathematically guaranteed <strong>lower bound</strong>: NO complete assignment inside Node 6's subtree can ever cost less than 14. Since we already hold a valid assignment costing <code>13 &lt; 14</code>, exploring Node 6 (or any node with <code>lb ≥ 13</code>) is provably pointless.</p>
+      <p data-ar-only style="margin-block:8px 0;">لأن <bdi dir="ltr">lb = 14</bdi> هو <strong>أقل تكلفة ممكنة</strong> تحت هذي العقدة، مستحيل يطلع منها حل أرخص من 14. وبما إننا لقينا حل كامل وصحيح تكلفته <bdi dir="ltr">13</bdi>، فأي فرع حده 13 أو أكثر ما له داعي نضيع وقتنا عليه ونقصه فورا.</p>
+    </details>
+  </article>
+
+  <!-- ==================== SECTION 04: B&B KNAPSACK & TSP (DECK 26) ==================== -->
+  <article class="sheet" id="sec-knap-tsp">
+    <div class="sheet-header">
+      <h2 data-en-only>04 · Branch &amp; Bound — 0/1 Knapsack &amp; TSP Bounds</h2>
+      <h2 data-ar-only>04 · <bdi dir="ltr">Branch &amp; Bound</bdi> للحقيبة <bdi dir="ltr">Knapsack</bdi> و <bdi dir="ltr">TSP</bdi></h2>
+      <span class="sheet-tag"><span data-en-only>Deck 26 · Slides 58–98</span><span data-ar-only>ملف 26 · سلايدات 58–98</span></span>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Knapsack Upper Bound (ub) &amp; TSP Lower Bound (lb) — Hover any symbol</div>
+      <div class="formula-title" data-ar-only>معادلة الحد الأعلى للحقيبة والحد الأدنى لـ <bdi dir="ltr">TSP</bdi> — مرّر الماوس على أي رمز</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.12rem; margin-bottom:8px;">
+          <mtext>Knapsack:&nbsp;</mtext>
+          <mi class="term-tip" data-term="ub">ub</mi><mo>=</mo>
+          <mi>v</mi><mo>+</mo><mo>(</mo><mi>W</mi><mo>−</mo><mi>w</mi><mo>)</mo>
+          <mo>·</mo>
+          <mrow class="term-tip" data-term="ratio"><mfrac><msub><mi>v</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><msub><mi>w</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mfrac></mrow>
+        </math>
+        <math display="block" style="font-size:1.12rem;">
+          <mtext>TSP:&nbsp;</mtext>
+          <mi class="term-tip" data-term="tsp_lb">lb</mi><mo>=</mo>
+          <mo>⌈</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mrow><mi>v</mi><mo>∈</mo><mi>V</mi></mrow></munder><mo>(</mo><msub><mi>s</mi><mrow><mi>v</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>s</mi><mrow><mi>v</mi><mo>,</mo><mn>2</mn></mrow></msub><mo>)</mo><mo>⌉</mo>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>vᵢ / wᵢ</code> — <span data-en-only>Sort Knapsack items in <strong>descending</strong> value-to-weight ratio first!</span><span data-ar-only>رتّب أغراض الحقيبة <strong>تنازليا</strong> حسب نسبة القيمة للوزن أول شي!</span></div>
+        <div><code>W − w</code> — <span data-en-only>Remaining knapsack capacity multiplied by the best remaining payoff ratio</span><span data-ar-only>المساحة الفاضية الباقية بالحقيبة مضروبة بأفضل نسبة ربح باقية</span></div>
+        <div><code>sᵥ,₁ + sᵥ,₂</code> — <span data-en-only>Sum of the 2 shortest edges incident to city <code>v</code> in TSP (divided by 2 since every edge has 2 endpoints)</span><span data-ar-only>مجموع أقصر طريقين متصلين بالمدينة <bdi dir="ltr">v</bdi> ونقسم على 2 لأن كل طريق ينحسب مرتين</span></div>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-en-only>Exact Deck 26 Knapsack Example (Slides 66–98, W = 10)</h3>
+        <h3 data-ar-only>مثال الحقيبة بسلايدات 66–98 (<bdi dir="ltr">W = 10</bdi>)</h3>
+        <table class="data-table">
+          <thead><tr><th><span data-en-only>Item</span><span data-ar-only>الغرض</span></th><th><span data-en-only>Weight <code>wᵢ</code></span><span data-ar-only>الوزن <bdi dir="ltr"><code>wᵢ</code></bdi></span></th><th><span data-en-only>Value <code>vᵢ</code></span><span data-ar-only>القيمة <bdi dir="ltr"><code>vᵢ</code></bdi></span></th><th><span data-en-only>Ratio <code>vᵢ / wᵢ</code></span><span data-ar-only>النسبة <bdi dir="ltr"><code>vᵢ / wᵢ</code></bdi></span></th></tr></thead>
+          <tbody>
+            <tr><td><strong>1</strong></td><td>4</td><td>$40</td><td><strong>10</strong></td></tr>
+            <tr><td><strong>2</strong></td><td>7</td><td>$42</td><td><strong>6</strong></td></tr>
+            <tr><td><strong>3</strong></td><td>5</td><td>$25</td><td><strong>5</strong></td></tr>
+            <tr><td><strong>4</strong></td><td>3</td><td>$12</td><td><strong>4</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-en-only>Key Trace Milestones (Deck 26, Slides 71–98)</h3>
+        <h3 data-ar-only>أهم خطوات التتبع (سلايدات 71–98)</h3>
+        <ul data-en-only>
+          <li><strong>Root:</strong> <code>w=0, v=0, ub = 0 + (10−0)×10 = 100</code>.</li>
+          <li><strong>With Item 1:</strong> <code>w=4, v=40, ub = 40 + (10−4)×6 = 76</code> (vs. Without 1: <code>ub = 60</code>).</li>
+          <li><strong>With 1 &amp; 2:</strong> <code>w = 11 &gt; 10</code> → <strong>Not Feasible</strong> (pruned!).</li>
+          <li><strong>With 1, Without 2:</strong> <code>w=4, v=40, ub = 40 + 6×5 = 70</code> → branch to <strong>With 3</strong> (<code>w=9, v=65, ub=69</code>) → <strong>Without 4</strong> gives optimal <strong>Subset {1, 3}, Value = 65</strong> (beats live nodes <code>ub=60, 64</code>!).</li>
+        </ul>
+        <ul data-ar-only>
+          <li><strong>الجذر:</strong> <bdi dir="ltr">ub = 0 + (10−0)×10 = 100</bdi>.</li>
+          <li><strong>مع الغرض 1:</strong> <bdi dir="ltr">w=4, v=40, ub = 40 + 6×6 = 76</bdi> (وبدون 1: <bdi dir="ltr">ub = 60</bdi>).</li>
+          <li><strong>مع 1 و 2:</strong> الوزن <bdi dir="ltr">11 &gt; 10</bdi> → <strong>غير مقبول (<bdi dir="ltr">Not Feasible</bdi>)</strong> وينقص!</li>
+          <li><strong>مع 1 وبدون 2 ومع 3 وبدون 4:</strong> يعطينا الحل الأمثل <strong><bdi dir="ltr">{1, 3}</bdi> بقيمة 65</strong> ووزن 9 (أعلى من كل العقد الحية 60 و 64!).</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 05: EXAM PRACTICE ==================== -->
+  <article class="sheet" id="sec-practice">
+    <div class="sheet-header">
+      <h2 data-en-only>05 · Chapter 05 Exam Practice (Instant-Graded)</h2>
+      <h2 data-ar-only>05 · تمارين الفاينل للفصل الخامس (تصحيح فوري)</h2>
+      <span class="sheet-tag"><span data-en-only>Rule 13 · Test After Teaching</span><span data-ar-only>اختبر فهمك بعد الشرح</span></span>
+    </div>
+
+    <div class="mcq-card" data-ans="d">
+      <div class="mcq-q">
+        <span data-en-only>1. In Subset-Sum backtracking on sorted set <code>S = {3, 5, 6, 7}</code> with target <code>d = 15</code>, at node <code>s' = 8</code> after deciding <code>{3, 5}</code>, when would a node be pruned?</span>
+        <span data-ar-only>1. بمسألة <bdi dir="ltr">Subset-Sum</bdi> على المجموعة المرتبة، متى نقرر إن العقدة غير واعدة ونقصها؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a"><span data-en-only>Only when s' equals d</span><span data-ar-only>بس لما <bdi dir="ltr">s'</bdi> يساوي <bdi dir="ltr">d</bdi></span></button>
+        <button class="mcq-opt" data-opt="b"><span data-en-only>When s' + sᵢ₊₁ &lt; d</span><span data-ar-only>لما <bdi dir="ltr">s' + sᵢ₊₁ &lt; d</bdi></span></button>
+        <button class="mcq-opt" data-opt="c"><span data-en-only>When the remaining sum is greater than d</span><span data-ar-only>لما مجموع الباقي أكبر من <bdi dir="ltr">d</bdi></span></button>
+        <button class="mcq-opt" data-opt="d"><span data-en-only>When s' + sᵢ₊₁ &gt; d OR s' + (sum of all remaining elements) &lt; d</span><span data-ar-only>لما <bdi dir="ltr">s' + sᵢ₊₁ &gt; d</bdi> أو <bdi dir="ltr">s' + (مجموع الباقي) &lt; d</bdi></span></button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>Both inequalities guarantee no valid completion exists: either even the smallest next item overshoots <code>d</code>, or taking every remaining item still falls short of <code>d</code>.</span>
+        <span data-ar-only>الشرطين يضمنون إنه مستحيل توصل لـ <bdi dir="ltr">d</bdi>: إما أصغر رقم باقي يعدي الهدف، أو كل الأرقام الباقية ما تكفي توصله.</span>
+      </div>
+    </div>
+
+    <div class="mcq-card" data-ans="a">
+      <div class="mcq-q">
+        <span data-en-only>2. In Best-First Branch &amp; Bound for the Assignment Problem (minimization), which live node is expanded next?</span>
+        <span data-ar-only>2. بـ <bdi dir="ltr">Best-First Branch &amp; Bound</bdi> لمسألة التعيين (تقليل التكلفة)، أي عقدة حية نفتحها أول؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a"><span data-en-only>The live node with the SMALLEST lower bound lb</span><span data-ar-only>العقدة الحية اللي لها <strong>أصغر</strong> حد أدنى <bdi dir="ltr">lb</bdi></span></button>
+        <button class="mcq-opt" data-opt="b"><span data-en-only>The live node with the LARGEST lower bound lb</span><span data-ar-only>العقدة الحية اللي لها أكبر حد أدنى <bdi dir="ltr">lb</bdi></span></button>
+        <button class="mcq-opt" data-opt="c"><span data-en-only>Always the deepest leftmost node (pure DFS)</span><span data-ar-only>دايما أعمق عقدة على اليسار (<bdi dir="ltr">DFS</bdi>)</span></button>
+        <button class="mcq-opt" data-opt="d"><span data-en-only>Any node whose lb equals the upper bound</span><span data-ar-only>أي عقدة حدها الأدنى يساوي الحد الأعلى</span></button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>For minimization, the smallest <code>lb</code> is the most promising branch — expanding it first finds tight complete solutions quickly so other branches get pruned.</span>
+        <span data-ar-only>بمسائل التقليل، أصغر <bdi dir="ltr">lb</bdi> هي العقدة الأفضل والأكثر وعدا، ففتحها أول يوصلنا للحل الأمثل بسرعة ويقص باقي الفروع.</span>
+      </div>
+    </div>
+
+    <div class="mcq-card" data-ans="c">
+      <div class="mcq-q">
+        <span data-en-only>3. Before running Branch &amp; Bound on 0/1 Knapsack, how MUST the items be ordered so the upper bound <code>ub = v + (W − w)(vᵢ₊₁ / wᵢ₊₁)</code> is valid?</span>
+        <span data-ar-only>3. قبل ما نبدأ <bdi dir="ltr">Branch &amp; Bound</bdi> على مسألة الحقيبة، كيف لازم نرتب الأغراض عشان معادلة <bdi dir="ltr">ub</bdi> تكون صحيحة؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a"><span data-en-only>Ascending order of weight wᵢ</span><span data-ar-only>تصاعديا حسب الوزن <bdi dir="ltr">wᵢ</bdi></span></button>
+        <button class="mcq-opt" data-opt="b"><span data-en-only>Descending order of value vᵢ</span><span data-ar-only>تنازليا حسب القيمة <bdi dir="ltr">vᵢ</bdi></span></button>
+        <button class="mcq-opt" data-opt="c"><span data-en-only>Descending order of value-to-weight ratio vᵢ / wᵢ</span><span data-ar-only>تنازليا حسب نسبة القيمة للوزن <bdi dir="ltr">vᵢ / wᵢ</bdi></span></button>
+        <button class="mcq-opt" data-opt="d"><span data-en-only>Any arbitrary order works</span><span data-ar-only>أي ترتيب عشوائي يمشي</span></button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>Sorting in descending order of <code>vᵢ / wᵢ</code> ensures <code>vᵢ₊₁ / wᵢ₊₁</code> is the highest possible payoff per unit weight among all remaining items, guaranteeing a valid upper bound.</span>
+        <span data-ar-only>الترتيب التنازلي لـ <bdi dir="ltr">vᵢ / wᵢ</bdi> يضمن إن الغرض الجاي <bdi dir="ltr">i+1</bdi> يعطي أعلى ربح لكل وحدة وزن بين الباقي، فتكون معادلة <bdi dir="ltr">ub</bdi> حد أعلى حقيقي.</span>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<script src="../kinetic-ch05.js"></script>
+</body>
+</html>

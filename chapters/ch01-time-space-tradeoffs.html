@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CPCS 324 · Chapter 01 — Space &amp; Time Trade-Offs (Al-Khwarizmi Workshop)</title>
+<link rel="stylesheet" href="../workshop.css" />
+<style>
+  .stage-input-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-block-end: 12px;
+  }
+  .stage-input {
+    direction: ltr;
+    background: var(--walnut-950);
+    color: var(--chalk-primary);
+    border: 1px solid var(--walnut-line);
+    border-radius: var(--r-ctrl);
+    padding: 7px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    min-width: 150px;
+  }
+  .stage-input:focus {
+    outline: none;
+    border-color: var(--brass-bright);
+  }
+  .hp-shift-live {
+    direction: ltr;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    background: var(--walnut-950);
+    border: 1px solid var(--walnut-line);
+    border-radius: var(--r-ctrl);
+    padding: 8px 12px;
+    margin-block-end: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--chalk-secondary);
+  }
+  .hp-shift-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--walnut-800);
+    border: 1px solid var(--walnut-line);
+    color: var(--chalk-primary);
+  }
+  .hp-shift-pill strong {
+    color: var(--brass-bright);
+  }
+</style>
+</head>
+<body>
+
+<div id="floating-tip" hidden></div>
+
+<!-- QUIET WORKBENCH NAVIGATION -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">A2</span>
+    <span data-en-only>CPCS 324 · Algorithms Workshop</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 324</bdi> · ورشة الخوارزميات</span>
+  </div>
+
+  <nav class="topbar-links" aria-label="Chapter navigation">
+    <a class="nav-link" href="../index.html"><span data-en-only>Course Map</span><span data-ar-only>خريطة المقرر</span></a>
+    <a class="nav-link" href="ch00-algorithm-analysis.html"><span data-en-only>00 · Analysis</span><span data-ar-only>00 · تحليل الخوارزميات</span></a>
+    <a class="nav-link active" href="ch01-time-space-tradeoffs.html"><span data-en-only>01 · Trade-Offs</span><span data-ar-only>01 · الوقت والمساحة</span></a>
+    <a class="nav-link" href="ch02-dynamic-programming.html"><span data-en-only>02 · DP</span><span data-ar-only>02 · البرمجة الديناميكية</span></a>
+    <a class="nav-link" href="ch03-greedy.html"><span data-en-only>03 · Greedy</span><span data-ar-only>03 · الخوارزميات الجشعة</span></a>
+    <a class="nav-link" href="ch04-iterative-improvement.html"><span data-en-only>04 · Iterative</span><span data-ar-only>04 · التحسين التكراري</span></a>
+    <a class="nav-link" href="ch05-backtracking-bnb.html"><span data-en-only>05 · Backtracking &amp; B&amp;B</span><span data-ar-only>05 · التراجع والتحديد</span></a>
+    <a class="nav-link" href="ch06-p-np-final-exam.html"><span data-en-only>06 · P/NP &amp; Final</span><span data-ar-only>06 · <bdi dir="ltr">P</bdi> و <bdi dir="ltr">NP</bdi> والفاينل</span></a>
+    <a class="nav-link" href="exam-simulator.html"><span data-en-only>Exam Simulator</span><span data-ar-only>محاكي الفاينل</span></a>
+  </nav>
+
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+
+  <!-- ASYMMETRIC HERO SCENE: CALM TEXT + HAND-CRAFTED ASTROLABE APPARATUS -->
+  <section class="hero-stage">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span data-en-only>Decks 02, 04, 05, 06 · Final Scope Only</span>
+        <span data-ar-only>سلايدات 02 و 04 و 05 و 06 · داخل بالفاينل بس</span>
+        <span data-en-only>Excluded: Brute Force, B-Trees</span>
+        <span data-ar-only>محذوف: <bdi dir="ltr">Brute Force</bdi> و <bdi dir="ltr">B-Trees</bdi></span>
+      </div>
+
+      <h1 data-en-only>Space and Time Trade-Offs</h1>
+      <h1 data-ar-only>مقايضة المساحة مقابل الوقت</h1>
+
+      <p data-en-only>Trade a small table of extra memory to cut search and sorting time from quadratic to linear. Trace Counting Sort, Horspool, Boyer-Moore, and Hashing with gliding caliper pointers or drag every step yourself.</p>
+      <p data-ar-only>تضحي بجدول صغير بالذاكرة عشان تختصر وقت الترتيب والبحث من تربيعي إلى خطي. جرّب <bdi dir="ltr">Counting Sort</bdi> و <bdi dir="ltr">Horspool</bdi> و <bdi dir="ltr">Boyer-Moore</bdi> و <bdi dir="ltr">Hashing</bdi> بحركة سلسة أو اسحب كل خطوة بيدك.</p>
+
+      <div class="hero-actions">
+        <a class="btn-primary" href="#sec-horspool">
+          <span data-en-only>Start with Horspool track</span>
+          <span data-ar-only>ابدأ بمسار <bdi dir="ltr">Horspool</bdi></span>
+          <svg class="icon-dir" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </a>
+        <a class="btn-secondary" href="#sec-counting">
+          <span data-en-only>Read from Counting Sort</span>
+          <span data-ar-only>اقرأ من <bdi dir="ltr">Counting Sort</bdi></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Custom Studio-Drafted Mechanical Astrolabe & Brass Caliper SVG (Zero Text) -->
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="brassRing" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#e8c36a"/>
+            <stop offset="55%" stop-color="#b5801e"/>
+            <stop offset="100%" stop-color="#6b4a11"/>
+          </radialGradient>
+          <linearGradient id="parchRoll" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f6f1e7"/>
+            <stop offset="100%" stop-color="#d5c6ac"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Parchment Drafting Sheet Beneath -->
+        <rect x="44" y="210" width="230" height="96" rx="8" fill="url(#parchRoll)" transform="rotate(-6 150 258)" opacity="0.92"/>
+        <g transform="rotate(-6 150 258)" stroke="#245580" stroke-width="1.3" fill="none" opacity="0.72">
+          <line x1="64" y1="234" x2="254" y2="234" stroke-dasharray="3 4"/>
+          <line x1="64" y1="260" x2="254" y2="260"/>
+          <line x1="64" y1="286" x2="254" y2="286" stroke-dasharray="3 4"/>
+          <circle cx="92" cy="260" r="6" fill="#245580"/>
+          <circle cx="152" cy="234" r="6" fill="#b23728"/>
+          <circle cx="212" cy="260" r="6" fill="#1c6b4e"/>
+          <path d="M98 258 L146 236 M158 236 L206 258" stroke="#1d1814" stroke-width="1.5"/>
+        </g>
+
+        <!-- Outer Engraved Brass Astrolabe Ring -->
+        <circle cx="242" cy="148" r="116" fill="#181411" stroke="url(#brassRing)" stroke-width="9"/>
+        <circle cx="242" cy="148" r="102" fill="none" stroke="#d8a642" stroke-width="1" stroke-dasharray="2 6" opacity="0.75"/>
+        <circle cx="242" cy="148" r="76" fill="none" stroke="#b5801e" stroke-width="1.6" opacity="0.8"/>
+        <circle cx="242" cy="148" r="48" fill="none" stroke="#5b9bd5" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.7"/>
+
+        <!-- Eccentric Rete Arcs -->
+        <circle cx="222" cy="134" r="56" fill="none" stroke="#d8a642" stroke-width="1.5" opacity="0.75"/>
+        <path d="M142 148 Q242 82 342 148" fill="none" stroke="#d8a642" stroke-width="1.4" opacity="0.65"/>
+        <path d="M156 196 Q242 140 328 196" fill="none" stroke="#b5801e" stroke-width="1.2" opacity="0.55"/>
+
+        <!-- Crown Ring (Throne of Astrolabe) -->
+        <circle cx="242" cy="20" r="11" fill="none" stroke="url(#brassRing)" stroke-width="4"/>
+        <path d="M232 31 L242 25 L252 31" fill="none" stroke="#d8a642" stroke-width="2.5"/>
+
+        <!-- Rotating Alidade Rule (Brass Caliper Pointer) -->
+        <g transform="rotate(-28 242 148)">
+          <rect x="118" y="143" width="248" height="10" rx="5" fill="url(#brassRing)"/>
+          <polygon points="366,148 352,141 352,155" fill="#f6f1e7"/>
+          <polygon points="118,148 132,141 132,155" fill="#f6f1e7"/>
+          <circle cx="242" cy="148" r="12" fill="#1b1714" stroke="#e8c36a" stroke-width="3"/>
+          <circle cx="242" cy="148" r="4" fill="#e8c36a"/>
+        </g>
+
+        <!-- Secondary Precision Gear -->
+        <g transform="translate(108, 126)" opacity="0.88">
+          <circle cx="0" cy="0" r="34" fill="#211c18" stroke="url(#brassRing)" stroke-width="5" stroke-dasharray="8 5"/>
+          <circle cx="0" cy="0" r="18" fill="none" stroke="#b5801e" stroke-width="2"/>
+          <circle cx="0" cy="0" r="6" fill="#d8a642"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SECTION JUMP BAR -->
+  <nav class="section-nav" aria-label="Chapter sections">
+    <a class="section-chip" href="#sec-counting"><span class="num">01</span><span data-en-only>Counting Sort</span><span data-ar-only>ترتيب العد <bdi dir="ltr">Counting Sort</bdi></span></a>
+    <a class="section-chip" href="#sec-horspool"><span class="num">02</span><span data-en-only>Horspool Matching</span><span data-ar-only>مطابقة <bdi dir="ltr">Horspool</bdi></span></a>
+    <a class="section-chip" href="#sec-bm"><span class="num">03</span><span data-en-only>Boyer-Moore</span><span data-ar-only>خوارزمية <bdi dir="ltr">Boyer-Moore</bdi></span></a>
+    <a class="section-chip" href="#sec-hashing"><span class="num">04</span><span data-en-only>Hashing &amp; Collisions</span><span data-ar-only>التجزئة <bdi dir="ltr">Hashing</bdi></span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">05</span><span data-en-only>Exam Practice</span><span data-ar-only>تمارين الفاينل</span></a>
+  </nav>
+
+  <!-- ==================== SECTION 01: COUNTING SORT (DECK 02) ==================== -->
+  <article class="sheet" id="sec-counting">
+    <div class="sheet-header">
+      <h2 data-en-only>01 · Input Enhancement &amp; Counting Sort</h2>
+      <h2 data-ar-only>01 · تحسين المدخلات وخوارزمية <bdi dir="ltr">Counting Sort</bdi></h2>
+      <span class="sheet-tag"><span data-en-only>Deck 02 · Slides 1–33</span><span data-ar-only>ملف 02 · سلايدات 1–33</span></span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only><strong>Input Enhancement</strong> preprocesses the input and stores extra counts or tables in memory so the main algorithm runs much faster. Instead of comparing elements pairwise (which hits the <code>Ω(n log n)</code> wall), <strong>Distribution Counting Sort</strong> counts how many times each key appears, computes cumulative positions, and drops every element straight into its final sorted slot in linear time.</p>
+      <p data-ar-only>فكرة <bdi dir="ltr">Input Enhancement</bdi> إنك تجهز جدول إضافي بالذاكرة قبل ما تبدأ عشان الخوارزمية تصير أسرع مرة. بدال ما تقارن الأرقام ببعضها، خوارزمية <bdi dir="ltr">Distribution Counting Sort</bdi> تعد تكرار كل رقم، وتحسب آخر خانة له بالجمع التراكمي، وتنزل كل عنصر بمكانه النهائي مباشرة بزمن خطي.</p>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-en-only>Variant 1 · Comparison Counting Sort</h3>
+        <h3 data-ar-only>النوع الأول · <bdi dir="ltr">Comparison Counting Sort</bdi></h3>
+        <ul data-en-only>
+          <li>For every element <code>A[i]</code>, count how many elements in <code>A</code> are smaller than it and store that count in <code>Count[i]</code>.</li>
+          <li>Copy <code>A[i]</code> directly into <code>S[Count[i]]</code>.</li>
+          <li><strong>Slide 17 Example:</strong> <code>A = [62, 31, 84, 96, 19, 47]</code> → <code>Count = [3, 1, 4, 5, 0, 2]</code> → <code>S = [19, 31, 47, 62, 84, 96]</code>.</li>
+          <li><strong>Time:</strong> <code>Θ(n²)</code> — quadratic, only safe for distinct atomic values (breaks cleanly with duplicate keys unless tie-broken).</li>
+        </ul>
+        <ul data-ar-only>
+          <li>لكل عنصر <bdi dir="ltr">A[i]</bdi>، تعد كم عنصر أصغر منه وتخزن العدد داخل <bdi dir="ltr">Count[i]</bdi>.</li>
+          <li>بعدها تنسخ <bdi dir="ltr">A[i]</bdi> مباشرة للمكان <bdi dir="ltr">S[Count[i]]</bdi>.</li>
+          <li><strong>مثال السلايد 17:</strong> <bdi dir="ltr">A = [62, 31, 84, 96, 19, 47]</bdi> يعطينا <bdi dir="ltr">Count = [3, 1, 4, 5, 0, 2]</bdi> فتترتب <bdi dir="ltr">S = [19, 31, 47, 62, 84, 96]</bdi>.</li>
+          <li><strong>الوقت:</strong> <bdi dir="ltr">Θ(n²)</bdi> تربيعي، ومو مناسب للقيم المتكررة.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-en-only>Variant 2 · Distribution Counting Sort (Exam Star)</h3>
+        <h3 data-ar-only>النوع الثاني · <bdi dir="ltr">Distribution Counting Sort</bdi> (الأهم بالفاينل)</h3>
+        <ul data-en-only>
+          <li>Works when all keys lie in a known small integer range <code>[l .. u]</code>.</li>
+          <li><strong>Step 1 (Frequency):</strong> Count occurrences of each value <code>v</code> into <code>D[v − l]</code>.</li>
+          <li><strong>Step 2 (Cumulative Sum):</strong> Update <code>D[j] = D[j − 1] + D[j]</code>. Now <code>D[j]</code> holds the <strong>1-based last position</strong> of value <code>l + j</code> in sorted output <code>S</code>.</li>
+          <li><strong>Step 3 (Right-to-Left Placement):</strong> Scan <code>A</code> from <code>i = n − 1</code> down to <code>0</code>: place <code>A[i]</code> at <code>S[D[A[i] − l] − 1]</code>, then decrement <code>D[A[i] − l]</code>.</li>
+          <li><strong>Time:</strong> Linear <code>Θ(n + (u − l))</code>, <strong>STABLE</strong>, handles duplicate keys and full records.</li>
+        </ul>
+        <ul data-ar-only>
+          <li>تشتغل لما تكون القيم محصورة بنطاق أرقام صغيرة معروف <bdi dir="ltr">[l .. u]</bdi>.</li>
+          <li><strong>الخطوة 1 (التكرار):</strong> تحسب كم مرة تكرر كل رقم وتحطه داخل <bdi dir="ltr">D[v − l]</bdi>.</li>
+          <li><strong>الخطوة 2 (الجمع التراكمي):</strong> تجمع كل خانة مع اللي قبلها <bdi dir="ltr">D[j] = D[j − 1] + D[j]</bdi>، فتعرف آخر مكان لكل رقم.</li>
+          <li><strong>الخطوة 3 (من اليمين لليسار):</strong> تمشي على <bdi dir="ltr">A</bdi> من آخر عنصر للأول وتحطه بـ <bdi dir="ltr">S[D[A[i] − l] − 1]</bdi> وبعدها تنقص <bdi dir="ltr">D</bdi> واحد.</li>
+          <li><strong>الوقت:</strong> خطي <bdi dir="ltr">Θ(n + (u − l))</bdi>، وتشتغل مع التكرارات وتحافظ على ترتيب المتشابه (<bdi dir="ltr">Stable</bdi>).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Distribution Counting Sort Placement Formula (Hover any symbol)</div>
+      <div class="formula-title" data-ar-only>معادلة التوزيع والترتيب (مرّر الماوس على أي رمز)</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.15rem;">
+          <mi>S</mi><mo>[</mo>
+          <mrow class="term-tip" data-term="D[j]"><mi>D</mi><mo>[</mo><mi>A</mi><mo>[</mo><mi>i</mi><mo>]</mo><mo>−</mo><mi>l</mi><mo>]</mo></mrow>
+          <mo>−</mo><mn>1</mn><mo>]</mo>
+          <mo>=</mo><mi>A</mi><mo>[</mo><mi>i</mi><mo>]</mo>
+          <mspace width="1.6em"/>
+          <mi>T</mi><mo>(</mo><mi class="term-tip" data-term="n">n</mi><mo>)</mo>
+          <mo>=</mo><mi>Θ</mi><mo>(</mo><mi class="term-tip" data-term="n">n</mi><mo>+</mo><mo>(</mo><mi>u</mi><mo>−</mo><mi>l</mi><mo>)</mo><mo>)</mo>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>l, u</code> — <span data-en-only>Smallest and largest possible key values</span><span data-ar-only>أصغر وأكبر قيمة ممكنة بالبيانات</span></div>
+        <div><code>D[j]</code> — <span data-en-only>Cumulative count (1-based last slot in <code>S</code>)</span><span data-ar-only>المجموع التراكمي (آخر خانة للرقم داخل <bdi dir="ltr">S</bdi>)</span></div>
+        <div><code>i = n−1 → 0</code> — <span data-en-only>Right-to-left scan preserves stability</span><span data-ar-only>المسح من اليمين لليسار يحافظ على <bdi dir="ltr">Stability</bdi></span></div>
+      </div>
+    </div>
+
+    <!-- KINETIC STAGE 2: DISTRIBUTION COUNTING SORT ARC-PLACER -->
+    <section class="kinetic-stage" aria-label="Distribution Counting Sort Interactive Stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus · Distribution Counting Sort (Slide 31: A = [13, 11, 12, 13, 12, 12])</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل · <bdi dir="ltr">Distribution Counting Sort</bdi> (مثال سلايد 31)</div>
+          <div class="stage-subtitle" data-en-only>Choose whether to watch each tile arc into place or drag them yourself from right to left.</div>
+          <div class="stage-subtitle" data-ar-only>اختر تبي تشوف العرض المتحرك أول ولا تسحب العناصر بيدك من اليمين لليسار.</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-cs-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
+          <button class="mode-btn" data-cs-mode="diy"><span data-en-only>Run Yourself (Drag)</span><span data-ar-only>جرّب بيدك (سحب)</span></button>
+        </div>
+      </div>
+
+      <div class="stage-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:var(--brass-bright);"></span><span data-en-only>Active element in A (right-to-left)</span><span data-ar-only>العنصر الحالي بـ <bdi dir="ltr">A</bdi> (من اليمين لليسار)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--lapis-bright);"></span><span data-en-only>D[v − l] lookup slot</span><span data-ar-only>خانة <bdi dir="ltr">D[v − l]</bdi> المقابلة</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>Locked sorted slot in S</span><span data-ar-only>الخانة المرتبة بـ <bdi dir="ltr">S</bdi></span></span>
+      </div>
+
+      <div class="track-viewport">
+        <div class="cs-stage-inner">
+          <div class="cs-row-label"><span><span data-en-only>Input Array A[] (scan right → left)</span><span data-ar-only>مصفوفة الإدخال <bdi dir="ltr">A[]</bdi> (المسح من اليمين لليسار)</span></span><span id="cs-range-label"><bdi dir="ltr">l = 11, u = 13</bdi></span></div>
+          <div class="cs-boxes" id="cs-a-row"></div>
+
+          <div class="cs-row-label"><span><span data-en-only>Cumulative Distribution D[] (target index = D[val] − 1)</span><span data-ar-only>التوزيع التراكمي <bdi dir="ltr">D[]</bdi> (الموقع = <bdi dir="ltr">D[val] − 1</bdi>)</span></span><span><span data-en-only>decrements after each drop</span><span data-ar-only>ينقص 1 بعد كل عنصر</span></span></div>
+          <div class="cs-boxes" id="cs-d-row"></div>
+
+          <div class="cs-row-label"><span><span data-en-only>Sorted Output S[] (drop tiles here in DIY mode)</span><span data-ar-only>المصفوفة المرتبة <bdi dir="ltr">S[]</bdi> (اسحب العناصر هنا بوضع التجربة)</span></span><span id="cs-s-range-label"><bdi dir="ltr">0 .. 5</bdi></span></div>
+          <div class="cs-boxes" id="cs-s-row"></div>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="cs-btn-step"><span data-en-only>Place Next Tile</span><span data-ar-only>انقل العنصر الجاي</span></button>
+          <button class="ctrl-btn" id="cs-btn-rand"><span data-en-only>🎲 Random Array</span><span data-ar-only>🎲 أرقام عشوائية</span></button>
+          <button class="ctrl-btn" id="cs-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة من الأول</span></button>
+        </div>
+        <div class="ctrl-group">
+          <input class="stage-input" id="cs-custom-in" type="text" placeholder="14,12,13,14,11,12" aria-label="Custom integer array" />
+          <button class="ctrl-btn" id="cs-btn-apply"><span data-en-only>Apply</span><span data-ar-only>تطبيق</span></button>
+        </div>
+      </div>
+      <div class="stage-status" id="cs-status"></div>
+    </section>
+
+    <details class="derive-box">
+      <summary>
+        <span data-en-only>Why must Distribution Counting Sort scan A from right to left instead of left to right?</span>
+        <span data-ar-only>ليش لازم نمشي على مصفوفة <bdi dir="ltr">A</bdi> من اليمين لليسار مو من اليسار لليمين؟</span>
+      </summary>
+      <p data-en-only style="margin-block:8px 0;">Because <code>D[v − l]</code> points to the <strong>last</strong> slot reserved for key <code>v</code> and decrements after each placement. Placing the rightmost duplicate of <code>v</code> into the rightmost reserved slot guarantees that equal keys keep their original relative order (<strong>stability</strong> — essential when sorting records or running Radix Sort).</p>
+      <p data-ar-only style="margin-block:8px 0;">لأن <bdi dir="ltr">D[v − l]</bdi> يأشر على <strong>آخر</strong> خانة محجوزة للرقم وينقص واحد كل مرة. فلما تاخذ آخر نسخة متكررة من اليمين وتحطها بآخر خانة محجوزة، تحافظ على الترتيب الأصلي للقيم المتساوية (<bdi dir="ltr">Stability</bdi>).</p>
+    </details>
+  </article>
+
+  <!-- ==================== SECTION 02: HORSPOOL (DECK 04) ==================== -->
+  <article class="sheet" id="sec-horspool">
+    <div class="sheet-header">
+      <h2 data-en-only>02 · Horspool's String Matching Algorithm</h2>
+      <h2 data-ar-only>02 · خوارزمية <bdi dir="ltr">Horspool</bdi> لمطابقة النصوص</h2>
+      <span class="sheet-tag"><span data-en-only>Deck 04 · Slides 1–67</span><span data-ar-only>ملف 04 · سلايدات 1–67</span></span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only>Instead of sliding the pattern 1 step at a time, Horspool compares characters <strong>from right to left</strong>. On any mismatch, it looks ONLY at <code>c</code> — the text character aligned with the <strong>last character of the pattern</strong> — and jumps the entire pattern right by <code>t(c)</code> slots in one move.</p>
+      <p data-ar-only>بدال ما تحرك الكلمة خانة خانة، خوارزمية <bdi dir="ltr">Horspool</bdi> تقارن الحروف <strong>من اليمين لليسار</strong>. وأول ما يطلع اختلاف، تطالع بس الحرف <bdi dir="ltr">c</bdi> اللي بالنص ومقابل لآخر حرف بالنمط، وتقفز بالنمط كله لليمين بمقدار <bdi dir="ltr">t(c)</bdi> بخطوة وحدة.</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Horspool Shift Table Rule (Ignore the last character P[m − 1]!)</div>
+      <div class="formula-title" data-ar-only>قاعدة جدول الإزاحة لـ <bdi dir="ltr">Horspool</bdi> (انتبه: تجاهل آخر حرف بالنمط!)</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.15rem;">
+          <mrow class="term-tip" data-term="t(c)"><mi>t</mi><mo>(</mo><mi>c</mi><mo>)</mo></mrow>
+          <mo>=</mo>
+          <mo>{</mo>
+          <mtable>
+            <mtr>
+              <mtd><mi class="term-tip" data-term="m">m</mi></mtd>
+              <mtd><mtext>if c is NOT among the first m − 1 chars of P</mtext></mtd>
+            </mtr>
+            <mtr>
+              <mtd><mi class="term-tip" data-term="m">m</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>j</mi></mtd>
+              <mtd><mtext>rightmost index j ∈ [0 .. m − 2] where P[j] = c</mtext></mtd>
+            </mtr>
+          </mtable>
+        </math>
+      </div>
+      <table class="data-table" style="margin-block:12px 4px;">
+        <thead>
+          <tr><th><span data-en-only>Pattern: <code>BARBER</code> (m = 6)</span><span data-ar-only>النمط: <bdi dir="ltr"><code>BARBER</code> (m = 6)</bdi></span></th><th><code>E</code> (j=4)</th><th><code>B</code> (j=3)</th><th><span data-en-only><code>R</code> (j=2, ignore j=5!)</span><span data-ar-only><bdi dir="ltr"><code>R</code></bdi> (<bdi dir="ltr">j=2</bdi>، تجاهل <bdi dir="ltr">j=5</bdi>!)</span></th><th><code>A</code> (j=1)</th><th><span data-en-only>All other chars (incl. <code>_</code>)</span><span data-ar-only>باقي الحروف (ومنها <code>_</code>)</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong><span data-en-only>Shift <code>t(c)</code></span><span data-ar-only>الإزاحة <bdi dir="ltr"><code>t(c)</code></bdi></span></strong></td><td><strong>1</strong></td><td><strong>2</strong></td><td><strong>3</strong></td><td><strong>4</strong></td><td><strong>6 (= m)</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- KINETIC STAGE 1: HORSPOOL SLIDING-WINDOW TRACK -->
+    <section class="kinetic-stage" aria-label="Horspool Sliding Window Stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus · Horspool Track (BARBER in JIM_SAW_ME_IN_A_BARBERSHOP)</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل · مسار <bdi dir="ltr">Horspool</bdi> (البحث عن <bdi dir="ltr">BARBER</bdi>)</div>
+          <div class="stage-subtitle" data-en-only>Watch the brass caliper glide right-to-left, or switch to DIY mode and physically drag the BARBER strip along the rail.</div>
+          <div class="stage-subtitle" data-ar-only>شوف المؤشر النحاسي يتحرك من اليمين لليسار، أو حوّل لوضع التجربة واسحب شريط <bdi dir="ltr">BARBER</bdi> بيدك على المسار.</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-hp-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
+          <button class="mode-btn" data-hp-mode="diy"><span data-en-only>Run Yourself (Drag)</span><span data-ar-only>جرّب بيدك (سحب)</span></button>
+        </div>
+      </div>
+
+      <div class="stage-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:var(--brass-bright);"></span><span data-en-only>Brass caliper pointer + rightmost pivot char c</span><span data-ar-only>المؤشر النحاسي + آخر حرف مقابل <bdi dir="ltr">c</bdi></span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>Matched character</span><span data-ar-only>حرف متطابق</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--vermilion-bright);"></span><span data-en-only>Mismatch (triggers shift t(c))</span><span data-ar-only>اختلاف (يحرك النمط <bdi dir="ltr">t(c)</bdi>)</span></span>
+      </div>
+
+      <div class="hp-shift-live" id="hp-shift-live" aria-label="Active Horspool Shift Table"></div>
+
+      <div class="track-viewport">
+        <div class="hp-rail">
+          <div class="hp-caliper" id="hp-caliper">
+            <span class="hp-caliper-label">cmp</span>
+            <svg width="16" height="14" viewBox="0 0 16 14"><path d="M8 0v10M3 6l5 6 5-6" stroke="#d8a642" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          </div>
+          <div class="hp-row" id="hp-text-row"></div>
+          <div class="hp-pattern-strip" id="hp-pat-strip"></div>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="hp-btn-step"><span data-en-only>Next Step</span><span data-ar-only>الخطوة الجاية</span></button>
+          <button class="ctrl-btn" id="hp-btn-play"><span data-en-only>Auto-Play / Pause</span><span data-ar-only>تشغيل / إيقاف</span></button>
+          <button class="ctrl-btn" id="hp-btn-rand"><span data-en-only>🎲 Random Example</span><span data-ar-only>🎲 نص ونمط عشوائي</span></button>
+          <button class="ctrl-btn" id="hp-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة</span></button>
+        </div>
+        <div class="ctrl-group">
+          <input class="stage-input" id="hp-custom-text" type="text" placeholder="TEXT (A-Z, _)" aria-label="Custom text" style="min-width:190px;" />
+          <input class="stage-input" id="hp-custom-pat" type="text" placeholder="PATTERN" aria-label="Custom pattern" style="min-width:110px; width:120px;" />
+          <button class="ctrl-btn" id="hp-btn-apply"><span data-en-only>Apply</span><span data-ar-only>تطبيق</span></button>
+        </div>
+      </div>
+      <div class="stage-status" id="hp-status"></div>
+    </section>
+
+    <details class="derive-box">
+      <summary>
+        <span data-en-only>Exam Trap: Why do we IGNORE the last character P[m − 1] when building Horspool's Shift Table?</span>
+        <span data-ar-only>فخ بالامتحان: ليش نتجاهل آخر حرف <bdi dir="ltr">P[m − 1]</bdi> لما نبني جدول إزاحة <bdi dir="ltr">Horspool</bdi>؟</span>
+      </summary>
+      <p data-en-only style="margin-block:8px 0;">If you included <code>P[m − 1]</code> (e.g., the final <code>R</code> of <code>BARBER</code>), its distance from the end would be <code>0</code>! Then whenever a mismatch happens after matching <code>R</code> (like <code>ER</code> vs <code>AR</code>), shifting by <code>t('R') = 0</code> would cause an <strong>infinite loop</strong>.</p>
+      <p data-ar-only style="margin-block:8px 0;">لو حسبت آخر حرف <bdi dir="ltr">P[m − 1]</bdi> (مثل حرف <bdi dir="ltr">R</bdi> الأخير بكلمة <bdi dir="ltr">BARBER</bdi>)، مسافته من النهاية بتصير <bdi dir="ltr">0</bdi>، ولما يصير اختلاف لاحقا النمط ما راح يتحرك وبتدخل بـ <bdi dir="ltr">Infinite Loop</bdi>.</p>
+    </details>
+  </article>
+
+  <!-- ==================== SECTION 03: BOYER-MOORE (DECK 05) ==================== -->
+  <article class="sheet" id="sec-bm">
+    <div class="sheet-header">
+      <h2 data-en-only>03 · Boyer-Moore Algorithm (Bad-Symbol + Good-Suffix)</h2>
+      <h2 data-ar-only>03 · خوارزمية <bdi dir="ltr">Boyer-Moore</bdi> (القاعدتين)</h2>
+      <span class="sheet-tag"><span data-en-only>Deck 05 · Slides 1–65</span><span data-ar-only>ملف 05 · سلايدات 1–65</span></span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only>Horspool only uses 1 table. <strong>Boyer-Moore</strong> upgrades it with <strong>two competing shift rules</strong> whenever <code>k &gt; 0</code> characters already matched from the right: the <strong>Bad-Symbol Shift <code>d₁</code></strong> (based on the mismatched text char <code>c</code>) and the <strong>Good-Suffix Shift <code>d₂</code></strong> (based on the matched suffix of length <code>k</code>). Taking <code>max(d₁, d₂)</code> gives the biggest safe jump.</p>
+      <p data-ar-only>خوارزمية <bdi dir="ltr">Boyer-Moore</bdi> تطور <bdi dir="ltr">Horspool</bdi> وتستخدم <strong>قاعدتين للإزاحة</strong> لما يكون في <bdi dir="ltr">k &gt; 0</bdi> حروف متطابقة من اليمين: إزاحة الحرف الغلط <bdi dir="ltr">d₁</bdi> وإزاحة الجزء المتطابق <bdi dir="ltr">d₂</bdi>، وتاخذ الأكبر بينهم <bdi dir="ltr">max(d₁, d₂)</bdi> عشان تقفز أكبر قفزة آمنة.</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Boyer-Moore Shift Formulas (Slide 41) — Hover any symbol</div>
+      <div class="formula-title" data-ar-only>معادلات إزاحة <bdi dir="ltr">Boyer-Moore</bdi> (سلايد 41) — مرّر الماوس على أي رمز</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.15rem; margin-bottom:8px;">
+          <msub class="term-tip" data-term="d1"><mi>d</mi><mn>1</mn></msub>
+          <mo>=</mo><mo>max</mo><mo>(</mo>
+          <msub><mi>t</mi><mn>1</mn></msub><mo>(</mo><mi>c</mi><mo>)</mo>
+          <mo>−</mo><mi class="term-tip" data-term="k">k</mi><mo>,</mo><mspace width="0.3em"/><mn>1</mn><mo>)</mo>
+        </math>
+        <math display="block" style="font-size:1.15rem;">
+          <mi>d</mi><mo>=</mo>
+          <mo>{</mo>
+          <mtable>
+            <mtr>
+              <mtd><msub class="term-tip" data-term="d1"><mi>d</mi><mn>1</mn></msub></mtd>
+              <mtd><mtext>if k = 0 (first comparison mismatched)</mtext></mtd>
+            </mtr>
+            <mtr>
+              <mtd><mo>max</mo><mo>(</mo><msub class="term-tip" data-term="d1"><mi>d</mi><mn>1</mn></msub><mo>,</mo><mspace width="0.3em"/><msub class="term-tip" data-term="d2"><mi>d</mi><mn>2</mn></msub><mo>)</mo></mtd>
+              <mtd><mtext>if k &gt; 0 (at least 1 suffix char matched)</mtext></mtd>
+            </mtr>
+          </mtable>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>t₁(c)</code> — <span data-en-only>Same Horspool shift table entry for mismatched char <code>c</code></span><span data-ar-only>نفس قيمة جدول <bdi dir="ltr">Horspool</bdi> للحرف اللي ما تطابق <bdi dir="ltr">c</bdi></span></div>
+        <div><code>k</code> — <span data-en-only>Number of already-matched characters from the right</span><span data-ar-only>عدد الحروف اللي تطابقت من اليمين قبل الاختلاف</span></div>
+        <div><code>d₂(k)</code> — <span data-en-only>Good-suffix shift for the matched suffix of length <code>k</code></span><span data-ar-only>إزاحة الجزء المتطابق <bdi dir="ltr">Good-Suffix</bdi> لطول <bdi dir="ltr">k</bdi></span></div>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-en-only>Exact Slide 42–57 Example: <code>BAOBAB</code> in <code>BESS_KNEW_ABOUT_BAOBABS</code></h3>
+        <h3 data-ar-only>مثال السلايدات 42–57: البحث عن <bdi dir="ltr">BAOBAB</bdi></h3>
+        <table class="data-table">
+          <thead><tr><th><span data-en-only>k (matched suffix)</span><span data-ar-only><bdi dir="ltr">k</bdi> (الجزء المتطابق)</span></th><th><code>d₂(k)</code></th><th><span data-en-only>Why?</span><span data-ar-only>ليش؟</span></th></tr></thead>
+          <tbody>
+            <tr><td><code>k = 1</code> (<code>B</code>)</td><td><strong>2</strong></td><td><span data-en-only>Matches middle <code>B</code> not preceded by <code>A</code></span><span data-ar-only>يطابق حرف <bdi dir="ltr"><code>B</code></bdi> اللي بالنص وما قبله <bdi dir="ltr"><code>A</code></bdi></span></td></tr>
+            <tr><td><code>k = 2</code> (<code>AB</code>)</td><td><strong>5</strong></td><td><span data-en-only>No other <code>AB</code>; matches prefix <code>B</code> at shift 5</span><span data-ar-only>ما في <bdi dir="ltr"><code>AB</code></bdi> ثانية؛ يطابق بداية <bdi dir="ltr"><code>B</code></bdi> بإزاحة 5</span></td></tr>
+            <tr><td><code>k = 3..5</code></td><td><strong>5</strong></td><td><span data-en-only>Prefix <code>B</code> aligns at shift 5</span><span data-ar-only>بداية <bdi dir="ltr"><code>B</code></bdi> تتطابق عند إزاحة 5</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sub-card">
+        <h3 data-en-only>Good-Suffix 3 Cases (Slides 25–35)</h3>
+        <h3 data-ar-only>الحالات الثلاث لـ <bdi dir="ltr">Good-Suffix (d₂)</bdi></h3>
+        <ol data-en-only>
+          <li><strong>Case 1:</strong> Another copy of <code>suff(k)</code> exists inside <code>P</code> NOT preceded by the same character → shift to align the rightmost such copy.</li>
+          <li><strong>Case 2:</strong> No such copy exists, but a shorter suffix of <code>suff(k)</code> matches a <strong>prefix</strong> of <code>P</code> → shift to align that longest matching prefix.</li>
+          <li><strong>Case 3:</strong> Neither exists → shift the full length <code>m</code>.</li>
+        </ol>
+        <ol data-ar-only>
+          <li><strong>الحالة 1:</strong> في نسخة ثانية من الجزء المتطابق داخل <bdi dir="ltr">P</bdi> وقبلها حرف مختلف → نزيح النمط عشان يطابق أقرب نسخة من اليمين.</li>
+          <li><strong>الحالة 2:</strong> ما في نسخة مطابقة، بس في جزء أصغر يطابق <strong>بداية (prefix)</strong> النمط → نزيح النمط على أطول بداية مطابقة.</li>
+          <li><strong>الحالة 3:</strong> ما في ولا وحدة → نزيح بمقدار طول النمط كامل <bdi dir="ltr">m</bdi>.</li>
+        </ol>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 04: HASHING (DECK 06) ==================== -->
+  <article class="sheet" id="sec-hashing">
+    <div class="sheet-header">
+      <h2 data-en-only>04 · Pre-Structuring: Hashing &amp; Collision Resolution</h2>
+      <h2 data-ar-only>04 · التجزئة <bdi dir="ltr">Hashing</bdi> وحل التصادمات</h2>
+      <span class="sheet-tag"><span data-en-only>Deck 06 · Slides 1–55</span><span data-ar-only>ملف 06 · سلايدات 1–55</span></span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only>A <strong>Hash Function</strong> <code>h(x)</code> jumps straight from a key to an array index in <code>O(1)</code> average time (e.g., <code>h(x) = x mod m</code>, with prime <code>m</code> to reduce collisions). When two keys hash to the same slot (a <strong>Collision</strong>), we resolve it either inside the array (<strong>Closed Hashing / Open Addressing</strong>) or outside via linked lists (<strong>Open Hashing / Separate Chaining</strong>).</p>
+      <p data-ar-only>دالة <bdi dir="ltr">Hash Function</bdi> توديك مباشرة من المفتاح لرقم الخانة بوقت <bdi dir="ltr">O(1)</bdi> بالمتوسط (مثل <bdi dir="ltr">x mod m</bdi>، ونفضل <bdi dir="ltr">m</bdi> عدد أولي عشان نقلل التصادمات). لو مفتاحين طلعوا بنفس الخانة (<bdi dir="ltr">Collision</bdi>)، نحلها إما داخل نفس الجدول (<bdi dir="ltr">Closed Hashing</bdi>) أو بقوائم مترابطة (<bdi dir="ltr">Separate Chaining</bdi>).</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Hash Functions, Load Factor &amp; Probing Formulas (Hover any symbol)</div>
+      <div class="formula-title" data-ar-only>معادلات التجزئة ومعامل الامتلاء (مرّر الماوس على أي رمز)</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.15rem;">
+          <mrow class="term-tip" data-term="alpha"><mi>α</mi><mo>=</mo><mfrac><mi>n</mi><mi>m</mi></mfrac></mrow>
+          <mspace width="1.8em"/>
+          <mtext>Linear:&nbsp;</mtext><mo>(</mo><mi>h</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mi>i</mi><mo>)</mo><mo>mod</mo><mi>m</mi>
+          <mspace width="1.4em"/>
+          <mtext>Quadratic:&nbsp;</mtext><mo>(</mo><mi>h</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><msup><mi>i</mi><mn>2</mn></msup><mo>)</mo><mo>mod</mo><mi>m</mi>
+          <mspace width="1.4em"/>
+          <mtext>Double:&nbsp;</mtext><mo>(</mo><msub><mi>h</mi><mn>1</mn></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mi>i</mi><mo>·</mo><msub><mi>h</mi><mn>2</mn></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo><mo>mod</mo><mi>m</mi>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>α = n / m</code> — <span data-en-only>Load factor (stored keys ÷ table size)</span><span data-ar-only>معامل الامتلاء (عدد المفاتيح ÷ حجم الجدول)</span></div>
+        <div><code>h₂(x) ≠ 0</code> — <span data-en-only>Double hashing step must never be zero!</span><span data-ar-only>بـ <bdi dir="ltr">Double Hashing</bdi> لازم خطوة <bdi dir="ltr">h₂(x)</bdi> ما تساوي صفر أبدا</span></div>
+        <div><code>Lazy Deletion</code> — <span data-en-only>Closed hashing needs 3 states: Empty, Occupied, Deleted</span><span data-ar-only>بالـ <bdi dir="ltr">Closed Hashing</bdi> الحذف يحتاج 3 حالات: فاضي، ممتلئ، محذوف</span></div>
+      </div>
+    </div>
+
+    <!-- KINETIC STAGE 3: HASH TABLE PROBE-HOP ARENA -->
+    <section class="kinetic-stage" aria-label="Hash Table Collision Arena">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus · Slide 47–50 Hashing Arena (1837, 2209, 7777, 2100, 6897, 4012)</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل · ساحة <bdi dir="ltr">Hashing</bdi> (نفس سؤال السلايدات 47–50)</div>
+          <div class="stage-subtitle" data-en-only>Switch between Linear, Quadratic, Double Hashing (h₂ = 4 − (x mod 2)), and Separate Chaining. Watch the probe arrow hop or drag keys yourself.</div>
+          <div class="stage-subtitle" data-ar-only>بدّل بين <bdi dir="ltr">Linear</bdi> و <bdi dir="ltr">Quadratic</bdi> و <bdi dir="ltr">Double Hashing</bdi> و <bdi dir="ltr">Separate Chaining</bdi>، وشوف السهم يقفز أو اسحب المفاتيح بيدك.</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-hash-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
+          <button class="mode-btn" data-hash-mode="diy"><span data-en-only>Run Yourself (Drag)</span><span data-ar-only>جرّب بيدك (سحب)</span></button>
+        </div>
+      </div>
+
+      <div class="stage-controls" style="margin-block-end:14px;">
+        <div class="ctrl-group">
+          <label for="hash-strategy" style="font-size:0.86rem; color:var(--chalk-secondary); align-self:center;">
+            <span data-en-only>Collision Strategy:</span><span data-ar-only>طريقة حل التصادم:</span>
+          </label>
+          <select id="hash-strategy" class="ctrl-btn">
+            <option value="linear">Linear Probing: (h₁ + i) mod 10</option>
+            <option value="quad">Quadratic Probing: (h₁ + i²) mod 10</option>
+            <option value="double">Double Hashing: h₂(x) = 4 − (x mod 2)</option>
+            <option value="chain">Separate Chaining (Open Hashing)</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="hash-btn-step"><span data-en-only>Insert Next Key</span><span data-ar-only>أدخل المفتاح الجاي</span></button>
+          <button class="ctrl-btn" id="hash-btn-rand"><span data-en-only>🎲 Random Keys</span><span data-ar-only>🎲 مفاتيح عشوائية</span></button>
+          <button class="ctrl-btn" id="hash-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة</span></button>
+        </div>
+      </div>
+
+      <div class="track-viewport">
+        <div class="cs-row-label"><span><span data-en-only>Incoming Keys (h₁(x) = x mod 10)</span><span data-ar-only>المفاتيح القادمة (<bdi dir="ltr">h₁(x) = x mod 10</bdi>)</span></span><span><span data-en-only>Table Size m = 10</span><span data-ar-only>حجم الجدول <bdi dir="ltr">m = 10</bdi></span></span></div>
+        <div class="hash-queue" id="hash-queue"></div>
+        <div class="hash-grid" id="hash-grid"></div>
+      </div>
+      <div class="stage-status" id="hash-status"></div>
+    </section>
+
+    <details class="derive-box">
+      <summary>
+        <span data-en-only>Exam Trap (Slides 53–54): Why does simple deletion BREAK Closed Hashing (Linear Probing)?</span>
+        <span data-ar-only>فخ بالامتحان (سلايد 53–54): ليش الحذف العادي يخرّب البحث بـ <bdi dir="ltr">Closed Hashing</bdi>؟</span>
+      </summary>
+      <p data-en-only style="margin-block:8px 0;">If key <code>ARE</code> sits at index <code>11</code> and key <code>SOON</code> collided there and landed at index <code>12</code>, simply erasing index <code>11</code> to <strong>Empty</strong> makes searching for <code>SOON</code> stop prematurely at <code>11</code> and falsely report “not found”. That is why Closed Hashing requires <strong>Lazy Deletion</strong> (marking cell <code>11</code> as <code>DELETED</code> so searches keep probing past it).</p>
+      <p data-ar-only style="margin-block:8px 0;">لو المفتاح <bdi dir="ltr">ARE</bdi> كان بخانة <bdi dir="ltr">11</bdi> والمفتاح <bdi dir="ltr">SOON</bdi> تصادم معه وراح خانة <bdi dir="ltr">12</bdi>، لو مسحت خانة <bdi dir="ltr">11</bdi> وخليتها فاضية، البحث عن <bdi dir="ltr">SOON</bdi> راح يوقف عند <bdi dir="ltr">11</bdi> ويقول مو موجود. عشان كذا نستخدم <bdi dir="ltr">Lazy Deletion</bdi> ونعلّم الخانة إنها <bdi dir="ltr">DELETED</bdi> عشان البحث يكمل وراها.</p>
+    </details>
+  </article>
+
+  <!-- ==================== SECTION 05: EXAM PRACTICE (AFTER TEACHING!) ==================== -->
+  <article class="sheet" id="sec-practice">
+    <div class="sheet-header">
+      <h2 data-en-only>05 · Chapter 01 Exam Practice (Instant-Graded)</h2>
+      <h2 data-ar-only>05 · تمارين الفاينل للفصل الأول (تصحيح فوري)</h2>
+      <span class="sheet-tag"><span data-en-only>Rule 13 · Test After Teaching</span><span data-ar-only>اختبر فهمك بعد الشرح</span></span>
+    </div>
+
+    <div class="mcq-card" data-ans="c">
+      <div class="mcq-q">
+        <span data-en-only>1. For pattern <code>BARBER</code> (length 6), what is the Horspool Shift Table value <code>t('R')</code>?</span>
+        <span data-ar-only>1. للنمط <bdi dir="ltr">BARBER</bdi> (طوله 6)، كم قيمة الإزاحة <bdi dir="ltr">t('R')</bdi> بجدول <bdi dir="ltr">Horspool</bdi>؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a">0</button>
+        <button class="mcq-opt" data-opt="b">2</button>
+        <button class="mcq-opt" data-opt="c">3</button>
+        <button class="mcq-opt" data-opt="d">6</button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>Ignore the last character <code>P[5] = 'R'</code>. Among the first 5 characters <code>B(0) A(1) R(2) B(3) E(4)</code>, the rightmost <code>R</code> is at index 2 → <code>t('R') = 6 − 1 − 2 = 3</code>.</span>
+        <span data-ar-only>نتجاهل آخر حرف <bdi dir="ltr">P[5] = 'R'</bdi>. بأول 5 حروف، أقرب <bdi dir="ltr">R</bdi> من اليمين عند خانة 2، فالإزاحة تساوي <bdi dir="ltr">6 − 1 − 2 = 3</bdi>.</span>
+      </div>
+    </div>
+
+    <div class="mcq-card" data-ans="b">
+      <div class="mcq-q">
+        <span data-en-only>2. Which property distinguishes Distribution Counting Sort (2nd Variant) from Comparison Counting Sort?</span>
+        <span data-ar-only>2. وش اللي يميز <bdi dir="ltr">Distribution Counting Sort</bdi> عن <bdi dir="ltr">Comparison Counting Sort</bdi>؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a"><span data-en-only>Runs in Θ(n²) time</span><span data-ar-only>يشتغل بزمن <bdi dir="ltr">Θ(n²)</bdi></span></button>
+        <button class="mcq-opt" data-opt="b"><span data-en-only>Runs in linear Θ(n + k) time and handles duplicate keys stably</span><span data-ar-only>يشتغل بزمن خطي <bdi dir="ltr">Θ(n + k)</bdi> ويعالج التكرارات بشكل <bdi dir="ltr">Stable</bdi></span></button>
+        <button class="mcq-opt" data-opt="c"><span data-en-only>Uses zero extra memory</span><span data-ar-only>ما يحتاج ذاكرة إضافية</span></button>
+        <button class="mcq-opt" data-opt="d"><span data-en-only>Requires a sorted input array</span><span data-ar-only>يحتاج المصفوفة تكون مرتبة أصلا</span></button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>Distribution Counting Sort trades O(u − l + n) space to achieve linear <code>Θ(n + (u − l))</code> time and preserves stability on duplicate keys/records.</span>
+        <span data-ar-only>خوارزمية <bdi dir="ltr">Distribution Counting Sort</bdi> تشتغل بزمن خطي <bdi dir="ltr">Θ(n + (u − l))</bdi> وتتعامل مع القيم المتكررة وتحافظ على الترتيب.</span>
+      </div>
+    </div>
+
+    <div class="mcq-card" data-ans="d">
+      <div class="mcq-q">
+        <span data-en-only>3. In Boyer-Moore, suppose <code>k = 2</code> characters matched before a mismatch where <code>t₁(c) = 4</code> and <code>d₂(2) = 5</code>. What is the final shift <code>d</code>?</span>
+        <span data-ar-only>3. بـ <bdi dir="ltr">Boyer-Moore</bdi>، لو تطابق حرفين (<bdi dir="ltr">k = 2</bdi>) وبعدين طلع اختلاف عند <bdi dir="ltr">t₁(c) = 4</bdi> و <bdi dir="ltr">d₂(2) = 5</bdi>، كم الإزاحة النهائية <bdi dir="ltr">d</bdi>؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a">2</button>
+        <button class="mcq-opt" data-opt="b">3</button>
+        <button class="mcq-opt" data-opt="c">4</button>
+        <button class="mcq-opt" data-opt="d">5</button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>First compute <code>d₁ = max(t₁(c) − k, 1) = max(4 − 2, 1) = 2</code>. Since <code>k &gt; 0</code>, take <code>d = max(d₁, d₂) = max(2, 5) = 5</code>.</span>
+        <span data-ar-only>أول شي نحسب <bdi dir="ltr">d₁ = max(4 − 2, 1) = 2</bdi>. ولأن <bdi dir="ltr">k &gt; 0</bdi> ناخذ الأكبر <bdi dir="ltr">max(2, 5) = 5</bdi>.</span>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<script src="../kinetic-ch01.js"></script>
+</body>
+</html>

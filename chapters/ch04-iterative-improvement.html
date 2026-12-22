@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CPCS 324 · Chapter 04 — Iterative Improvement (Al-Khwarizmi Workshop)</title>
+<link rel="stylesheet" href="../workshop.css" />
+<style>
+  /* Chapter 04 Stage-Specific Styles (Strictly Using Workshop Tokens) */
+  .flow-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .flow-svg {
+    width: 100%;
+    max-width: 780px;
+    height: auto;
+    display: block;
+    margin-inline: auto;
+  }
+  .flow-node {
+    cursor: default;
+    transition: transform 180ms var(--ease-kinetic);
+  }
+  .flow-node.clickable { cursor: pointer; }
+  .flow-node.clickable:hover circle { stroke: var(--brass-bright); stroke-width: 3; }
+  .flow-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+  .metric-pill {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    padding: 6px 12px;
+    border-radius: var(--r-tile);
+    background: var(--walnut-800);
+    border: 1px solid var(--walnut-line);
+    color: var(--chalk-primary);
+  }
+  .metric-pill strong { color: var(--brass-bright); }
+  .metric-pill.ok strong { color: var(--verdigris-bright); }
+
+  /* Gale-Shapley Stable Marriage Arena */
+  .gs-arena {
+    display: grid;
+    grid-template-columns: minmax(190px, 1fr) minmax(180px, 0.9fr) minmax(190px, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+  @media (max-width: 720px) {
+    .gs-arena { grid-template-columns: 1fr; }
+  }
+  .gs-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .gs-col-head {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--brass-bright);
+    text-align: center;
+    margin-bottom: 2px;
+  }
+  .gs-card {
+    background: var(--walnut-800);
+    border: 1.5px solid var(--walnut-line);
+    border-radius: var(--r-ctrl);
+    padding: 10px 12px;
+    transition: border-color 180ms ease, background-color 180ms ease, transform 180ms var(--ease-kinetic);
+  }
+  .gs-card.active-man {
+    border-color: var(--brass-bright);
+    background: rgba(216, 166, 66, 0.14);
+  }
+  .gs-card.matched {
+    border-color: var(--verdigris-bright);
+    background: rgba(73, 179, 136, 0.14);
+  }
+  .gs-card.rejected-flash {
+    border-color: var(--vermilion-bright);
+    background: rgba(224, 99, 83, 0.2);
+  }
+  .gs-card.clickable { cursor: pointer; }
+  .gs-card.clickable:hover {
+    border-color: var(--brass-bright);
+    transform: translateY(-2px);
+  }
+  .gs-name-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .gs-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--chalk-primary);
+  }
+  .gs-badge {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(244, 239, 230, 0.08);
+    color: var(--chalk-secondary);
+  }
+  .gs-badge.engaged {
+    background: rgba(73, 179, 136, 0.22);
+    color: var(--verdigris-bright);
+  }
+  .gs-prefs {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .gs-pref {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--walnut-950);
+    border: 1px solid var(--walnut-line);
+    color: var(--chalk-secondary);
+  }
+  .gs-pref.next-pick {
+    border-color: var(--brass-bright);
+    color: var(--brass-bright);
+    font-weight: 700;
+  }
+  .gs-pref.used {
+    opacity: 0.35;
+    text-decoration: line-through;
+  }
+  .gs-pref.current-mate {
+    border-color: var(--verdigris-bright);
+    background: rgba(73, 179, 136, 0.2);
+    color: #fff;
+    font-weight: 700;
+  }
+  .gs-svg-mid {
+    width: 100%;
+    height: 250px;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<div id="floating-tip" hidden></div>
+
+<!-- QUIET WORKBENCH NAVIGATION -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">A2</span>
+    <span data-en-only>CPCS 324 · Algorithms Workshop</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 324</bdi> · ورشة الخوارزميات</span>
+  </div>
+
+  <nav class="topbar-links" aria-label="Chapter navigation">
+    <a class="nav-link" href="../index.html"><span data-en-only>Course Map</span><span data-ar-only>خريطة المقرر</span></a>
+    <a class="nav-link" href="ch00-algorithm-analysis.html"><span data-en-only>00 · Analysis</span><span data-ar-only>00 · تحليل الخوارزميات</span></a>
+    <a class="nav-link" href="ch01-time-space-tradeoffs.html"><span data-en-only>01 · Trade-Offs</span><span data-ar-only>01 · الوقت والمساحة</span></a>
+    <a class="nav-link" href="ch02-dynamic-programming.html"><span data-en-only>02 · DP</span><span data-ar-only>02 · البرمجة الديناميكية</span></a>
+    <a class="nav-link" href="ch03-greedy.html"><span data-en-only>03 · Greedy</span><span data-ar-only>03 · الخوارزميات الجشعة</span></a>
+    <a class="nav-link active" href="ch04-iterative-improvement.html"><span data-en-only>04 · Iterative</span><span data-ar-only>04 · التحسين التكراري</span></a>
+    <a class="nav-link" href="ch05-backtracking-bnb.html"><span data-en-only>05 · Backtracking &amp; B&amp;B</span><span data-ar-only>05 · التراجع والتحديد</span></a>
+    <a class="nav-link" href="ch06-p-np-final-exam.html"><span data-en-only>06 · P/NP &amp; Final</span><span data-ar-only>06 · <bdi dir="ltr">P</bdi> و <bdi dir="ltr">NP</bdi> والفاينل</span></a>
+    <a class="nav-link" href="exam-simulator.html"><span data-en-only>Exam Simulator</span><span data-ar-only>محاكي الفاينل</span></a>
+  </nav>
+
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+
+  <!-- ASYMMETRIC HERO SCENE -->
+  <section class="hero-stage">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span data-en-only>Decks 19, 22, 23, 24 · Final Scope Only</span>
+        <span data-ar-only>سلايدات 19 و 22 و 23 و 24 · داخل بالفاينل بس</span>
+        <span data-en-only>Excluded: Simplex Method</span>
+        <span data-ar-only>محذوف: <bdi dir="ltr">Simplex Method</bdi></span>
+      </div>
+
+      <h1 data-en-only>Iterative Improvement</h1>
+      <h1 data-ar-only>التحسين التكراري <bdi dir="ltr">Iterative Improvement</bdi></h1>
+
+      <p data-en-only>Start from any feasible solution and keep applying small local upgrades until no improvement remains. Push flow through residual backward pipes in Ford-Fulkerson, flip alternating paths in Bipartite Matching, and resolve blocking pairs in Gale-Shapley.</p>
+      <p data-ar-only>تبدأ بحل مقبول وتقعد تحسّنه بخطوات صغيرة لين توقف وما عاد تقدر تزيد. جرّب دفع التدفق عبر الأنابيب العكسية بـ <bdi dir="ltr">Ford-Fulkerson</bdi>، والمطابقة الثنائية القصوى، وحل مسألة الزواج المستقر <bdi dir="ltr">Gale-Shapley</bdi> بيدك.</p>
+
+      <div class="hero-actions">
+        <a class="btn-primary" href="#sec-maxflow">
+          <span data-en-only>Start with Max-Flow Network</span>
+          <span data-ar-only>ابدأ بشبكة أقصى تدفق</span>
+          <svg class="icon-dir" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </a>
+        <a class="btn-secondary" href="#sec-marriage">
+          <span data-en-only>Jump to Gale-Shapley Arena</span>
+          <span data-ar-only>روح لساحة <bdi dir="ltr">Gale-Shapley</bdi></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Custom Studio-Drafted Brass Hydraulic Valve & Flow Network SVG (Zero Text) -->
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="brassHub04" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#e8c36a"/>
+            <stop offset="55%" stop-color="#b5801e"/>
+            <stop offset="100%" stop-color="#6b4a11"/>
+          </radialGradient>
+        </defs>
+        <!-- Drafting grid arcs -->
+        <circle cx="210" cy="170" r="134" fill="none" stroke="#d8a642" stroke-width="1" stroke-dasharray="3 7" opacity="0.35"/>
+        <circle cx="210" cy="170" r="94" fill="none" stroke="#5b9bd5" stroke-width="1" stroke-dasharray="4 6" opacity="0.35"/>
+
+        <!-- Brass Pipes -->
+        <g stroke-linecap="round" fill="none">
+          <path d="M72 170 L165 92 L272 92 L352 170" stroke="#5b9bd5" stroke-width="5" opacity="0.85"/>
+          <path d="M72 170 L165 248 L272 248 L352 170" stroke="#49b388" stroke-width="5" opacity="0.85"/>
+          <path d="M165 92 L272 248" stroke="#d8a642" stroke-width="3.5" stroke-dasharray="7 5"/>
+          <path d="M165 248 L272 92" stroke="#e06353" stroke-width="3.5" stroke-dasharray="5 5"/>
+        </g>
+
+        <!-- Cut Line -->
+        <line x1="218" y1="44" x2="218" y2="296" stroke="#e06353" stroke-width="2" stroke-dasharray="6 6" opacity="0.75"/>
+
+        <!-- Network Nodes -->
+        <circle cx="72" cy="170" r="22" fill="#181411" stroke="url(#brassHub04)" stroke-width="5"/>
+        <circle cx="72" cy="170" r="7" fill="#d8a642"/>
+
+        <circle cx="165" cy="92" r="17" fill="#181411" stroke="#5b9bd5" stroke-width="4"/>
+        <circle cx="165" cy="248" r="17" fill="#181411" stroke="#49b388" stroke-width="4"/>
+        <circle cx="272" cy="92" r="17" fill="#181411" stroke="#5b9bd5" stroke-width="4"/>
+        <circle cx="272" cy="248" r="17" fill="#181411" stroke="#49b388" stroke-width="4"/>
+
+        <circle cx="352" cy="170" r="22" fill="#181411" stroke="url(#brassHub04)" stroke-width="5"/>
+        <circle cx="352" cy="170" r="7" fill="#49b388"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SECTION JUMP BAR -->
+  <nav class="section-nav" aria-label="Chapter sections">
+    <a class="section-chip" href="#sec-intro"><span class="num">01</span><span data-en-only>Core Paradigm</span><span data-ar-only>فكرة التحسين التكراري</span></a>
+    <a class="section-chip" href="#sec-maxflow"><span class="num">02</span><span data-en-only>Maximum Flow &amp; Min-Cut</span><span data-ar-only>أقصى تدفق <bdi dir="ltr">Ford-Fulkerson</bdi></span></a>
+    <a class="section-chip" href="#sec-matching"><span class="num">03</span><span data-en-only>Bipartite Matching</span><span data-ar-only>المطابقة الثنائية القصوى</span></a>
+    <a class="section-chip" href="#sec-marriage"><span class="num">04</span><span data-en-only>Stable Marriage</span><span data-ar-only>الزواج المستقر <bdi dir="ltr">Gale-Shapley</bdi></span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">05</span><span data-en-only>Exam Practice</span><span data-ar-only>تمارين الفاينل</span></a>
+  </nav>
+
+  <!-- ==================== SECTION 01: INTRO (DECK 19) ==================== -->
+  <article class="sheet" id="sec-intro">
+    <div class="sheet-header">
+      <h2 data-en-only>01 · Iterative Improvement Paradigm</h2>
+      <h2 data-ar-only>01 · مبدأ التحسين التكراري <bdi dir="ltr">Iterative Improvement</bdi></h2>
+      <span class="sheet-tag"><span data-en-only>Deck 19 · Slides 1–11 (Simplex Excluded)</span><span data-ar-only>ملف 19 · سلايدات 1–11 (<bdi dir="ltr">Simplex</bdi> محذوفة)</span></span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only>Iterative Improvement solves <strong>optimization problems</strong> in three steps: (1) start with any <strong>feasible solution</strong> that obeys all constraints (often a trivial one like zero flow or empty matching), (2) repeatedly apply a <strong>small, localized change</strong> that strictly improves the objective value, and (3) stop and return the current solution when no further improving move exists.</p>
+      <p data-ar-only>أسلوب <bdi dir="ltr">Iterative Improvement</bdi> يحل مسائل <strong>التحسين (<bdi dir="ltr">Optimization</bdi>)</strong> بـ 3 خطوات: تبدأ بحل مقبول (<bdi dir="ltr">Feasible Solution</bdi>) يحترم كل الشروط (غالبا بسيط مثل تدفق صفر أو مطابقة فاضية)، بعدين تسوي تعديل محلي صغير يرفع قيمة الحل، وتكرر لين ما عاد تلاقي خطوة تحسّن الحل فتوقف.</p>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-en-only>Three Classic Challenges (Deck 19, Slides 8–10)</h3>
+        <h3 data-ar-only>أهم 3 تحديات (سلايدات 8–10)</h3>
+        <ul data-en-only>
+          <li><strong>Initial Feasible Solution:</strong> Sometimes trivial (zero flow); other times finding even one valid starting point is as hard as the problem itself.</li>
+          <li><strong>Allowed Local Changes:</strong> It is not always obvious which moves keep the solution feasible while moving toward the optimum (e.g., backward residual edges!).</li>
+          <li><strong>Local vs. Global Extremum:</strong> Like climbing the highest hill in thick fog without a map — you might get stuck on a smaller peak unless the problem structure guarantees local = global.</li>
+        </ul>
+        <ul data-ar-only>
+          <li><strong>الحل الابتدائي:</strong> أحيانا سهل (مثل تدفق صفر)، وأحيانا إيجاد أول حل مقبول صعب مرة مثل حل المسألة نفسها.</li>
+          <li><strong>نوع التعديل المسموح:</strong> مو دايما واضح وش التغييرات اللي تحافظ على صحة الحل وتقربك للأفضل (مثل الأسهم العكسية بشبكة التدفق!).</li>
+          <li><strong>القمة المحلية مقابل العالمية (<bdi dir="ltr">Local vs Global</bdi>):</strong> مثل إنك تدور أعلى جبل بضباب وما معك خريطة، ممكن توقف عند قمة صغيرة وتظنها الأعلى.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-en-only>Final Exam Case Studies in This Chapter</h3>
+        <h3 data-ar-only>المسائل الداخلة بالفاينل بهذا الفصل</h3>
+        <ul data-en-only>
+          <li><strong>Maximum Flow Problem</strong> (Ford-Fulkerson / Shortest-Augmenting-Path &amp; Max-Flow Min-Cut).</li>
+          <li><strong>Maximum Matching in Bipartite Graphs</strong> (Augmenting paths alternating between unmatched and matched edges).</li>
+          <li><strong>Stable Marriage Problem</strong> (Gale-Shapley proposal algorithm, blocking pairs, man-optimality).</li>
+          <li><em>Note: Simplex Method &amp; Linear Programming tables are officially excluded from the Final Exam.</em></li>
+        </ul>
+        <ul data-ar-only>
+          <li><strong>مسألة أقصى تدفق (<bdi dir="ltr">Maximum Flow</bdi>):</strong> خوارزمية <bdi dir="ltr">Ford-Fulkerson</bdi> وأقصر مسار تعزيزي ونظرية <bdi dir="ltr">Max-Flow Min-Cut</bdi>.</li>
+          <li><strong>المطابقة القصوى بالرسم الثنائي (<bdi dir="ltr">Bipartite Matching</bdi>):</strong> استخدام المسار التعزيزي المتناوب.</li>
+          <li><strong>مسألة الزواج المستقر (<bdi dir="ltr">Stable Marriage</bdi>):</strong> خوارزمية <bdi dir="ltr">Gale-Shapley</bdi> وكشف الـ <bdi dir="ltr">Blocking Pair</bdi>.</li>
+          <li><em>تنبيه: طريقة <bdi dir="ltr">Simplex Method</bdi> محذوفة من الفاينل.</em></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 02: MAXIMUM FLOW (DECK 22) ==================== -->
+  <article class="sheet" id="sec-maxflow">
+    <div class="sheet-header">
+      <h2 data-en-only>02 · Maximum Flow Problem (Ford-Fulkerson &amp; Max-Flow Min-Cut)</h2>
+      <h2 data-ar-only>02 · مسألة أقصى تدفق (<bdi dir="ltr">Ford-Fulkerson</bdi> و <bdi dir="ltr">Min-Cut</bdi>)</h2>
+      <span class="sheet-tag"><span data-en-only>Deck 22 · Slides 1–219</span><span data-ar-only>ملف 22 · سلايدات 1–219</span></span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only>A <strong>Flow Network</strong> is a directed graph with one <strong>Source (1)</strong> (no entering edges), one <strong>Sink (n)</strong> (no leaving edges), and integer pipe capacities <code>uᵢⱼ</code>. Ford-Fulkerson starts at zero flow and repeatedly finds a <strong>flow-augmenting path</strong> from <code>1</code> to <code>n</code>. Crucially, the path may traverse a pipe <strong>forward</strong> (pushing up to unused capacity <code>rᵢⱼ = uᵢⱼ − xᵢⱼ</code>) OR <strong>backward</strong> (rerouting/canceling up to existing flow <code>xⱼᵢ</code>)!</p>
+      <p data-ar-only>شبكة التدفق (<bdi dir="ltr">Flow Network</bdi>) هي رسم موجه فيه مصدر واحد <bdi dir="ltr">Source (1)</bdi> ما يدخل له أي سهم، ومصب واحد <bdi dir="ltr">Sink (n)</bdi> ما يطلع منه أي سهم، وكل أنبوب له سعة قصوى <bdi dir="ltr">uᵢⱼ</bdi>. خوارزمية <bdi dir="ltr">Ford-Fulkerson</bdi> تبدأ بتدفق صفر، وتدور على مسار تعزيزي (<bdi dir="ltr">Augmenting Path</bdi>) من 1 إلى <bdi dir="ltr">n</bdi>. أهم حركة إنها تقدر تمشي <strong>للأمام</strong> بالسعة الفاضية، أو <strong>للخلف (عكس السهم)</strong> عشان تسحب تدفق قديم وتعيد توجيهه!</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Flow Constraints &amp; Augmenting Path Bottleneck (Hover any symbol)</div>
+      <div class="formula-title" data-ar-only>شروط التدفق ومعادلة عنق الزجاجة (مرّر الماوس على أي رمز)</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.12rem; margin-bottom:8px;">
+          <mn>0</mn><mo>≤</mo>
+          <msub class="term-tip" data-term="xij"><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub>
+          <mo>≤</mo>
+          <msub class="term-tip" data-term="uij"><mi>u</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub>
+          <mspace width="1.6em"/>
+          <munder><mo>∑</mo><mi>j</mi></munder><msub><mi>x</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub>
+          <mo>=</mo>
+          <munder><mo>∑</mo><mi>j</mi></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub>
+          <mspace width="0.5em"/><mtext>(for i ≠ 1, n)</mtext>
+        </math>
+        <math display="block" style="font-size:1.12rem;">
+          <mi class="term-tip" data-term="rij">r</mi><mo>=</mo><mo>min</mo><mo>{</mo>
+          <msub><mi>u</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mtext>&nbsp;(forward),&nbsp;</mtext>
+          <msub><mi>x</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub><mtext>&nbsp;(backward)</mtext>
+          <mo>}</mo>
+          <mspace width="1.5em"/>
+          <mtext class="term-tip" data-term="mincut">Max Flow = Min-Cut Capacity</mtext>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>uᵢⱼ</code> — <span data-en-only>Pipe capacity (upper bound on edge <code>i → j</code>)</span><span data-ar-only>السعة القصوى للأنبوب <bdi dir="ltr">i → j</bdi></span></div>
+        <div><code>xᵢⱼ</code> — <span data-en-only>Current flow carried on edge <code>i → j</code></span><span data-ar-only>التدفق الحالي الماشي داخل <bdi dir="ltr">i → j</bdi></span></div>
+        <div><code>rᵢⱼ = uᵢⱼ − xᵢⱼ</code> — <span data-en-only>Residual unused capacity on a forward edge</span><span data-ar-only>السعة المتبقية الفاضية بالاتجاه الأمامي</span></div>
+        <div><code>BFS Labels (lⱼ, i±)</code> — <span data-en-only>Shortest-Augmenting-Path (Edmonds-Karp) runs in <code>O(|V||E|²)</code></span><span data-ar-only>تسمية <bdi dir="ltr">BFS</bdi> (إدموندز-كارب) تضمن وقت <bdi dir="ltr">O(|V||E|²)</bdi></span></div>
+      </div>
+    </div>
+
+    <!-- KINETIC STAGE 1: FORD-FULKERSON MAX-FLOW NETWORK -->
+    <section class="kinetic-stage" aria-label="Ford-Fulkerson Max-Flow Interactive Stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus · Levitin 6-Node Flow Network (Deck 22, Slides 61–219)</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل · شبكة التدفق (مثال سلايدات 61–219 بالضبط)</div>
+          <div class="stage-subtitle" data-en-only>Watch BFS discover a forward path and then a backward residual edge (3 ← 2), or click nodes from Source 1 to Sink 6 yourself!</div>
+          <div class="stage-subtitle" data-ar-only>شوف العرض وهو يكتشف المسار الأمامي وبعده السهم العكسي <bdi dir="ltr">(3 ← 2)</bdi>، أو اضغط على العقد من المصدر 1 للمصب 6 بيدك!</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-mf-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
+          <button class="mode-btn" data-mf-mode="diy"><span data-en-only>Run Yourself</span><span data-ar-only>جرّب بيدك</span></button>
+        </div>
+      </div>
+
+      <div class="stage-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:var(--brass-bright);"></span><span data-en-only>Forward augmenting edge (+r)</span><span data-ar-only>سهم أمامي يزيد التدفق <bdi dir="ltr">(+r)</bdi></span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--vermilion-bright);"></span><span data-en-only>Backward residual edge (−r)</span><span data-ar-only>سهم عكسي يعيد توجيه التدفق <bdi dir="ltr">(−r)</bdi></span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>Saturated pipe (x = u)</span><span data-ar-only>أنبوب ممتلئ بالكامل <bdi dir="ltr">(x = u)</bdi></span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--lapis-bright);"></span><span data-en-only>Min-Cut reachable set S</span><span data-ar-only>مجموعة القطع الأدنى <bdi dir="ltr">Min-Cut (S)</bdi></span></span>
+      </div>
+
+      <div class="track-viewport">
+        <div class="flow-wrap">
+          <svg id="mf-svg" class="flow-svg" viewBox="0 0 740 310" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="flow-metrics">
+            <div class="metric-pill" id="mf-flow-pill"><span data-en-only>Flow:</span><span data-ar-only>التدفق:</span> <strong>0</strong></div>
+            <div class="metric-pill" id="mf-path-pill"><span data-en-only>Path:</span><span data-ar-only>المسار:</span> <strong>—</strong></div>
+            <div class="metric-pill" id="mf-cut-pill"><span data-en-only>Min-Cut:</span><span data-ar-only>القطع الأدنى:</span> <strong><span data-en-only>Pending</span><span data-ar-only>قيد الانتظار</span></strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="mf-btn-step"><span data-en-only>Next Step</span><span data-ar-only>الخطوة الجاية</span></button>
+          <button class="ctrl-btn" id="mf-btn-clear" hidden><span data-en-only>Clear Path</span><span data-ar-only>مسح المسار</span></button>
+          <button class="ctrl-btn" id="mf-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة من الأول</span></button>
+          <button class="ctrl-btn" id="ff-btn-rand"><span data-en-only>🎲 Random Capacities</span><span data-ar-only>🎲 سعات عشوائية</span></button>
+        </div>
+      </div>
+      <div class="stage-status" id="mf-status"></div>
+    </section>
+
+    <details class="derive-box">
+      <summary>
+        <span data-en-only>Why can't we just use forward edges only? Why is the backward edge (3 ← 2) essential?</span>
+        <span data-ar-only>ليش ما نقدر نمشي بالأسهم الأمامية بس؟ وليش السهم العكسي <bdi dir="ltr">(3 ← 2)</bdi> ضروري؟</span>
+      </summary>
+      <p data-en-only style="margin-block:8px 0;">After Iteration 1 pushes 2 units along <code>1 → 2 → 3 → 6</code>, pipes <code>(1,2)</code> and <code>(3,6)</code> are full, so NO forward-only path from <code>1</code> to <code>6</code> exists! Using backward edge <code>3 ← 2</code> cancels 1 unit of flow on <code>(2,3)</code> and redirects it from <code>2 → 5 → 6</code> while <code>1 → 4 → 3</code> refills node <code>3</code>. Without backward edges, greedy choices would trap us at flow = 2 instead of the optimal 3.</p>
+      <p data-ar-only style="margin-block:8px 0;">بعد أول مسار <bdi dir="ltr">1 → 2 → 3 → 6</bdi>، الأنبوبين <bdi dir="ltr">(1,2)</bdi> و <bdi dir="ltr">(3,6)</bdi> امتلوا، وما عاد في أي مسار أمامي يوصل لـ 6! لما مشينا عكس السهم <bdi dir="ltr">3 ← 2</bdi>، سحبنا وحدة وحدة من <bdi dir="ltr">(2,3)</bdi> وحوّلناها لـ <bdi dir="ltr">2 → 5 → 6</bdi>، وبنفس الوقت عوضناها من <bdi dir="ltr">1 → 4 → 3</bdi>. بدون السهم العكسي كنا راح نعلق عند تدفق 2 بدال الأقصى 3.</p>
+    </details>
+  </article>
+
+  <!-- ==================== SECTION 03: BIPARTITE MATCHING (DECK 23) ==================== -->
+  <article class="sheet" id="sec-matching">
+    <div class="sheet-header">
+      <h2 data-en-only>03 · Maximum Matching in Bipartite Graphs</h2>
+      <h2 data-ar-only>03 · المطابقة القصوى في الرسم الثنائي <bdi dir="ltr">Bipartite Matching</bdi></h2>
+      <span class="sheet-tag"><span data-en-only>Deck 23 · Slides 1–28</span><span data-ar-only>ملف 23 · سلايدات 1–28</span></span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only>A <strong>Bipartite Graph</strong> <code>G = (V, U, E)</code> splits vertices into two disjoint groups (2-colorable) where every edge connects a vertex in <code>V</code> to one in <code>U</code>. A <strong>Matching M</strong> is a subset of edges sharing no endpoints. To grow <code>|M|</code> by 1, find an <strong>augmenting path</strong> from a free vertex in <code>V</code> to a free vertex in <code>U</code> whose edges <strong>alternate</strong> between <code>E − M</code> (unmatched) and <code>M</code> (matched), then flip them!</p>
+      <p data-ar-only>الرسم الثنائي (<bdi dir="ltr">Bipartite Graph</bdi>) يقسم العقد لمجموعتين منفصلتين <bdi dir="ltr">V</bdi> و <bdi dir="ltr">U</bdi> (يتلون بلونين)، وكل حافة تربط بين المجموعتين. المطابقة <bdi dir="ltr">M</bdi> هي مجموعة حواف ما تشترك بأي عقدة. وعشان نزيد حجم المطابقة بـ 1، ندور على <strong>مسار تعزيزي متناوب</strong> يبدأ من عقدة فاضية بـ <bdi dir="ltr">V</bdi> وينتهي بعقدة فاضية بـ <bdi dir="ltr">U</bdi>، حوافه تتناوب بين خارج <bdi dir="ltr">M</bdi> وداخل <bdi dir="ltr">M</bdi>، وبعدين نعكسهم!</p>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-en-only>Exact Deck 23 Trace (Slides 10–19)</h3>
+        <h3 data-ar-only>تتبع مثال السلايدات 10–19 بالضبط</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th><span data-en-only>Step</span><span data-ar-only>الخطوة</span></th><th><span data-en-only>Augmenting Path</span><span data-ar-only>المسار التعزيزي</span></th><th><span data-en-only>Updated Matching <code>M</code></span><span data-ar-only>المطابقة المحدثة <bdi dir="ltr"><code>M</code></bdi></span></th><th><code>|M|</code></th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span data-en-only>Start</span><span data-ar-only>البداية</span></td><td>—</td><td><code>{(4,8), (5,9)}</code></td><td><strong>2</strong></td></tr>
+            <tr><td>1</td><td><span data-en-only><code>1 − 6</code> (odd length 1)</span><span data-ar-only><bdi dir="ltr"><code>1 − 6</code></bdi> (طول فردي 1)</span></td><td><code>{(1,6), (4,8), (5,9)}</code></td><td><strong>3</strong></td></tr>
+            <tr><td>2</td><td><span data-en-only><code>2 − 6 = 1 − 7</code> (flip!)</span><span data-ar-only><bdi dir="ltr"><code>2 − 6 = 1 − 7</code></bdi> (اعكس!)</span></td><td><code>{(1,7), (2,6), (4,8), (5,9)}</code></td><td><strong>4</strong></td></tr>
+            <tr><td>3</td><td><code>3 − 8 = 4 − 9 = 5 − 10</code></td><td><code>{(1,7), (2,6), (3,8), (4,9), (5,10)}</code></td><td><strong><span data-en-only>5 (Max!)</span><span data-ar-only>5 (الأقصى!)</span></strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-en-only>Why Does Flipping Always Add +1 Edge?</h3>
+        <h3 data-ar-only>ليش عكس المسار دايما يزيد المطابقة بـ 1؟</h3>
+        <ul data-en-only>
+          <li>An augmenting path starts and ends at <strong>free</strong> vertices, so both its first and last edges are in <code>E − M</code> (unmatched).</li>
+          <li>Therefore it ALWAYS has an <strong>odd number of edges</strong>: <code>k + 1</code> unmatched edges and <code>k</code> matched edges.</li>
+          <li>Removing the <code>k</code> matched edges and adding the <code>k + 1</code> unmatched edges increases <code>|M|</code> by <code>(k + 1) − k = +1</code>!</li>
+          <li><strong>Stopping condition:</strong> When every vertex in <code>V</code> (or <code>U</code>) is matched, or BFS finds no augmenting path, <code>M</code> is a <strong>Maximum Matching</strong>.</li>
+        </ul>
+        <ul data-ar-only>
+          <li>المسار التعزيزي يبدأ وينتهي بعقد <strong>فاضية (<bdi dir="ltr">Free</bdi>)</strong>، يعني أول حافة وآخر حافة مو داخل <bdi dir="ltr">M</bdi>.</li>
+          <li>عشان كذا طوله دايما <strong>فردي</strong>: فيه <bdi dir="ltr">k + 1</bdi> حافة غير مطابقة و <bdi dir="ltr">k</bdi> حافة مطابقة.</li>
+          <li>لما نشيل الـ <bdi dir="ltr">k</bdi> ونضيف الـ <bdi dir="ltr">k + 1</bdi>، النتيجة دايما زيادة <bdi dir="ltr">+1</bdi> بحجم المطابقة!</li>
+          <li><strong>شرط التوقف:</strong> لما كل عقد <bdi dir="ltr">V</bdi> (أو <bdi dir="ltr">U</bdi>) تتطابق، أو <bdi dir="ltr">BFS</bdi> ما يلاقي أي مسار تعزيزي، خلاص وصلنا للمطابقة القصوى.</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 04: STABLE MARRIAGE (DECK 24) ==================== -->
+  <article class="sheet" id="sec-marriage">
+    <div class="sheet-header">
+      <h2 data-en-only>04 · The Stable Marriage Problem (Gale-Shapley Algorithm)</h2>
+      <h2 data-ar-only>04 · مسألة الزواج المستقر (<bdi dir="ltr">Gale-Shapley</bdi>)</h2>
+      <span class="sheet-tag"><span data-en-only>Deck 24 · Slides 1–35</span><span data-ar-only>ملف 24 · سلايدات 1–35</span></span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only>Given <code>n</code> men and <code>n</code> women, each with a strict preference list (no ties), a <strong>marriage matching M</strong> pairs everyone 1-to-1. A pair <code>(m, w)</code> NOT in <code>M</code> is a <strong>Blocking Pair</strong> if <code>m</code> prefers <code>w</code> over his current mate AND <code>w</code> prefers <code>m</code> over her current mate. A matching is <strong>Stable</strong> if it has zero blocking pairs.</p>
+      <p data-ar-only>عندنا <bdi dir="ltr">n</bdi> رجال و <bdi dir="ltr">n</bdi> نساء، وكل شخص مرتب تفضيلاته بدون تعادل. الزوج <bdi dir="ltr">(m, w)</bdi> غير المرتبطين ببعض يسمى <strong>زوج حاجز (<bdi dir="ltr">Blocking Pair</bdi>)</strong> لو <bdi dir="ltr">m</bdi> يفضل <bdi dir="ltr">w</bdi> على زوجته الحالية وبنفس الوقت <bdi dir="ltr">w</bdi> تفضل <bdi dir="ltr">m</bdi> على زوجها الحالي. الزواج يكون <strong>مستقر (<bdi dir="ltr">Stable</bdi>)</strong> لو ما في ولا <bdi dir="ltr">Blocking Pair</bdi>.</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Gale-Shapley Bounds &amp; Optimality (Deck 24, Slides 33–34) — Hover any symbol</div>
+      <div class="formula-title" data-ar-only>تحليل خوارزمية <bdi dir="ltr">Gale-Shapley</bdi> (سلايدات 33–34) — مرّر الماوس على أي رمز</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.12rem;">
+          <mtext>Max Proposals:&nbsp;</mtext>
+          <msup class="term-tip" data-term="gs_n2"><mi>n</mi><mn>2</mn></msup>
+          <mspace width="1.6em"/>
+          <mtext>Result:&nbsp;</mtext>
+          <mtext class="term-tip" data-term="man_opt">Always Stable &amp; Man-Optimal (Woman-Pessimal)</mtext>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>≤ n² iterations</code> — <span data-en-only>Each of <code>n</code> men proposes to each of <code>n</code> women at most once</span><span data-ar-only>كل رجل من الـ <bdi dir="ltr">n</bdi> يتقدم لكل امرأة مرة وحدة بالكثير</span></div>
+        <div><code>Blocking Pair</code> — <span data-en-only>Unmatched <code>(m, w)</code> who mutually prefer each other over current mates</span><span data-ar-only>اثنين مو مرتبطين ببعض وكل واحد يفضل الثاني على شريكه الحالي</span></div>
+        <div><code>Not Gender Neutral</code> — <span data-en-only>Proposers get their best stable match; receivers get their worst stable match</span><span data-ar-only>الخوارزمية تنحاز للي يتقدم أول؛ الرجال ياخذون أفضل خيار مستقر ممكن لهم</span></div>
+      </div>
+    </div>
+
+    <!-- KINETIC STAGE 2: GALE-SHAPLEY STABLE MARRIAGE ARENA -->
+    <section class="kinetic-stage" aria-label="Gale-Shapley Stable Marriage Interactive Arena">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus · Gale-Shapley Arena (Deck 24 Exact Table: Bob, Jim, Tom × Ann, Lea, Sue)</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل · ساحة <bdi dir="ltr">Gale-Shapley</bdi> (جدول سلايد 24: <bdi dir="ltr">Bob, Jim, Tom</bdi>)</div>
+          <div class="stage-subtitle" data-en-only>Watch proposals fly, rejections bounce, and Lea dump Bob for Tom — or click the next proposal yourself in DIY mode!</div>
+          <div class="stage-subtitle" data-ar-only>شوف عروض الزواج والرفض ولحظة ما <bdi dir="ltr">Lea</bdi> تترك <bdi dir="ltr">Bob</bdi> عشان <bdi dir="ltr">Tom</bdi>، أو اضغط على الاختيار الصح بيدك!</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-gs-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
+          <button class="mode-btn" data-gs-mode="diy"><span data-en-only>Run Yourself</span><span data-ar-only>جرّب بيدك</span></button>
+        </div>
+      </div>
+
+      <div class="stage-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:var(--brass-bright);"></span><span data-en-only>Active free proposer / top unproposed pick</span><span data-ar-only>المتقدم الحر الحالي وأول خيار بقائمته</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>Current engagement</span><span data-ar-only>خطوبة حالية</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--vermilion-bright);"></span><span data-en-only>Rejected proposal / dumped fiancé</span><span data-ar-only>رفض أو فك خطوبة</span></span>
+      </div>
+
+      <div class="track-viewport">
+        <div class="gs-arena">
+          <div class="gs-col" id="gs-men-col"></div>
+          <svg id="gs-svg" class="gs-svg-mid" viewBox="0 0 220 250" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="gs-col" id="gs-women-col"></div>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="gs-btn-step"><span data-en-only>Next Proposal</span><span data-ar-only>العرض الجاي</span></button>
+          <button class="ctrl-btn" id="gs-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة من الأول</span></button>
+          <button class="ctrl-btn" id="gs-btn-rand"><span data-en-only>🎲 Random Preferences</span><span data-ar-only>🎲 تفضيلات عشوائية</span></button>
+        </div>
+      </div>
+      <div class="stage-status" id="gs-status"></div>
+    </section>
+
+    <details class="derive-box">
+      <summary>
+        <span data-en-only>Exam Trap (Deck 24, Slide 8): Why is M = {(Bob, Ann), (Jim, Lea), (Tom, Sue)} UNSTABLE?</span>
+        <span data-ar-only>فخ بالامتحان (سلايد 8): ليش التطابق <bdi dir="ltr">{(Bob, Ann), (Jim, Lea), (Tom, Sue)}</bdi> مو مستقر؟</span>
+      </summary>
+      <p data-en-only style="margin-block:8px 0;">Check the unmatched pair <code>(Bob, Lea)</code>: Bob's list is <code>Lea &gt; Ann &gt; Sue</code>, so Bob prefers Lea over Ann. Lea's list is <code>Tom &gt; Bob &gt; Jim</code>, so Lea prefers Bob over Jim. Since BOTH prefer each other over their assigned partners, <code>(Bob, Lea)</code> is a <strong>blocking pair</strong> → unstable!</p>
+      <p data-ar-only style="margin-block:8px 0;">شيك على <bdi dir="ltr">(Bob, Lea)</bdi>: قائمة <bdi dir="ltr">Bob</bdi> هي <bdi dir="ltr">Lea &gt; Ann &gt; Sue</bdi> يعني يفضل <bdi dir="ltr">Lea</bdi> على <bdi dir="ltr">Ann</bdi>. وقائمة <bdi dir="ltr">Lea</bdi> هي <bdi dir="ltr">Tom &gt; Bob &gt; Jim</bdi> يعني تفضل <bdi dir="ltr">Bob</bdi> على <bdi dir="ltr">Jim</bdi>. الاثنين يفضلون بعض على شركائهم الحاليين، يعني <bdi dir="ltr">(Bob, Lea)</bdi> يعتبر <bdi dir="ltr">Blocking Pair</bdi> والتطابق غير مستقر!</p>
+    </details>
+  </article>
+
+  <!-- ==================== SECTION 05: EXAM PRACTICE ==================== -->
+  <article class="sheet" id="sec-practice">
+    <div class="sheet-header">
+      <h2 data-en-only>05 · Chapter 04 Exam Practice (Instant-Graded)</h2>
+      <h2 data-ar-only>05 · تمارين الفاينل للفصل الرابع (تصحيح فوري)</h2>
+      <span class="sheet-tag"><span data-en-only>Rule 13 · Test After Teaching</span><span data-ar-only>اختبر فهمك بعد الشرح</span></span>
+    </div>
+
+    <div class="mcq-card" data-ans="b">
+      <div class="mcq-q">
+        <span data-en-only>1. In the Shortest-Augmenting-Path (Ford-Fulkerson) algorithm, what does the vertex label <code>(1, 3−)</code> on vertex <code>2</code> mean?</span>
+        <span data-ar-only>1. بخوارزمية <bdi dir="ltr">Shortest-Augmenting-Path</bdi>، وش تعني التسمية <bdi dir="ltr">(1, 3−)</bdi> على العقدة <bdi dir="ltr">2</bdi>؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a"><span data-en-only>Vertex 2 was reached from 3 via a forward edge with unused capacity 1</span><span data-ar-only>وصلنا للعقدة 2 من 3 عبر سهم أمامي سعته المتبقية 1</span></button>
+        <button class="mcq-opt" data-opt="b"><span data-en-only>Vertex 2 was reached from 3 via a backward edge (2 → 3) allowing flow decrease by 1</span><span data-ar-only>وصلنا للعقدة 2 من 3 عبر سهم عكسي <bdi dir="ltr">(2 → 3)</bdi> نقدر ننقص تدفقه بمقدار 1</span></button>
+        <button class="mcq-opt" data-opt="c"><span data-en-only>Vertex 2 is the sink with total flow 3</span><span data-ar-only>العقدة 2 هي المصب وتدفقها الكلي 3</span></button>
+        <button class="mcq-opt" data-opt="d"><span data-en-only>Edge (2, 3) is saturated and cannot be used</span><span data-ar-only>الأنبوب <bdi dir="ltr">(2, 3)</bdi> ممتلئ وما نقدر نستخدمه</span></button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>A minus sign <code>i−</code> means vertex <code>j</code> was reached via a <strong>backward edge</strong> <code>(j → i)</code> with positive flow, and <code>lⱼ = min(lᵢ, xⱼᵢ) = 1</code> is the bottleneck amount we can reroute.</span>
+        <span data-ar-only>علامة الناقص <bdi dir="ltr">3−</bdi> تعني إننا وصلنا لـ 2 من 3 عبر <strong>سهم عكسي</strong> <bdi dir="ltr">(2 → 3)</bdi> فيه تدفق موجب، والرقم 1 هو أكبر مقدار نقدر نعيد توجيهه.</span>
+      </div>
+    </div>
+
+    <div class="mcq-card" data-ans="c">
+      <div class="mcq-q">
+        <span data-en-only>2. In Maximum Bipartite Matching, every augmenting path from a free vertex in <code>V</code> to a free vertex in <code>U</code> MUST have:</span>
+        <span data-ar-only>2. بمسألة <bdi dir="ltr">Maximum Bipartite Matching</bdi>، أي مسار تعزيزي من عقدة فاضية بـ <bdi dir="ltr">V</bdi> إلى عقدة فاضية بـ <bdi dir="ltr">U</bdi> لازم يكون فيه:</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a"><span data-en-only>An even number of edges, all currently in M</span><span data-ar-only>عدد زوجي من الحواف وكلها داخل <bdi dir="ltr">M</bdi></span></button>
+        <button class="mcq-opt" data-opt="b"><span data-en-only>Only edges in E − M with no matched edges</span><span data-ar-only>حواف من <bdi dir="ltr">E − M</bdi> بس بدون أي حافة مطابقة</span></button>
+        <button class="mcq-opt" data-opt="c"><span data-en-only>An odd number of alternating edges, starting and ending in E − M</span><span data-ar-only>عدد فردي من الحواف المتناوبة، يبدأ وينتهي بحافة خارج <bdi dir="ltr">M</bdi></span></button>
+        <button class="mcq-opt" data-opt="d"><span data-en-only>At least one cycle passing through the source</span><span data-ar-only>دورة وحدة على الأقل تمر بالمصدر</span></button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>Because both endpoints are free, the first and last edges cannot belong to <code>M</code>. Alternating between <code>E − M</code> and <code>M</code> guarantees an odd length and a net gain of <code>+1</code> edge when flipped.</span>
+        <span data-ar-only>لأن البداية والنهاية عقد فاضية، أول وآخر حافة مو بـ <bdi dir="ltr">M</bdi>، فالتناوب يضمن عدد فردي وزيادة <bdi dir="ltr">+1</bdi> لما نعكس المسار.</span>
+      </div>
+    </div>
+
+    <div class="mcq-card" data-ans="a">
+      <div class="mcq-q">
+        <span data-en-only>3. Which statement is TRUE about the men-proposing Gale-Shapley Stable Marriage algorithm on <code>n</code> men and <code>n</code> women?</span>
+        <span data-ar-only>3. أي عبارة صح عن خوارزمية <bdi dir="ltr">Gale-Shapley</bdi> لما الرجال هم اللي يتقدمون لـ <bdi dir="ltr">n</bdi> نساء؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a"><span data-en-only>It terminates in at most n² proposals and always yields a man-optimal stable matching</span><span data-ar-only>تخلص بحد أقصى <bdi dir="ltr">n²</bdi> عرض زواج ودايما تعطي تطابق مستقر وأفضل للرجال (<bdi dir="ltr">Man-Optimal</bdi>)</span></button>
+        <button class="mcq-opt" data-opt="b"><span data-en-only>It is completely gender-neutral and gives the same result regardless of who proposes</span><span data-ar-only>محايدة تماما وتعطي نفس النتيجة سواء تقدموا الرجال أو النساء</span></button>
+        <button class="mcq-opt" data-opt="c"><span data-en-only>It may fail to terminate if a woman rejects two men</span><span data-ar-only>ممكن ما توقف لو امرأة رفضت رجلين</span></button>
+        <button class="mcq-opt" data-opt="d"><span data-en-only>It requires exponential O(2ⁿ) proposals in the worst case</span><span data-ar-only>تحتاج وقت أسي <bdi dir="ltr">O(2ⁿ)</bdi> بأسوأ حالة</span></button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>No man ever proposes to the same woman twice, so at most <code>n²</code> proposals occur. It is guaranteed to produce a stable matching that is <strong>man-optimal</strong> (and woman-pessimal).</span>
+        <span data-ar-only>ما في رجل يتقدم لنفس المرأة مرتين، يعني حدها الأقصى <bdi dir="ltr">n²</bdi> عرض. وتضمن تطابق مستقر ينحاز للي يتقدمون (<bdi dir="ltr">Man-Optimal</bdi>).</span>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<script src="../kinetic-ch04.js"></script>
+</body>
+</html>

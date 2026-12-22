@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CPCS 324 · Chapter 03 — Greedy Techniques (Al-Khwarizmi Workshop)</title>
+<link rel="stylesheet" href="../workshop.css" />
+<style>
+/* Chapter 03 Kinetic Stage Extensions (Built on workshop.css tokens) */
+.graph-split {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.15fr) minmax(230px, 0.85fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 780px) {
+  .graph-split { grid-template-columns: 1fr; }
+}
+.svg-arena {
+  background: rgba(244, 239, 230, 0.02);
+  border: 1px solid var(--walnut-line);
+  border-radius: var(--r-ctrl);
+  padding: 8px;
+  display: flex;
+  justify-content: center;
+}
+.svg-arena svg {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  display: block;
+}
+.edge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.edge-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 11px;
+  border-radius: var(--r-tile);
+  background: var(--walnut-800);
+  border: 1.5px solid var(--walnut-line);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--chalk-primary);
+  transition: border-color 180ms ease, background-color 180ms ease, transform 140ms ease;
+}
+.edge-item.clickable { cursor: pointer; }
+.edge-item.clickable:hover { border-color: var(--brass-bright); background: rgba(216, 166, 66, 0.12); }
+.edge-item.is-cur { border-color: var(--brass-bright); background: rgba(216, 166, 66, 0.16); }
+.edge-item.is-accepted { border-color: var(--verdigris-bright); background: rgba(73, 179, 136, 0.2); color: #fff; }
+.edge-item.is-rejected { border-color: var(--vermilion-bright); background: rgba(224, 99, 83, 0.16); color: var(--chalk-muted); text-decoration: line-through; }
+.edge-item.is-flash-err { border-color: var(--vermilion-bright); background: rgba(224, 99, 83, 0.34); }
+.edge-badge {
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(244, 239, 230, 0.08);
+  color: var(--brass-bright);
+}
+.edge-item.is-accepted .edge-badge { background: var(--verdigris); color: #fff; }
+.edge-item.is-rejected .edge-badge { background: var(--vermilion); color: #fff; }
+
+/* Dijkstra Distance Table */
+.dijk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+.dijk-table th, .dijk-table td {
+  border: 1px solid var(--walnut-line);
+  padding: 7px 9px;
+  text-align: center;
+}
+.dijk-table th { background: var(--walnut-800); color: var(--brass-bright); }
+.dijk-table tr.is-locked td { background: rgba(73, 179, 136, 0.16); color: #fff; }
+.dijk-table tr.is-cur td { background: rgba(216, 166, 66, 0.22); color: #fff; }
+.dijk-table tr.is-relaxed td { background: rgba(91, 155, 213, 0.22); color: #fff; }
+.dijk-table tr.clickable { cursor: pointer; }
+.dijk-table tr.clickable:hover td { background: rgba(216, 166, 66, 0.14); }
+.dijk-node { transition: fill 220ms ease, stroke 220ms ease; }
+.dijk-node.clickable { cursor: pointer; }
+.dijk-brass-ring {
+  transition: transform 420ms var(--ease-kinetic), opacity 220ms ease;
+  pointer-events: none;
+}
+
+/* Huffman Forest & Tree */
+.huff-forest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.huff-card {
+  min-width: 82px;
+  padding: 10px 12px;
+  border-radius: var(--r-tile);
+  background: var(--walnut-800);
+  border: 1.5px solid var(--walnut-line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  color: var(--chalk-primary);
+  user-select: none;
+  transition: transform 200ms var(--ease-kinetic), border-color 180ms ease, background-color 180ms ease;
+}
+.huff-card .h-sym { font-size: 0.96rem; font-weight: 700; color: var(--brass-bright); }
+.huff-card .h-wt { font-size: 0.84rem; color: var(--chalk-secondary); }
+.huff-card.clickable { cursor: pointer; }
+.huff-card.clickable:hover { border-color: var(--brass-bright); transform: translateY(-2px); }
+.huff-card.is-selected {
+  border-color: var(--lapis-bright);
+  background: rgba(91, 155, 213, 0.24);
+  transform: translateY(-3px);
+}
+.huff-card.is-merged {
+  border-color: var(--verdigris-bright);
+  background: rgba(73, 179, 136, 0.2);
+}
+.huff-card.is-err {
+  border-color: var(--vermilion-bright);
+  background: rgba(224, 99, 83, 0.26);
+}
+.huff-codes-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 12px;
+}
+.huff-code-pill {
+  padding: 5px 10px;
+  border-radius: var(--r-tile);
+  background: rgba(73, 179, 136, 0.16);
+  border: 1px solid var(--verdigris-bright);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: #fff;
+}
+</style>
+</head>
+<body>
+
+<div id="floating-tip" hidden></div>
+
+<!-- QUIET WORKBENCH NAVIGATION -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">A2</span>
+    <span data-en-only>CPCS 324 · Algorithms Workshop</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 324</bdi> · ورشة الخوارزميات</span>
+  </div>
+
+  <nav class="topbar-links" aria-label="Chapter navigation">
+    <a class="nav-link" href="../index.html"><span data-en-only>Course Map</span><span data-ar-only>خريطة المقرر</span></a>
+    <a class="nav-link" href="ch00-algorithm-analysis.html"><span data-en-only>00 · Analysis</span><span data-ar-only>00 · تحليل الخوارزميات</span></a>
+    <a class="nav-link" href="ch01-time-space-tradeoffs.html"><span data-en-only>01 · Trade-Offs</span><span data-ar-only>01 · الوقت والمساحة</span></a>
+    <a class="nav-link" href="ch02-dynamic-programming.html"><span data-en-only>02 · DP</span><span data-ar-only>02 · البرمجة الديناميكية</span></a>
+    <a class="nav-link active" href="ch03-greedy.html"><span data-en-only>03 · Greedy</span><span data-ar-only>03 · الخوارزميات الجشعة</span></a>
+    <a class="nav-link" href="ch04-iterative-improvement.html"><span data-en-only>04 · Iterative</span><span data-ar-only>04 · التحسين التكراري</span></a>
+    <a class="nav-link" href="ch05-backtracking-bnb.html"><span data-en-only>05 · Backtracking &amp; B&amp;B</span><span data-ar-only>05 · التراجع والتحديد</span></a>
+    <a class="nav-link" href="ch06-p-np-final-exam.html"><span data-en-only>06 · P/NP &amp; Final</span><span data-ar-only>06 · <bdi dir="ltr">P</bdi> و <bdi dir="ltr">NP</bdi> والفاينل</span></a>
+    <a class="nav-link" href="exam-simulator.html"><span data-en-only>Exam Simulator</span><span data-ar-only>محاكي الفاينل</span></a>
+  </nav>
+
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+
+  <!-- ASYMMETRIC HERO SCENE -->
+  <section class="hero-stage">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span data-en-only>Decks 15, 17, 18 · Final Scope Only</span>
+        <span data-ar-only>سلايدات 15 و 17 و 18 · داخل بالفاينل بس</span>
+        <span data-en-only>Excluded: Prim's Algorithm</span>
+        <span data-ar-only>محذوف: <bdi dir="ltr">Prim's Algorithm</bdi></span>
+      </div>
+
+      <h1 data-en-only>Greedy Techniques</h1>
+      <h1 data-ar-only>الخوارزميات الجشعة <bdi dir="ltr">Greedy Techniques</bdi></h1>
+
+      <p data-en-only>Build optimal solutions step by step by taking the best feasible local choice right now and never looking back. Master Kruskal's MST, Dijkstra's Shortest Paths, and Huffman Coding with live interactive graphs and tree mergers.</p>
+      <p data-ar-only>تبني الحل الأمثل خطوة بخطوة عن طريق اختيار أفضل قرار متاح الحين بدون ما تتراجع عنه. راح تتقن <bdi dir="ltr">Kruskal</bdi> و <bdi dir="ltr">Dijkstra</bdi> و <bdi dir="ltr">Huffman Coding</bdi> بالرسوم التفاعلية ودمج الشجرة بيدك.</p>
+
+      <div class="hero-actions">
+        <a class="btn-primary" href="#sec-kruskal">
+          <span data-en-only>Start with Kruskal's MST</span>
+          <span data-ar-only>ابدأ بشجرة <bdi dir="ltr">Kruskal</bdi></span>
+          <svg class="icon-dir" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </a>
+        <a class="btn-secondary" href="#sec-greedy-intro">
+          <span data-en-only>Read Greedy vs. DP</span>
+          <span data-ar-only>اقرأ الفرق بين <bdi dir="ltr">Greedy</bdi> و <bdi dir="ltr">DP</bdi></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Custom Studio-Drafted Compass & Spanning Network SVG (Zero Text) -->
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="grBrass" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e8c36a"/>
+            <stop offset="55%" stop-color="#b5801e"/>
+            <stop offset="100%" stop-color="#6b4a11"/>
+          </linearGradient>
+        </defs>
+        <!-- Outer Compass Frame -->
+        <circle cx="210" cy="170" r="132" fill="#181411" stroke="url(#grBrass)" stroke-width="3.5"/>
+        <circle cx="210" cy="170" r="118" fill="none" stroke="#332c26" stroke-width="1.2" stroke-dasharray="3 5"/>
+        <!-- Rejected Dashed Cycle Edges -->
+        <line x1="126" y1="126" x2="294" y2="126" stroke="#b23728" stroke-width="2" stroke-dasharray="5 5" opacity="0.65"/>
+        <line x1="150" y1="226" x2="270" y2="226" stroke="#b23728" stroke-width="2" stroke-dasharray="5 5" opacity="0.65"/>
+        <!-- Accepted Spanning Tree Edges -->
+        <line x1="210" y1="78" x2="126" y2="126" stroke="#49b388" stroke-width="4" stroke-linecap="round"/>
+        <line x1="210" y1="78" x2="294" y2="126" stroke="#49b388" stroke-width="4" stroke-linecap="round"/>
+        <line x1="126" y1="126" x2="150" y2="226" stroke="#d8a642" stroke-width="4" stroke-linecap="round"/>
+        <line x1="294" y1="126" x2="270" y2="226" stroke="#49b388" stroke-width="4" stroke-linecap="round"/>
+        <line x1="210" y1="170" x2="210" y2="78" stroke="#5b9bd5" stroke-width="3" stroke-linecap="round"/>
+        <line x1="210" y1="170" x2="270" y2="226" stroke="#5b9bd5" stroke-width="3" stroke-linecap="round"/>
+        <!-- Graph Nodes -->
+        <circle cx="210" cy="78" r="14" fill="#25201c" stroke="#e8c36a" stroke-width="3"/>
+        <circle cx="126" cy="126" r="13" fill="#25201c" stroke="#49b388" stroke-width="3"/>
+        <circle cx="294" cy="126" r="13" fill="#25201c" stroke="#49b388" stroke-width="3"/>
+        <circle cx="210" cy="170" r="15" fill="#1f4f78" stroke="#e8c36a" stroke-width="3"/>
+        <circle cx="150" cy="226" r="13" fill="#25201c" stroke="#d8a642" stroke-width="3"/>
+        <circle cx="270" cy="226" r="13" fill="#25201c" stroke="#49b388" stroke-width="3"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SECTION JUMP BAR -->
+  <nav class="section-nav" aria-label="Chapter sections">
+    <a class="section-chip" href="#sec-greedy-intro"><span class="num">01</span><span data-en-only>Greedy vs. DP</span><span data-ar-only>الجشعة مقابل <bdi dir="ltr">DP</bdi></span></a>
+    <a class="section-chip" href="#sec-kruskal"><span class="num">02</span><span data-en-only>Kruskal's MST</span><span data-ar-only>خوارزمية <bdi dir="ltr">Kruskal</bdi></span></a>
+    <a class="section-chip" href="#sec-dijkstra"><span class="num">03</span><span data-en-only>Dijkstra's Shortest Path</span><span data-ar-only>خوارزمية <bdi dir="ltr">Dijkstra</bdi></span></a>
+    <a class="section-chip" href="#sec-huffman"><span class="num">04</span><span data-en-only>Huffman Coding</span><span data-ar-only>ترميز <bdi dir="ltr">Huffman</bdi></span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">05</span><span data-en-only>Exam Practice</span><span data-ar-only>تمارين الفاينل</span></a>
+  </nav>
+
+  <!-- ==================== SECTION 01: GREEDY INTRO (DECK 15) ==================== -->
+  <article class="sheet" id="sec-greedy-intro">
+    <div class="sheet-header">
+      <h2 data-en-only>01 · Greedy Paradigm &amp; Greedy vs. Dynamic Programming</h2>
+      <h2 data-ar-only>01 · منهج الخوارزميات الجشعة والفرق بينها وبين <bdi dir="ltr">DP</bdi></h2>
+      <span class="sheet-tag"><span data-en-only>Deck 15 · Slides 1–50</span><span data-ar-only>ملف 15 · سلايدات 1–50</span></span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only>A <strong>Greedy Algorithm</strong> builds a solution in phases: at every step, it grabs the best option available <em>right now</em> without worrying about future consequences. Every single greedy step must satisfy 3 rules: <strong>Feasible</strong> (obeys constraints), <strong>Locally Optimal</strong> (best among current feasible choices), and <strong>Irrevocable</strong> (once picked, never undone).</p>
+      <p data-ar-only>الخوارزمية الجشعة (<bdi dir="ltr">Greedy</bdi>) تبني الحل على مراحل: بكل خطوة تاخذ أفضل خيار قدامها <strong>الحين</strong> بدون ما تشيل هم الخطوات الجاية. كل اختيار جشع لازم يحقق 3 شروط: <strong>ممكن (<bdi dir="ltr">Feasible</bdi>)</strong> يحترم القيود، <strong>الأمثل محليا (<bdi dir="ltr">Locally Optimal</bdi>)</strong>، و<strong>ما فيه رجعة (<bdi dir="ltr">Irrevocable</bdi>)</strong>.</p>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-en-only>Dynamic Programming vs. Greedy (Slides 40–48)</h3>
+        <h3 data-ar-only>مقارنة <bdi dir="ltr">Dynamic Programming</bdi> مقابل <bdi dir="ltr">Greedy</bdi> (سلايدات 40–48)</h3>
+        <table class="data-table">
+          <thead><tr><th><span data-en-only>Aspect</span><span data-ar-only>وجه المقارنة</span></th><th><span data-en-only>Dynamic Programming</span><span data-ar-only>البرمجة الديناميكية <bdi dir="ltr">DP</bdi></span></th><th><span data-en-only>Greedy Techniques</span><span data-ar-only>الخوارزميات الجشعة <bdi dir="ltr">Greedy</bdi></span></th></tr></thead>
+          <tbody>
+            <tr><td><strong><span data-en-only>Choice order</span><span data-ar-only>ترتيب القرار</span></strong></td><td><span data-en-only>Solve subproblems first, then choose</span><span data-ar-only>تحل المشاكل الفرعية أول، بعدين تختار</span></td><td><span data-en-only>Make greedy choice first, then solve subproblem</span><span data-ar-only>تاخذ القرار الجشع أول، بعدين تحل الباقي</span></td></tr>
+            <tr><td><strong><span data-en-only>Dependency</span><span data-ar-only>الاعتمادية</span></strong></td><td><span data-en-only>Depends on solutions of subproblems</span><span data-ar-only>تعتمد على حلول المشاكل الفرعية</span></td><td><span data-en-only>Depends on previous greedy choice</span><span data-ar-only>تعتمد على القرار الجشع السابق</span></td></tr>
+            <tr><td><strong><span data-en-only>Direction</span><span data-ar-only>الاتجاه</span></strong></td><td><strong><span data-en-only>Bottom-Up</span><span data-ar-only>من تحت لفوق (<bdi dir="ltr">Bottom-Up</bdi>)</span></strong></td><td><strong><span data-en-only>Top-Down</span><span data-ar-only>من فوق لتحت (<bdi dir="ltr">Top-Down</bdi>)</span></strong></td></tr>
+            <tr><td><strong><span data-en-only>Optimization</span><span data-ar-only>الأمثلية</span></strong></td><td><span data-en-only><strong>Global Optimization</strong> (always optimal)</span><span data-ar-only><strong>أمثلية شاملة</strong> (دايما تعطيك الحل الأمثل)</span></td><td><span data-en-only><strong>Local Optimization</strong> (optimal only on special problems; otherwise heuristic)</span><span data-ar-only><strong>أمثلية محلية</strong> (تضمن الأمثل بمسائل معينة بس، وإلا تعتبر تقريبية)</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-en-only>When Does Greedy Fail? (Deck 15 Counterexamples)</h3>
+        <h3 data-ar-only>متى تفشل <bdi dir="ltr">Greedy</bdi>؟ (أمثلة سلايد 15)</h3>
+        <ul data-en-only>
+          <li><strong>Graph Path (Slides 8–15):</strong> From <code>A</code> to <code>D</code> with <code>A→B(5)→D(15)</code> and <code>A→C(10)→D(1)</code>. Greedy picks <code>A→B</code> (5 &lt; 10) and pays <strong>20</strong>; DP picks <code>A→C→D</code> and pays <strong>11</strong>!</li>
+          <li><strong>Change-Making (Slides 23–32):</strong> Amount <code>n = 6</code> with coins <code>{1, 3, 4}</code>. Greedy picks <code>{4, 1, 1}</code> (<strong>3 coins</strong>), while DP finds <code>{3, 3}</code> (<strong>2 coins</strong>).</li>
+          <li><strong>When it succeeds (Slides 34–39):</strong> Amount <code>n = 12</code> with <code>{1, 4, 6}</code> → Greedy gives <code>{6, 6}</code> (2 coins), matching DP.</li>
+        </ul>
+        <ul data-ar-only>
+          <li><strong>مسار الرسم (سلايد 8–15):</strong> من <bdi dir="ltr">A</bdi> إلى <bdi dir="ltr">D</bdi>، الجشعة تختار <bdi dir="ltr">A→B</bdi> لأن <bdi dir="ltr">5 &lt; 10</bdi> وتنكب بوزن <bdi dir="ltr">15</bdi> (المجموع <strong>20</strong>)، بينما <bdi dir="ltr">DP</bdi> تاخذ <bdi dir="ltr">A→C→D</bdi> بمجموع <strong>11</strong>!</li>
+          <li><strong>صرف العملات (سلايد 23–32):</strong> لمبلغ <bdi dir="ltr">n = 6</bdi> بفئات <bdi dir="ltr">{1, 3, 4}</bdi>، الجشعة تاخذ <bdi dir="ltr">{4, 1, 1}</bdi> (<strong>3 عملات</strong>)، بس <bdi dir="ltr">DP</bdi> تجيبها بـ <bdi dir="ltr">{3, 3}</bdi> (<strong>عملتين</strong>).</li>
+          <li><strong>متى تنجح (سلايد 34–39):</strong> لمبلغ <bdi dir="ltr">n = 12</bdi> بفئات <bdi dir="ltr">{1, 4, 6}</bdi>، الجشعة تعطيك <bdi dir="ltr">{6, 6}</bdi> مثل <bdi dir="ltr">DP</bdi>.</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 02: KRUSKAL'S MST (DECK 17 — NO PRIM'S!) ==================== -->
+  <article class="sheet" id="sec-kruskal">
+    <div class="sheet-header">
+      <h2 data-en-only>02 · Kruskal's Algorithm (Minimum Spanning Tree)</h2>
+      <h2 data-ar-only>02 · خوارزمية <bdi dir="ltr">Kruskal</bdi> (أقل شجرة ممتدة <bdi dir="ltr">MST</bdi>)</h2>
+      <span class="sheet-tag"><span data-en-only>Deck 17 · Slides 1–85 (Prim's Excluded)</span><span data-ar-only>ملف 17 · سلايدات 1–85 (<bdi dir="ltr">Prim</bdi> محذوفة)</span></span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only>Presented by Joseph Kruskal in 1956, <strong>Kruskal's Algorithm</strong> sorts all graph edges by weight from smallest to largest. Starting with an empty edge set <code>E_T = {}</code>, it picks the next smallest edge and adds it <strong>if and only if it does NOT create a cycle</strong> (checked via Union-Find). Intermediate subgraphs are always acyclic forests — they do NOT need to be connected until the final <code>|V| − 1</code> edge locks in!</p>
+      <p data-ar-only>خوارزمية <bdi dir="ltr">Kruskal</bdi> ترتب كل أضلاع الرسم من الأصغر للأكبر بالوزن، وتبدأ بمجموعة فاضية <bdi dir="ltr">E_T = {}</bdi>. تاخذ أصغر ضلع وتضيفه <strong>بس لو ما يسوّي دورة (<bdi dir="ltr">Cycle</bdi>)</strong>، وإذا يسوّي دورة تتجاهله. لاحظ إن الرسم بالخطوات الوسطية مو لازم يكون متصل (<bdi dir="ltr">Not necessarily connected</bdi>)، بس لازم يكون بدون دورات لين نجمع <bdi dir="ltr">|V| − 1</bdi> ضلع.</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Kruskal's MST Conditions &amp; Complexity (Slide 85) — Hover any symbol</div>
+      <div class="formula-title" data-ar-only>شروط وتعقيد خوارزمية <bdi dir="ltr">Kruskal</bdi> (سلايد 85) — مرّر الماوس على أي رمز</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.15rem;">
+          <mo>|</mo><msub class="term-tip" data-term="ET"><mi>E</mi><mi>T</mi></msub><mo>|</mo><mo>=</mo><mo>|</mo><mi class="term-tip" data-term="V">V</mi><mo>|</mo><mo>−</mo><mn>1</mn>
+          <mspace width="1.6em"/>
+          <mtext>Accept (u, v) iff&nbsp;</mtext><mi class="term-tip" data-term="find">Find</mi><mo>(</mo><mi>u</mi><mo>)</mo><mo>≠</mo><mi>Find</mi><mo>(</mo><mi>v</mi><mo>)</mo>
+          <mspace width="1.6em"/>
+          <mi>T</mi><mo>=</mo><mi>O</mi><mo>(</mo><mo>|</mo><mi class="term-tip" data-term="E">E</mi><mo>|</mo><mo>log</mo><mo>|</mo><mi>E</mi><mo>|</mo><mo>)</mo>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>|E_T| = |V| − 1</code> — <span data-en-only>A spanning tree on <code>|V|</code> vertices always has exactly <code>|V| − 1</code> edges</span><span data-ar-only>أي شجرة ممتدة لـ <bdi dir="ltr">|V|</bdi> رأس دايما فيها <bdi dir="ltr">|V| − 1</bdi> ضلع بالضبط</span></div>
+        <div><code>Find(u) ≠ Find(v)</code> — <span data-en-only>Union-Find cycle check: endpoints must belong to different components</span><span data-ar-only>فحص الدورة: لازم الطرفين يكونون بمجموعتين مختلفتين</span></div>
+        <div><code>O(|E| log |E|)</code> — <span data-en-only>Dominated by sorting the edges by weight</span><span data-ar-only>أكبر تكلفة هي ترتيب الأضلاع تصاعديا حسب الوزن</span></div>
+      </div>
+    </div>
+
+    <!-- KINETIC STAGE 1: KRUSKAL'S MST INTERACTIVE GRAPH -->
+    <section class="kinetic-stage" aria-label="Kruskal's MST Interactive Graph Stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus · Kruskal's MST (Deck 17 Example 01: 6 Vertices, 10 Edges)</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل · شجرة <bdi dir="ltr">Kruskal</bdi> (نفس مثال سلايد 17: 6 رؤوس، 10 أضلاع)</div>
+          <div class="stage-subtitle" data-en-only>Watch edges lock in green or flash red on cycles, or switch to DIY mode and click the next smallest acyclic edge yourself!</div>
+          <div class="stage-subtitle" data-ar-only>شوف الأضلاع تنضاف بالأخضر أو تنرفض بالأحمر لو تسوي دورة، أو حوّل لوضع التجربة واختار أصغر ضلع صحيح بيدك!</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-kr-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
+          <button class="mode-btn" data-kr-mode="diy"><span data-en-only>Run Yourself</span><span data-ar-only>جرّب بيدك</span></button>
+        </div>
+      </div>
+
+      <div class="stage-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>Accepted into MST (acyclic)</span><span data-ar-only>مقبول داخل الـ <bdi dir="ltr">MST</bdi> (ما يسوي دورة)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--vermilion-bright);"></span><span data-en-only>Rejected (creates a cycle!)</span><span data-ar-only>مرفوض (يسوّي دورة!)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--brass-bright);"></span><span data-en-only>Currently evaluated edge</span><span data-ar-only>الضلع اللي قاعد نفحصه الحين</span></span>
+      </div>
+
+      <div class="track-viewport">
+        <div class="graph-split">
+          <div class="svg-arena">
+            <svg id="kr-svg" viewBox="0 0 420 270" aria-label="Kruskal MST Graph"></svg>
+          </div>
+          <div>
+            <div class="cs-row-label"><span><span data-en-only>Sorted Edges (weight ↑)</span><span data-ar-only>الأضلاع المرتبة (الوزن ↑)</span></span><span id="kr-weight-lbl">MST = 0 (0/5)</span></div>
+            <div class="edge-list" id="kr-edge-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="kr-btn-step"><span data-en-only>Check Next Edge</span><span data-ar-only>افحص الضلع الجاي</span></button>
+          <button class="ctrl-btn" id="kr-btn-play"><span data-en-only>Auto-Play / Pause</span><span data-ar-only>تشغيل / إيقاف</span></button>
+          <button class="ctrl-btn" id="kr-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة</span></button>
+          <button class="ctrl-btn" id="kr-btn-rand"><span data-en-only>🎲 Random Weights</span><span data-ar-only>🎲 أوزان عشوائية</span></button>
+        </div>
+      </div>
+      <div class="stage-status" id="kr-status"></div>
+    </section>
+  </article>
+
+  <!-- ==================== SECTION 03: DIJKSTRA'S SHORTEST PATH (DECK 18) ==================== -->
+  <article class="sheet" id="sec-dijkstra">
+    <div class="sheet-header">
+      <h2 data-en-only>03 · Dijkstra's Algorithm (Single-Source Shortest Paths)</h2>
+      <h2 data-ar-only>03 · خوارزمية <bdi dir="ltr">Dijkstra</bdi> (أقصر مسار من مصدر واحد)</h2>
+      <span class="sheet-tag"><span data-en-only>Deck 18 · Slides 4–41</span><span data-ar-only>ملف 18 · سلايدات 4–41</span></span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only>Given a weighted graph with <strong>non-negative edge weights</strong> (<code>w(u, v) ≥ 0</code>) and a source vertex <code>s</code>, <strong>Dijkstra's Algorithm</strong> finds shortest paths from <code>s</code> to every other vertex in increasing order of distance. Each round, it greedily locks the unvisited vertex <code>u*</code> with the smallest tentative distance <code>d[u*]</code>, then <strong>relaxes</strong> all its outgoing neighbors.</p>
+      <p data-ar-only>عندنا رسم بأوزان <strong>غير سالبة</strong> (<bdi dir="ltr">w ≥ 0</bdi>) ونقطة بداية <bdi dir="ltr">s</bdi>. خوارزمية <bdi dir="ltr">Dijkstra</bdi> تجيب أقصر مسار من <bdi dir="ltr">s</bdi> لكل الرؤوس الباقية بالترتيب من الأقرب للأبعد. بكل جولة تقفّل أقرب رأس لسا ما انزار <bdi dir="ltr">u*</bdi>، وبعدها تسوّي تحديث (<bdi dir="ltr">Relaxation</bdi>) لجيرانه لو الطريق عن طريقه أقصر.</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Dijkstra Edge Relaxation &amp; Complexity (Slides 10 &amp; 40–41) — Hover any symbol</div>
+      <div class="formula-title" data-ar-only>قاعدة التحديث (<bdi dir="ltr">Relaxation</bdi>) وتعقيد <bdi dir="ltr">Dijkstra</bdi> — مرّر الماوس على أي رمز</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.12rem; margin-bottom:8px;">
+          <mtext>If&nbsp;</mtext><mi class="term-tip" data-term="du">d</mi><mo>[</mo><mi>u</mi><mo>]</mo><mo>+</mo><mi class="term-tip" data-term="wuv">w</mi><mo>(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>)</mo><mo>&lt;</mo><mi>d</mi><mo>[</mo><mi>v</mi><mo>]</mo>
+          <mspace width="0.8em"/><mo>⇒</mo><mspace width="0.8em"/>
+          <mi>d</mi><mo>[</mo><mi>v</mi><mo>]</mo><mo>←</mo><mi>d</mi><mo>[</mo><mi>u</mi><mo>]</mo><mo>+</mo><mi>w</mi><mo>(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>)</mo><mo>,</mo>
+          <mspace width="0.6em"/><mi class="term-tip" data-term="pv">parent</mi><mo>[</mo><mi>v</mi><mo>]</mo><mo>←</mo><mi>u</mi>
+        </math>
+        <math display="block" style="font-size:1.05rem;">
+          <mtext>Array / Adj. Matrix:&nbsp;</mtext><mi>Θ</mi><mo>(</mo><mo>|</mo><mi>V</mi><msup><mo>|</mo><mn>2</mn></msup><mo>)</mo>
+          <mspace width="2em"/>
+          <mtext>Min-Heap / Adj. List:&nbsp;</mtext><mi>O</mi><mo>(</mo><mo>|</mo><mi>E</mi><mo>|</mo><mo>log</mo><mo>|</mo><mi>V</mi><mo>|</mo><mo>)</mo>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>w(u, v) ≥ 0</code> — <span data-en-only>Negative weights break Dijkstra's greedy assumption!</span><span data-ar-only>الأوزان السالبة تخرب <bdi dir="ltr">Dijkstra</bdi> لأن القفل نهائي ما فيه رجعة</span></div>
+        <div><code>(parent, d)</code> — <span data-en-only>Each vertex tracks its best predecessor and shortest distance</span><span data-ar-only>كل رأس يخزن الأب السابق وأقصر مسافة وصلنا لها</span></div>
+        <div><code>V_T vs Q</code> — <span data-en-only><code>V_T</code> = locked tree vertices; <code>Q</code> = unvisited fringe priority queue</span><span data-ar-only><bdi dir="ltr">V_T</bdi> الرؤوس المقفلة، و <bdi dir="ltr">Q</bdi> الرؤوس اللي لسا ما انزارت</span></div>
+      </div>
+    </div>
+
+    <!-- KINETIC STAGE 2: DIJKSTRA SHORTEST PATH RELAXER -->
+    <section class="kinetic-stage" aria-label="Dijkstra's Shortest Path Relaxer Stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus · Dijkstra's Relaxer (Deck 18 Example 01: Source s = a)</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل · محاكي <bdi dir="ltr">Dijkstra</bdi> (نفس مثال سلايد 18 من المصدر <bdi dir="ltr">s = a</bdi>)</div>
+          <div class="stage-subtitle" data-en-only>Watch the brass ring glide to the minimum unvisited vertex and relax its neighbors, or switch to DIY mode and click the next vertex to lock!</div>
+          <div class="stage-subtitle" data-ar-only>شوف الحلقة النحاسية تروح لأقرب رأس غير مقفل وتحدّث جيرانه، أو حوّل لوضع التجربة واضغط على الرأس الجاي بيدك!</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-dj-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
+          <button class="mode-btn" data-dj-mode="diy"><span data-en-only>Run Yourself</span><span data-ar-only>جرّب بيدك</span></button>
+        </div>
+      </div>
+
+      <div class="stage-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:var(--brass-bright);"></span><span data-en-only>Gliding marker: active min vertex u*</span><span data-ar-only>المؤشر النحاسي: أقرب رأس حالي <bdi dir="ltr">u*</bdi></span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>Locked shortest path vertex (in V_T)</span><span data-ar-only>رأس مقفل بأقصر مسار (<bdi dir="ltr">V_T</bdi>)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--lapis-bright);"></span><span data-en-only>Relaxed edge / updated distance d[v]</span><span data-ar-only>ضلع صار عليه تحديث <bdi dir="ltr">Relaxation</bdi></span></span>
+      </div>
+
+      <div class="track-viewport">
+        <div class="graph-split">
+          <div class="svg-arena">
+            <svg id="dj-svg" viewBox="0 0 420 260" aria-label="Dijkstra Weighted Directed Graph"></svg>
+          </div>
+          <div>
+            <div class="cs-row-label"><span><span data-en-only>Distance Table (s = a)</span><span data-ar-only>جدول المسافات (<bdi dir="ltr">s = a</bdi>)</span></span><span id="dj-vt-lbl">V_T = {}</span></div>
+            <table class="dijk-table">
+              <thead><tr><th><span data-en-only>Vertex</span><span data-ar-only>الرأس</span></th><th>d[v]</th><th><span data-en-only>Parent</span><span data-ar-only>الأب</span></th><th><span data-en-only>State</span><span data-ar-only>الحالة</span></th></tr></thead>
+              <tbody id="dj-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="dj-btn-step"><span data-en-only>Lock Next Min Vertex</span><span data-ar-only>قفّل أقرب رأس وحدّث</span></button>
+          <button class="ctrl-btn" id="dj-btn-play"><span data-en-only>Auto-Play / Pause</span><span data-ar-only>تشغيل / إيقاف</span></button>
+          <button class="ctrl-btn" id="dj-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة</span></button>
+          <button class="ctrl-btn" id="dj-btn-rand"><span data-en-only>🎲 Random Weights</span><span data-ar-only>🎲 أوزان عشوائية</span></button>
+        </div>
+      </div>
+      <div class="stage-status" id="dj-status"></div>
+    </section>
+
+    <details class="derive-box">
+      <summary>
+        <span data-en-only>Exam Trap: Why did vertex d drop from d[d] = 7 to d[d] = 5 in Deck 18 Example 01?</span>
+        <span data-ar-only>فخ بالامتحان: ليش مسافة الرأس <bdi dir="ltr">d</bdi> نزلت من <bdi dir="ltr">7</bdi> إلى <bdi dir="ltr">5</bdi> بمثال سلايد 18؟</span>
+      </summary>
+      <p data-en-only style="margin-block:8px 0;">Initially, the direct edge <code>a → d</code> gave <code>d[d] = 7</code>. Because <code>b</code> had a smaller distance (<code>3 &lt; 7</code>), Dijkstra locked <code>b</code> first and relaxed <code>b → d</code> (weight 2): <code>3 + 2 = 5 &lt; 7</code>, so <code>d</code> updated its parent to <code>b</code> and distance to <code>5</code>!</p>
+      <p data-ar-only style="margin-block:8px 0;">بالبداية الضلع المباشر <bdi dir="ltr">a → d</bdi> أعطى مسافة <bdi dir="ltr">7</bdi>. بس لأن <bdi dir="ltr">b</bdi> أقرب (<bdi dir="ltr">3 &lt; 7</bdi>)، <bdi dir="ltr">Dijkstra</bdi> قفلت <bdi dir="ltr">b</bdi> أول وفحصت <bdi dir="ltr">b → d</bdi> بوزن 2: طلع <bdi dir="ltr">3 + 2 = 5 &lt; 7</bdi>، فتحدثت المسافة إلى <bdi dir="ltr">5</bdi> والأب صار <bdi dir="ltr">b</bdi>!</p>
+    </details>
+  </article>
+
+  <!-- ==================== SECTION 04: HUFFMAN CODING (DECK 18) ==================== -->
+  <article class="sheet" id="sec-huffman">
+    <div class="sheet-header">
+      <h2 data-en-only>04 · Huffman Trees &amp; Prefix-Free Codes</h2>
+      <h2 data-ar-only>04 · أشجار وترميز <bdi dir="ltr">Huffman</bdi> (<bdi dir="ltr">Prefix-Free Codes</bdi>)</h2>
+      <span class="sheet-tag"><span data-en-only>Deck 18 · Slides 44–111</span><span data-ar-only>ملف 18 · سلايدات 44–111</span></span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only>Fixed-length encoding (like 8-bit ASCII) wastes bits by giving rare and frequent letters the same length. <strong>Huffman Coding</strong> builds an optimal <strong>variable-length, prefix-free binary tree</strong>: frequent characters sit near the root (short codes) and rare characters sit deep (longer codes). Because every character is a <strong>leaf</strong>, no codeword is ever a prefix of another — decoding is instant and unambiguous.</p>
+      <p data-ar-only>الترميز الثابت (<bdi dir="ltr">Fixed-Length</bdi>) يضيّع بتّات لأنه يعطي الحرف النادر والمتكرر نفس الطول. ترميز <bdi dir="ltr">Huffman</bdi> يبني شجرة ثنائية (<bdi dir="ltr">Prefix-Free</bdi>) تعطي الحروف المتكررة كود قصير والنادرة كود أطول. ولأن كل الحروف موجودة بالأوراق (<bdi dir="ltr">Leaves</bdi>) بس، ما في كود يكون بداية (<bdi dir="ltr">Prefix</bdi>) لكود ثاني أبدا!</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Expected Codeword Length &amp; Compression Ratio (Slides 105–106) — Hover any symbol</div>
+      <div class="formula-title" data-ar-only>متوسط عدد البتات ونسبة الضغط (سلايدات 105–106) — مرّر الماوس على أي رمز</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.12rem; margin-bottom:8px;">
+          <mi class="term-tip" data-term="Lavg">L</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>p</mi><mi>i</mi></msub><mo>·</mo><msub><mi>l</mi><mi>i</mi></msub>
+          <mspace width="1.6em"/>
+          <mtext>Compression&nbsp;=&nbsp;</mtext>
+          <mfrac><mrow><msub><mi>L</mi><mtext>fixed</mtext></msub><mo>−</mo><mi>L</mi></mrow><msub><mi>L</mi><mtext>fixed</mtext></msub></mfrac><mo>×</mo><mn>100</mn><mo>%</mo>
+          <mspace width="1.4em"/>
+          <mi>T</mi><mo>=</mo><mi>O</mi><mo>(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo>)</mo>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>Slide 105 Example</code> — <span data-en-only><code>2(0.35)+3(0.10)+2(0.20)+2(0.20)+3(0.15) = 2.25</code> bits/char</span><span data-ar-only>متوسط البتات بمثال السلايد = <bdi dir="ltr">2.25</bdi> بت لكل حرف</span></div>
+        <div><code>Fixed-Length</code> — <span data-en-only>5 symbols need <code>⌈log₂ 5⌉ = 3</code> bits/char → saves <code>(3−2.25)/3 = 25%</code>!</span><span data-ar-only>5 رموز تحتاج <bdi dir="ltr">3</bdi> بت بالثابت ← نسبة التوفير <bdi dir="ltr">25%</bdi>!</span></div>
+        <div><code>Left = 0, Right = 1</code> — <span data-en-only>Read bit path from root down to each character leaf</span><span data-ar-only>اقرأ البتات من الجذر لين الورقة (يسار <bdi dir="ltr">0</bdi> ويمين <bdi dir="ltr">1</bdi>)</span></div>
+      </div>
+    </div>
+
+    <!-- KINETIC STAGE 3: HUFFMAN CODING TREE MERGER -->
+    <section class="kinetic-stage" aria-label="Huffman Coding Tree Merger Stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus · Huffman Tree Merger (Deck 18: A:0.35, B:0.10, C:0.20, D:0.20, _:0.15)</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل · دمج شجرة <bdi dir="ltr">Huffman</bdi> (نفس مثال سلايد 18)</div>
+          <div class="stage-subtitle" data-en-only>Watch the two smallest frequency trees merge into a parent node, or switch to DIY mode and click the 2 smallest cards yourself!</div>
+          <div class="stage-subtitle" data-ar-only>شوف أصغر بطاقتين يندمجون بعقدة جديدة، أو حوّل لوضع التجربة واضغط على أصغر بطاقتين بيدك لين تكتمل الشجرة!</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-hf-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
+          <button class="mode-btn" data-hf-mode="diy"><span data-en-only>Run Yourself</span><span data-ar-only>جرّب بيدك</span></button>
+        </div>
+      </div>
+
+      <div class="stage-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:var(--lapis-bright);"></span><span data-en-only>Selected smallest pair to merge</span><span data-ar-only>أصغر بطاقتين مختارتين للدمج</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>Newly merged parent node (sum of weights)</span><span data-ar-only>العقدة الجديدة (مجموع الوزنين)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--brass-bright);"></span><span data-en-only>Left edge = 0, Right edge = 1</span><span data-ar-only>الضلع اليسار = <bdi dir="ltr">0</bdi>، اليمين = <bdi dir="ltr">1</bdi></span></span>
+      </div>
+
+      <div class="track-viewport">
+        <div class="cs-row-label"><span><span data-en-only>Active Priority Queue (Pick 2 Smallest)</span><span data-ar-only>طابور الأولوية (اختر أصغر اثنين)</span></span><span id="hf-count-lbl"><span data-en-only>5 trees left</span><span data-ar-only>باقي 5 أشجار</span></span></div>
+        <div class="huff-forest" id="hf-forest"></div>
+        <div class="svg-arena">
+          <svg id="hf-svg" viewBox="0 0 560 250" aria-label="Huffman Binary Tree"></svg>
+        </div>
+        <div class="huff-codes-strip" id="hf-codes"></div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="hf-btn-step"><span data-en-only>Merge 2 Smallest</span><span data-ar-only>ادمج أصغر اثنين</span></button>
+          <button class="ctrl-btn" id="hf-btn-play"><span data-en-only>Auto-Play / Pause</span><span data-ar-only>تشغيل / إيقاف</span></button>
+          <button class="ctrl-btn" id="hf-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة</span></button>
+          <button class="ctrl-btn" id="hf-btn-rand"><span data-en-only>🎲 Random Frequencies</span><span data-ar-only>🎲 تكرارات عشوائية</span></button>
+        </div>
+      </div>
+      <div class="stage-status" id="hf-status"></div>
+    </section>
+  </article>
+
+  <!-- ==================== SECTION 05: EXAM PRACTICE ==================== -->
+  <article class="sheet" id="sec-practice">
+    <div class="sheet-header">
+      <h2 data-en-only>05 · Chapter 03 Exam Practice (Instant-Graded)</h2>
+      <h2 data-ar-only>05 · تمارين الفاينل للفصل الثالث (تصحيح فوري)</h2>
+      <span class="sheet-tag"><span data-en-only>Rule 13 · Test After Teaching</span><span data-ar-only>اختبر فهمك بعد الشرح</span></span>
+    </div>
+
+    <div class="mcq-card" data-ans="a">
+      <div class="mcq-q">
+        <span data-en-only>1. Which three properties must EVERY greedy choice satisfy at each step (Deck 15)?</span>
+        <span data-ar-only>1. وش الثلاث شروط اللي لازم يحققها كل اختيار بخوارزمية <bdi dir="ltr">Greedy</bdi> (سلايد 15)؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a"><span data-en-only>Feasible, Locally Optimal, and Irrevocable</span><span data-ar-only><bdi dir="ltr">Feasible</bdi> و <bdi dir="ltr">Locally Optimal</bdi> و <bdi dir="ltr">Irrevocable</bdi></span></button>
+        <button class="mcq-opt" data-opt="b"><span data-en-only>Bottom-Up, Reversible, and Globally Optimal</span><span data-ar-only>من تحت لفوق وقابل للتراجع وأمثل عالميا</span></button>
+        <button class="mcq-opt" data-opt="c"><span data-en-only>Connected, Acyclic, and Negative-Weighted</span><span data-ar-only>متصل وبدون دورات وبأوزان سالبة</span></button>
+        <button class="mcq-opt" data-opt="d"><span data-en-only>Fixed-Length, Recursive, and Memoized</span><span data-ar-only>ثابت الطول وتكراري ومخزّن</span></button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>Every greedy step must be <strong>Feasible</strong> (respects constraints), <strong>Locally Optimal</strong> (best right now), and <strong>Irrevocable</strong> (never undone).</span>
+        <span data-ar-only>كل خطوة جشعة لازم تكون ممكنة (<bdi dir="ltr">Feasible</bdi>)، والأفضل محليا (<bdi dir="ltr">Locally Optimal</bdi>)، وما فيها رجعة (<bdi dir="ltr">Irrevocable</bdi>).</span>
+      </div>
+    </div>
+
+    <div class="mcq-card" data-ans="c">
+      <div class="mcq-q">
+        <span data-en-only>2. In Kruskal's Algorithm, which statement about intermediate subgraphs is TRUE?</span>
+        <span data-ar-only>2. بخوارزمية <bdi dir="ltr">Kruskal</bdi>، أي عبارة صحيحة عن الرسم بالخطوات الوسطية؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a"><span data-en-only>Must always be connected, may contain cycles</span><span data-ar-only>لازم يكون متصل دايما وممكن فيه دورات</span></button>
+        <button class="mcq-opt" data-opt="b"><span data-en-only>Must always be connected and acyclic</span><span data-ar-only>لازم يكون متصل وبدون دورات بكل خطوة</span></button>
+        <button class="mcq-opt" data-opt="c"><span data-en-only>Always acyclic, but NOT necessarily connected until finished</span><span data-ar-only>دايما بدون دورات، بس مو لازم يكون متصل لين يخلص</span></button>
+        <button class="mcq-opt" data-opt="d"><span data-en-only>Runs in Θ(n³) time</span><span data-ar-only>يشتغل بزمن <bdi dir="ltr">Θ(n³)</bdi></span></button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>Kruskal grows a forest of disconnected trees by adding smallest acyclic edges; it becomes a single connected MST only after adding <code>|V| − 1</code> edges.</span>
+        <span data-ar-only><bdi dir="ltr">Kruskal</bdi> تبني غابة من الأشجار المنفصلة بدون دورات، وما تتصل كلها بشجرة وحدة إلا بعد إضافة <bdi dir="ltr">|V| − 1</bdi> ضلع.</span>
+      </div>
+    </div>
+
+    <div class="mcq-card" data-ans="b">
+      <div class="mcq-q">
+        <span data-en-only>3. For the Deck 18 Huffman example (<code>A:0.35, B:0.10, C:0.20, D:0.20, _:0.15</code>), what is the expected bits/char and compression ratio vs. 3-bit fixed length?</span>
+        <span data-ar-only>3. بمثال <bdi dir="ltr">Huffman</bdi> بسلايد 18 (<bdi dir="ltr">A:0.35, B:0.10, C:0.20, D:0.20, _:0.15</bdi>)، كم متوسط البتات للحرف ونسبة الضغط مقارنة بالـ 3 بت؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a">2.50 bits/char · 16.7% compression</button>
+        <button class="mcq-opt" data-opt="b">2.25 bits/char · 25% compression</button>
+        <button class="mcq-opt" data-opt="c">2.00 bits/char · 33.3% compression</button>
+        <button class="mcq-opt" data-opt="d">3.00 bits/char · 0% compression</button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only><code>2(0.35) + 3(0.10) + 2(0.20) + 2(0.20) + 3(0.15) = 2.25</code> bits/char. Compression ratio = <code>(3 − 2.25) / 3 × 100% = 25%</code>.</span>
+        <span data-ar-only>المتوسط يساوي <bdi dir="ltr">2.25</bdi> بت للحرف، ونسبة الضغط تساوي <bdi dir="ltr">(3 − 2.25) / 3 × 100% = 25%</bdi>.</span>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<script src="../kinetic-ch03.js"></script>
+</body>
+</html>

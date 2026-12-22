@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CPCS 324 · Chapter 00 — Algorithm Analysis Foundations (Al-Khwarizmi Workshop)</title>
+<link rel="stylesheet" href="../workshop.css" />
+<style>
+  /* Chapter 00 Kinetic Apparatuses — Built strictly on workshop.css tokens */
+  .code-panel {
+    direction: ltr;
+    text-align: left;
+    background: var(--walnut-950);
+    border: 1px solid var(--walnut-line);
+    border-radius: var(--r-ctrl);
+    padding: 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: var(--chalk-primary);
+    overflow-x: auto;
+    margin-block-end: 14px;
+  }
+  .code-line {
+    display: flex;
+    gap: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    transition: background-color 220ms ease, border-color 220ms ease;
+    border-left: 3px solid transparent;
+  }
+  .code-line .ln {
+    color: var(--chalk-muted);
+    user-select: none;
+    min-width: 18px;
+  }
+  .code-line.hl-loop {
+    background: rgba(91, 155, 213, 0.16);
+    border-left-color: var(--lapis-bright);
+  }
+  .code-line.hl-op {
+    background: rgba(216, 166, 66, 0.2);
+    border-left-color: var(--brass-bright);
+    color: #fff;
+  }
+
+  .step-pipeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-block-end: 14px;
+  }
+  .pipe-card {
+    background: var(--walnut-800);
+    border: 1.5px solid var(--walnut-line);
+    border-radius: var(--r-ctrl);
+    padding: 12px 14px;
+    transition: border-color 240ms var(--ease-kinetic), background-color 240ms ease, transform 240ms var(--ease-kinetic);
+    opacity: 0.48;
+  }
+  .pipe-card.is-active {
+    opacity: 1;
+    border-color: var(--brass-bright);
+    background: rgba(216, 166, 66, 0.14);
+    transform: translateY(-2px);
+  }
+  .pipe-card.is-done {
+    opacity: 1;
+    border-color: var(--verdigris-bright);
+    background: rgba(73, 179, 136, 0.12);
+  }
+  .pipe-step-num {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--brass-bright);
+    margin-block-end: 4px;
+  }
+  .pipe-label {
+    font-size: 0.82rem;
+    color: var(--chalk-secondary);
+    margin-block-end: 6px;
+  }
+  .pipe-val {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--chalk-primary);
+    word-break: break-word;
+  }
+
+  .diy-choice-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 8px;
+    margin-block: 10px 14px;
+  }
+  .diy-choice-btn {
+    cursor: pointer;
+    text-align: start;
+    padding: 10px 14px;
+    border-radius: var(--r-ctrl);
+    border: 1.5px solid var(--walnut-line);
+    background: var(--walnut-800);
+    color: var(--chalk-primary);
+    font-family: inherit;
+    font-size: 0.88rem;
+    transition: border-color 160ms ease, background-color 160ms ease, transform 120ms ease;
+  }
+  .diy-choice-btn:hover:not(:disabled) {
+    border-color: var(--brass-bright);
+    background: rgba(216, 166, 66, 0.12);
+  }
+  .diy-choice-btn.is-ok {
+    border-color: var(--verdigris-bright);
+    background: rgba(73, 179, 136, 0.22);
+    color: #fff;
+  }
+  .diy-choice-btn.is-bad {
+    border-color: var(--vermilion-bright);
+    background: rgba(224, 99, 83, 0.22);
+    color: #fff;
+  }
+
+  /* Master Theorem Workbench */
+  .mt-eq-banner {
+    direction: ltr;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 1.12rem;
+    font-weight: 600;
+    color: var(--brass-bright);
+    background: var(--walnut-950);
+    border: 1px solid var(--walnut-line);
+    border-radius: var(--r-ctrl);
+    padding: 14px 16px;
+    margin-block-end: 14px;
+  }
+  .mt-params-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(110px, 1fr));
+    gap: 10px;
+    margin-block-end: 14px;
+  }
+  @media (max-width: 680px) {
+    .mt-params-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .mt-param-box {
+    background: var(--walnut-800);
+    border: 1.5px solid var(--walnut-line);
+    border-radius: var(--r-ctrl);
+    padding: 10px 12px;
+    text-align: center;
+    transition: border-color 220ms ease, background-color 220ms ease;
+  }
+  .mt-param-box.lit {
+    border-color: var(--brass-bright);
+    background: rgba(216, 166, 66, 0.14);
+  }
+  .mt-param-box label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--chalk-muted);
+    margin-block-end: 4px;
+  }
+  .mt-param-val {
+    direction: ltr;
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--chalk-primary);
+  }
+  .mt-param-input {
+    width: 72px;
+    text-align: center;
+    direction: ltr;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 600;
+    background: var(--walnut-950);
+    color: var(--brass-bright);
+    border: 1px solid var(--walnut-line);
+    border-radius: 6px;
+    padding: 4px 6px;
+  }
+  .mt-cases-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-block-end: 14px;
+  }
+  .mt-case-card {
+    background: var(--walnut-800);
+    border: 1.5px solid var(--walnut-line);
+    border-radius: var(--r-ctrl);
+    padding: 12px 14px;
+    text-align: start;
+    color: var(--chalk-secondary);
+    transition: border-color 220ms ease, background-color 220ms ease, transform 200ms var(--ease-kinetic);
+  }
+  .mt-case-card.clickable { cursor: pointer; }
+  .mt-case-card.clickable:hover { border-color: var(--brass-bright); }
+  .mt-case-card.is-winner {
+    border-color: var(--verdigris-bright);
+    background: rgba(73, 179, 136, 0.18);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+  .mt-case-card.is-wrong {
+    border-color: var(--vermilion-bright);
+    background: rgba(224, 99, 83, 0.18);
+  }
+  .mt-case-head {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--brass-bright);
+    margin-block-end: 4px;
+  }
+  .mt-case-card.is-winner .mt-case-head { color: var(--verdigris-bright); }
+
+  /* Growth Rate Ladder */
+  .growth-ladder {
+    direction: ltr;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--walnut-900);
+    border: 1px solid var(--walnut-line);
+    border-radius: var(--r-panel);
+    padding: 16px 14px;
+    margin-block: 14px 18px;
+  }
+  .g-rung {
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 6px;
+    background: var(--walnut-800);
+    border: 1px solid var(--walnut-line);
+    color: var(--chalk-primary);
+  }
+  .g-rung.fast { border-color: var(--verdigris-bright); color: var(--verdigris-bright); }
+  .g-rung.mid { border-color: var(--lapis-bright); color: var(--lapis-bright); }
+  .g-rung.poly { border-color: var(--brass-bright); color: var(--brass-bright); }
+  .g-rung.exp { border-color: var(--vermilion-bright); color: var(--vermilion-bright); }
+  .g-sep { color: var(--chalk-muted); font-family: var(--font-mono); font-weight: 700; }
+
+  /* Induction Proof Builder */
+  .proof-slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+    margin-block-end: 14px;
+  }
+  .proof-slot {
+    background: var(--walnut-950);
+    border: 1.5px dashed var(--walnut-line);
+    border-radius: var(--r-ctrl);
+    padding: 14px;
+    min-height: 118px;
+    transition: border-color 220ms ease, background-color 220ms ease;
+  }
+  .proof-slot.is-current {
+    border-color: var(--brass-bright);
+    background: rgba(216, 166, 66, 0.08);
+  }
+  .proof-slot.is-filled {
+    border-style: solid;
+    border-color: var(--verdigris-bright);
+    background: rgba(73, 179, 136, 0.12);
+  }
+  .proof-slot-title {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--brass-bright);
+    margin-block-end: 8px;
+  }
+  .proof-slot.is-filled .proof-slot-title { color: var(--verdigris-bright); }
+  .proof-slot-body {
+    font-size: 0.88rem;
+    color: var(--chalk-primary);
+    line-height: 1.55;
+  }
+  .proof-placeholder {
+    font-size: 0.82rem;
+    color: var(--chalk-muted);
+  }
+  .proof-bank {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 8px;
+    margin-block-end: 14px;
+  }
+  .proof-card-btn {
+    cursor: pointer;
+    text-align: start;
+    background: var(--walnut-800);
+    border: 1.5px solid var(--walnut-line);
+    border-radius: var(--r-ctrl);
+    padding: 10px 13px;
+    color: var(--chalk-primary);
+    font-family: inherit;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  .proof-card-btn:hover:not(:disabled) {
+    border-color: var(--brass-bright);
+    background: rgba(216, 166, 66, 0.14);
+  }
+  .proof-card-btn.used {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .proof-card-btn.wrong-flash {
+    border-color: var(--vermilion-bright);
+    background: rgba(224, 99, 83, 0.24);
+  }
+</style>
+</head>
+<body>
+
+<div id="floating-tip" hidden></div>
+
+<!-- QUIET WORKBENCH NAVIGATION -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">A0</span>
+    <span data-en-only>CPCS 324 · Algorithms Workshop</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 324</bdi> · ورشة الخوارزميات</span>
+  </div>
+
+  <nav class="topbar-links" aria-label="Chapter navigation">
+    <a class="nav-link" href="../index.html"><span data-en-only>Course Map</span><span data-ar-only>خريطة المقرر</span></a>
+    <a class="nav-link active" href="ch00-algorithm-analysis.html"><span data-en-only>00 · Analysis</span><span data-ar-only>00 · تحليل الخوارزميات</span></a>
+    <a class="nav-link" href="ch01-time-space-tradeoffs.html"><span data-en-only>01 · Trade-Offs</span><span data-ar-only>01 · الوقت والمساحة</span></a>
+    <a class="nav-link" href="ch02-dynamic-programming.html"><span data-en-only>02 · DP</span><span data-ar-only>02 · البرمجة الديناميكية</span></a>
+    <a class="nav-link" href="ch03-greedy.html"><span data-en-only>03 · Greedy</span><span data-ar-only>03 · الخوارزميات الجشعة</span></a>
+    <a class="nav-link" href="ch04-iterative-improvement.html"><span data-en-only>04 · Iterative</span><span data-ar-only>04 · التحسين التكراري</span></a>
+    <a class="nav-link" href="ch05-backtracking-bnb.html"><span data-en-only>05 · Backtracking &amp; B&amp;B</span><span data-ar-only>05 · التراجع والتحديد</span></a>
+    <a class="nav-link" href="ch06-p-np-final-exam.html"><span data-en-only>06 · P/NP &amp; Final</span><span data-ar-only>06 · <bdi dir="ltr">P</bdi> و <bdi dir="ltr">NP</bdi> والفاينل</span></a>
+    <a class="nav-link" href="exam-simulator.html"><span data-en-only>Exam Simulator</span><span data-ar-only>محاكي الفاينل</span></a>
+  </nav>
+
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+
+  <!-- ASYMMETRIC HERO SCENE -->
+  <section class="hero-stage">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span data-en-only>Deck 01 · CPCS-223 Refresher &amp; Analysis Toolkit</span>
+        <span data-ar-only>سلايد 01 · مراجعة <bdi dir="ltr">CPCS-223</bdi> وعدة تحليل الخوارزميات</span>
+        <span data-en-only>Loops · Asymptotics · Recurrences · Induction</span>
+        <span data-ar-only>المجاميع · الرموز المقاربة · التكرارات · الاستقراء</span>
+      </div>
+
+      <h1 data-en-only>Algorithm Analysis Foundations</h1>
+      <h1 data-ar-only>أساسيات تحليل الخوارزميات</h1>
+
+      <p data-en-only>Master the complete mathematical toolkit used across every CPCS 324 exam: counting basic operations in the RAM model, converting nested loops into closed-form summations, proving asymptotic bounds with the Limit Rule, and solving recurrences via Backward Substitution, the Master Theorem, and Mathematical Induction.</p>
+      <p data-ar-only>هنا تمسك كل أدوات التحليل الرياضي اللي راح تحتاجها بكل فصل وبكل اختبار <bdi dir="ltr">CPCS 324</bdi>: عد العمليات الأساسية بنموذج <bdi dir="ltr">RAM</bdi>، تحويل حلقات <bdi dir="ltr">for</bdi> لمجاميع، مقارنة سرعة النمو بقاعدة النهاية، وحل علاقات التكرار بالتعويض الخلفي ونظرية <bdi dir="ltr">Master Theorem</bdi> والاستقراء الرياضي خطوة بخطوة.</p>
+
+      <div class="hero-actions">
+        <a class="btn-primary" href="#sec-summation">
+          <span data-en-only>Jump to Loop Stepper</span>
+          <span data-ar-only>جرّب محول الحلقات لمجاميع</span>
+          <svg class="icon-dir" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </a>
+        <a class="btn-secondary" href="#sec-recurrence">
+          <span data-en-only>Master Theorem Workbench</span>
+          <span data-ar-only>ورشة <bdi dir="ltr">Master Theorem</bdi></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Custom Studio-Drafted Asymptotic Caliper & Balance Scale SVG (Zero Text) -->
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="brass00" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#e8c36a"/>
+            <stop offset="55%" stop-color="#b5801e"/>
+            <stop offset="100%" stop-color="#6b4a11"/>
+          </radialGradient>
+          <linearGradient id="sheet00" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f6f1e7"/>
+            <stop offset="100%" stop-color="#d5c6ac"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Drafting Coordinate Sheet -->
+        <rect x="38" y="48" width="344" height="244" rx="12" fill="#181411" stroke="url(#brass00)" stroke-width="2.5"/>
+        <g stroke="rgba(244,239,230,0.08)" stroke-width="1">
+          <line x1="74" y1="68" x2="74" y2="262"/>
+          <line x1="134" y1="68" x2="134" y2="262"/>
+          <line x1="194" y1="68" x2="194" y2="262"/>
+          <line x1="254" y1="68" x2="254" y2="262"/>
+          <line x1="314" y1="68" x2="314" y2="262"/>
+          <line x1="64" y1="112" x2="356" y2="112"/>
+          <line x1="64" y1="162" x2="356" y2="162"/>
+          <line x1="64" y1="212" x2="356" y2="212"/>
+        </g>
+
+        <!-- Axes -->
+        <path d="M74 262 L356 262 M74 262 L74 72" stroke="#c9bfb0" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+        <!-- Growth Curves: log n (verdigris), n (lapis), n^2 (brass), 2^n (vermilion) -->
+        <path d="M74 258 Q150 232 350 220" stroke="#49b388" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M74 260 L348 164" stroke="#5b9bd5" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M74 260 Q190 250 326 94" stroke="#d8a642" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        <path d="M74 260 Q176 258 228 76" stroke="#e06353" stroke-width="3" fill="none" stroke-dasharray="6 4" stroke-linecap="round"/>
+
+        <!-- Brass Divider Compass Overlay -->
+        <g transform="translate(278, 138) rotate(-18)">
+          <circle cx="0" cy="-64" r="10" fill="#1b1714" stroke="url(#brass00)" stroke-width="4"/>
+          <path d="M-3 -55 L-38 78 M3 -55 L42 74" stroke="url(#brass00)" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M-26 12 Q0 24 28 10" stroke="#f6f1e7" stroke-width="2" fill="none" stroke-dasharray="3 3"/>
+          <circle cx="0" cy="-64" r="3" fill="#f6f1e7"/>
+        </g>
+
+        <!-- Highlight Intersection Nodes -->
+        <circle cx="194" cy="218" r="5.5" fill="#49b388" stroke="#14110f" stroke-width="2"/>
+        <circle cx="194" cy="218" r="10" fill="none" stroke="#49b388" stroke-width="1.2" opacity="0.6"/>
+        <circle cx="254" cy="176" r="5.5" fill="#d8a642" stroke="#14110f" stroke-width="2"/>
+        <circle cx="204" cy="148" r="5.5" fill="#e06353" stroke="#14110f" stroke-width="2"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SECTION JUMP BAR -->
+  <nav class="section-nav" aria-label="Chapter sections">
+    <a class="section-chip" href="#sec-ram"><span class="num">01</span><span data-en-only>RAM Model &amp; Basic Op</span><span data-ar-only>نموذج <bdi dir="ltr">RAM</bdi> والعملية الأساسية</span></a>
+    <a class="section-chip" href="#sec-summation"><span class="num">02</span><span data-en-only>Summation Method</span><span data-ar-only>طريقة المجاميع</span></a>
+    <a class="section-chip" href="#sec-asymptotics"><span class="num">03</span><span data-en-only>O, Ω, Θ &amp; Limit Rule</span><span data-ar-only>الرموز المقاربة والنهاية</span></a>
+    <a class="section-chip" href="#sec-recurrence"><span class="num">04</span><span data-en-only>Recurrences (3 Methods)</span><span data-ar-only>علاقات التكرار (3 طرق)</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">05</span><span data-en-only>Exam Practice</span><span data-ar-only>تمارين الفاينل</span></a>
+  </nav>
+
+  <!-- ==================== SECTION 01: RAM MODEL & BASIC OPERATION ==================== -->
+  <article class="sheet" id="sec-ram">
+    <div class="sheet-header">
+      <h2 data-en-only>01 · RAM Model &amp; Basic Operation Counting</h2>
+      <h2 data-ar-only>01 · نموذج <bdi dir="ltr">RAM</bdi> وعد العملية الأساسية</h2>
+      <span class="sheet-tag">Deck 01 · Slides 30–34</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only>We cannot judge an algorithm by timing it in seconds — a faster laptop or better compiler changes the clock. Instead, <strong>Mathematical Analysis</strong> uses the <strong>RAM Model</strong> (every simple primitive operation takes <code>1</code> unit of time) and counts how many times the single most-repeated operation — the <strong>Basic Operation</strong> — executes as a function of input size <code>n</code>.</p>
+      <p data-ar-only>ما نقدر نقيس كفاءة خوارزمية بالثواني على ساعة الكمبيوتر لأن جهاز أسرع أو <bdi dir="ltr">Compiler</bdi> ثاني يغير الرقم. عشان كذا نستخدم التحليل الرياضي بنموذج <bdi dir="ltr">RAM Model</bdi> (نعتبر كل عملية بسيطة تاخذ وحدة وقت <bdi dir="ltr">1</bdi>) ونعد كم مرة تتكرر أهم عملية داخل أعمق حلقة، وهي <strong>العملية الأساسية (<bdi dir="ltr">Basic Operation</bdi>)</strong> بدلالة حجم المدخل <bdi dir="ltr">n</bdi>.</p>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-en-only>RAM Model &amp; Identifying the Basic Operation</h3>
+        <h3 data-ar-only>نموذج <bdi dir="ltr">RAM</bdi> وكيف تصيد العملية الأساسية</h3>
+        <ul data-en-only>
+          <li><strong>RAM Model (Random Access Machine):</strong> Instructions run one after another (no parallelism). Every primitive op (<code>+</code>, <code>−</code>, <code>*</code>, <code>/</code>, <code>&lt;</code>, <code>=</code>, array access <code>A[i]</code>) costs <code>1</code> unit of time.</li>
+          <li><strong>Efficiency Parameters (Slide 32):</strong> <strong>Time</strong> (speed) and <strong>Space</strong> (memory), often inversely linked: <code>Time ∝ 1 / Space</code>.</li>
+          <li><strong>How to spot the Basic Operation:</strong> Go to the <strong>innermost loop</strong> and pick the most time-consuming / most frequently executed operation (e.g., key comparison <code>A[i] == key</code> in searching, <code>A[j] &lt; A[min]</code> in sorting, or multiplication in matrix product).</li>
+          <li><strong>Clean Loop Iteration Count:</strong> A loop from index <code>l</code> to <code>u</code> inclusive runs exactly <code>u − l + 1</code> times (never forget the <code>+ 1</code>!).</li>
+        </ul>
+        <ul data-ar-only>
+          <li><strong>نموذج <bdi dir="ltr">RAM</bdi>:</strong> الأوامر تمشي واحد ورا الثاني، وكل عملية بدائية (جمع، طرح، ضرب، مقارنة، إسناد، قراءة <bdi dir="ltr">A[i]</bdi>) تكلف وحدة وقت وحدة <bdi dir="ltr">1</bdi>.</li>
+          <li><strong>معيارا الكفاءة (سلايد 32):</strong> الوقت (<bdi dir="ltr">Time</bdi>) والمساحة (<bdi dir="ltr">Space</bdi>)، ودايم بينهم مقايضة <bdi dir="ltr">Time ∝ 1 / Space</bdi>.</li>
+          <li><strong>كيف تصيد <bdi dir="ltr">Basic Operation</bdi>:</strong> ادخل على <strong>أعمق حلقة (<bdi dir="ltr">Innermost Loop</bdi>)</strong> وخذ أكثر عملية تتكرر (مثل المقارنة <bdi dir="ltr">A[i] == key</bdi> بالبحث أو الترتيب، أو الضرب بضرب المصفوفات).</li>
+          <li><strong>عدد لفات أي حلقة:</strong> حلقة تبدأ من <bdi dir="ltr">l</bdi> وتنتهي عند <bdi dir="ltr">u</bdi> (شاملة) تلف بالضبط <bdi dir="ltr">u − l + 1</bdi> مرة (لا تنسى <bdi dir="ltr">+ 1</bdi> أبدا!).</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-en-only>Best, Worst &amp; Average Case (Sequential Search)</h3>
+        <h3 data-ar-only>أفضل وأسوأ ومتوسط حالة (مثال البحث الخطي)</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th><span data-en-only>Case</span><span data-ar-only>الحالة</span></th>
+              <th><span data-en-only>When it happens</span><span data-ar-only>متى تصير</span></th>
+              <th><span data-en-only>Count <code>C(n)</code></span><span data-ar-only>العدد <bdi dir="ltr">C(n)</bdi></span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><span data-en-only>Best Case</span><span data-ar-only>الأفضل</span></strong></td>
+              <td><span data-en-only>Key is at index <code>0</code></span><span data-ar-only>العنصر بأول خانة <bdi dir="ltr">0</bdi></span></td>
+              <td><code>C_best(n) = 1</code></td>
+            </tr>
+            <tr>
+              <td><strong><span data-en-only>Worst Case</span><span data-ar-only>الأسوأ</span></strong></td>
+              <td><span data-en-only>Key is last or absent</span><span data-ar-only>بآخر خانة أو مو موجود</span></td>
+              <td><code>C_worst(n) = n</code></td>
+            </tr>
+            <tr>
+              <td><strong><span data-en-only>Average Case</span><span data-ar-only>المتوسط</span></strong></td>
+              <td><span data-en-only>Uniformly at any position (present)</span><span data-ar-only>موجود بأي مكان باحتمال متساوي</span></td>
+              <td><code>C_avg(n) = (n + 1) / 2</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <p data-en-only style="margin:0; font-size:0.88rem; color:var(--ink-secondary);">Note: <strong>Average case</strong> is NOT simply <code>(Best + Worst)/2</code> in general — it is the probability-weighted expected value over all inputs of size <code>n</code>.</p>
+        <p data-ar-only style="margin:0; font-size:0.88rem; color:var(--ink-secondary);">ملاحظة مهمة: <strong>المتوسط</strong> مو دايم <bdi dir="ltr">(الأفضل + الأسوأ)/2</bdi>، بل هو المتوسط الموزون باحتمال كل مدخل بحجم <bdi dir="ltr">n</bdi>.</p>
+      </div>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Running-Time Estimate &amp; Loop Iteration Formula (Hover any symbol)</div>
+      <div class="formula-title" data-ar-only>معادلة تقدير الوقت وعدد لفات الحلقة (مرّر الماوس على أي رمز)</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.15rem;">
+          <mi>T</mi><mo>(</mo><mi class="term-tip" data-term="n">n</mi><mo>)</mo>
+          <mo>≈</mo>
+          <msub class="term-tip" data-term="cop"><mi>c</mi><mtext>op</mtext></msub>
+          <mo>·</mo>
+          <mi class="term-tip" data-term="C(n)">C</mi><mo>(</mo><mi class="term-tip" data-term="n">n</mi><mo>)</mo>
+          <mspace width="2em"/>
+          <munderover>
+            <mo>∑</mo>
+            <mrow><mi>i</mi><mo>=</mo><mi class="term-tip" data-term="l">l</mi></mrow>
+            <mi class="term-tip" data-term="u">u</mi>
+          </munderover>
+          <mn>1</mn>
+          <mo>=</mo>
+          <mi class="term-tip" data-term="u">u</mi>
+          <mo>−</mo>
+          <mi class="term-tip" data-term="l">l</mi>
+          <mo>+</mo>
+          <mn>1</mn>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>c_op</code> — <span data-en-only>Machine-dependent time of 1 basic operation</span><span data-ar-only>زمن تنفيذ عملية أساسية وحدة على الجهاز</span></div>
+        <div><code>C(n)</code> — <span data-en-only>Exact count of basic operations for input size <code>n</code></span><span data-ar-only>عدد مرات تكرار العملية الأساسية لمدخل بحجم <bdi dir="ltr">n</bdi></span></div>
+        <div><code>u − l + 1</code> — <span data-en-only>Iterations of an inclusive loop from <code>l</code> to <code>u</code></span><span data-ar-only>عدد لفات حلقة تبدأ من <bdi dir="ltr">l</bdi> إلى <bdi dir="ltr">u</bdi></span></div>
+      </div>
+    </div>
+
+    <details class="derive-box">
+      <summary>
+        <span data-en-only>Why do we prefer Mathematical Analysis over Empirical Timing (running the code)?</span>
+        <span data-ar-only>ليش نفضل التحليل الرياضي على القياس التجريبي (تشغيل الكود وحساب الثواني)؟</span>
+      </summary>
+      <p data-en-only style="margin-block:8px 0;">Empirical analysis depends on CPU speed, RAM, programming language, compiler optimizations, and the specific test dataset you picked. Mathematical analysis gives a machine-independent formula <code>C(n)</code> that predicts behavior for <em>every</em> input size <code>n</code> — even <code>n = 10⁹</code> — before writing a single line of code.</p>
+      <p data-ar-only style="margin-block:8px 0;">التحليل التجريبي يتغير حسب سرعة المعالج ولغة البرمجة والبيانات اللي جربتها. أما التحليل الرياضي فيعطيك معادلة <bdi dir="ltr">C(n)</bdi> ما تعتمد على الجهاز وتتوقع لك الأداء لأي حجم <bdi dir="ltr">n</bdi> حتى لو كان بالملايين قبل ما تكتب سطر كود واحد.</p>
+    </details>
+  </article>
+
+  <!-- ==================== SECTION 02: SUMMATION METHOD ==================== -->
+  <article class="sheet" id="sec-summation">
+    <div class="sheet-header">
+      <h2 data-en-only>02 · Summation Method (Non-Recursive / Iterative Algorithms)</h2>
+      <h2 data-ar-only>02 · طريقة المجاميع (للخوارزميات التكرارية غير الاستدعائية)</h2>
+      <span class="sheet-tag">Iterative Analysis · 4 Golden Identities</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>The 5-Step Recipe for Any Iterative Algorithm</h3>
+      <h3 data-ar-only>الوصفة السحرية من 5 خطوات لأي كود فيه حلقات</h3>
+      <p data-en-only><strong>1.</strong> Pick input size <code>n</code> → <strong>2.</strong> Identify the Basic Operation inside the innermost loop → <strong>3.</strong> Check if count depends on input order (Best/Worst) → <strong>4.</strong> Write one <code>∑</code> per <code>for</code> loop (outer loop = outer <code>∑</code>, inner loop = inner <code>∑</code>) → <strong>5.</strong> Simplify from the <strong>inside out</strong> using the 4 Golden Identities to get the closed form and <code>Θ(...)</code>.</p>
+      <p data-ar-only><strong>1.</strong> حدد حجم المدخل <bdi dir="ltr">n</bdi> ← <strong>2.</strong> امسك العملية الأساسية داخل أعمق حلقة ← <strong>3.</strong> تأكد هل العدد يتغير حسب ترتيب البيانات ← <strong>4.</strong> حوّل كل حلقة <bdi dir="ltr">for</bdi> إلى علامة مجموع <bdi dir="ltr">∑</bdi> (الحلقة الخارجية برا والداخلية جوا) ← <strong>5.</strong> فك المجاميع <strong>من الداخل للخارج</strong> باستخدام القوانين الذهبية الأربعة عشان تطلع <bdi dir="ltr">Θ(...)</bdi>.</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>The 4 Golden Summation Identities (Memorize These for Every Exam!)</div>
+      <div class="formula-title" data-ar-only>القوانين الذهبية الأربعة للمجاميع (لازم تكون براسك لكل اختبار!)</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.12rem; margin-bottom:10px;">
+          <mtext>(1)&nbsp;</mtext>
+          <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mi class="term-tip" data-term="l">l</mi></mrow><mi class="term-tip" data-term="u">u</mi></munderover><mn>1</mn>
+          <mo>=</mo><mi>u</mi><mo>−</mo><mi>l</mi><mo>+</mo><mn>1</mn>
+          <mspace width="2.2em"/>
+          <mtext>(2)&nbsp;</mtext>
+          <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi class="term-tip" data-term="n">n</mi></munderover><mi>i</mi>
+          <mo>=</mo><mfrac><mrow><mi>n</mi><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></mfrac>
+          <mo>∈</mo><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>)</mo>
+        </math>
+        <math display="block" style="font-size:1.12rem;">
+          <mtext>(3)&nbsp;</mtext>
+          <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi class="term-tip" data-term="n">n</mi></munderover><msup><mn>2</mn><mi>i</mi></msup>
+          <mo>=</mo><msup><mn>2</mn><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>1</mn>
+          <mo>∈</mo><mi>Θ</mi><mo>(</mo><msup><mn>2</mn><mi>n</mi></msup><mo>)</mo>
+          <mspace width="2em"/>
+          <mtext>(4)&nbsp;</mtext>
+          <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi class="term-tip" data-term="n">n</mi></munderover><msup><mi>i</mi><mn>2</mn></msup>
+          <mo>=</mo><mfrac><mrow><mi>n</mi><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>(</mo><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mn>6</mn></mfrac>
+          <mo>∈</mo><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>3</mn></msup><mo>)</mo>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>(1) Constant Sum</code> — <span data-en-only>Counting fixed-cost inner loops</span><span data-ar-only>تعد فيها لفات الحلقة الثابتة</span></div>
+        <div><code>(2) Gauss Sum</code> — <span data-en-only>Appears in EVERY triangular nested loop (Selection/Bubble Sort, Unique Elements)</span><span data-ar-only>تطلع بكل حلقة مثلثية متداخلة (مثل الترتيب وفحص التكرار)</span></div>
+        <div><code>(3) Geometric Sum</code> — <span data-en-only>Appears in binary trees and Tower of Hanoi unrolling</span><span data-ar-only>تطلع بالأشجار الثنائية وفك تكرار برج هانوي</span></div>
+        <div><code>(4) Squares Sum</code> — <span data-en-only>Appears when inner loop work is quadratic in <code>i</code></span><span data-ar-only>تطلع لما شغل الحلقة الداخلية يكون تربيعي بدلالة <bdi dir="ltr">i</bdi></span></div>
+      </div>
+    </div>
+
+    <!-- 3 WORKED EXAMPLES -->
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-en-only>Worked Example 1 · Triangular Nested Loop (<code>j = i + 1 .. n − 1</code>)</h3>
+        <h3 data-ar-only>مثال محلول 1 · الحلقة المثلثية (<bdi dir="ltr">j = i + 1 .. n − 1</bdi>)</h3>
+        <div class="formula-math" style="background:var(--walnut-900); color:var(--chalk-primary); border-radius:8px; padding:10px; margin-block-end:10px;">
+          <math display="block" style="font-size:1rem;">
+            <mi>C</mi><mo>(</mo><mi>n</mi><mo>)</mo>
+            <mo>=</mo>
+            <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></munderover>
+            <munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mi>i</mi><mo>+</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><mn>1</mn>
+            <mo>=</mo>
+            <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></munderover>
+            <mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>i</mi><mo>)</mo>
+            <mo>=</mo>
+            <mfrac><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mi>n</mi></mrow><mn>2</mn></mfrac>
+            <mo>∈</mo><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>)</mo>
+          </math>
+        </div>
+        <p data-en-only style="margin:0; font-size:0.88rem; color:var(--ink-secondary);">Inner loop runs <code>(n − 1) − (i + 1) + 1 = n − 1 − i</code> times. Summing for <code>i = 0 .. n − 2</code> gives <code>(n − 1) + (n − 2) + ... + 1 = n(n − 1)/2</code>.</p>
+        <p data-ar-only style="margin:0; font-size:0.88rem; color:var(--ink-secondary);">الحلقة الداخلية تلف <bdi dir="ltr">(n − 1) − (i + 1) + 1 = n − 1 − i</bdi> مرة. ولما نجمعها من <bdi dir="ltr">0</bdi> إلى <bdi dir="ltr">n − 2</bdi> يطلع <bdi dir="ltr">(n−1) + (n−2) + ... + 1 = n(n−1)/2</bdi>.</p>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-en-only>Worked Example 2 · Linear Scan &amp; Halving <code>while</code> Loop</h3>
+        <h3 data-ar-only>مثال محلول 2 · المسح الخطي وحلقة التنصيف <bdi dir="ltr">while</bdi></h3>
+        <ul data-en-only>
+          <li><strong>Linear Scan:</strong> <code>for (i = 0; i &lt; n; i++)</code> → <code>∑(i=0 to n−1) 1 = (n − 1) − 0 + 1 = n ∈ Θ(n)</code>.</li>
+          <li><strong>Halving Loop:</strong> <code>while (n &gt; 1) { n = n / 2; count++; }</code></li>
+          <li>After <code>k</code> iterations, the value is <code>n / 2ᵏ</code>. The loop stops when <code>n / 2ᵏ = 1 ⇒ 2ᵏ = n ⇒ k = log₂ n</code>.</li>
+          <li>Exact count: <code>⌊log₂ n⌋ ∈ Θ(log n)</code>. Every halving or doubling loop is logarithmic!</li>
+        </ul>
+        <ul data-ar-only>
+          <li><strong>المسح الخطي:</strong> <bdi dir="ltr">for (i = 0; i &lt; n; i++)</bdi> يعطينا <bdi dir="ltr">(n − 1) − 0 + 1 = n ∈ Θ(n)</bdi>.</li>
+          <li><strong>حلقة التنصيف:</strong> <bdi dir="ltr">while (n &gt; 1) { n = n / 2; count++; }</bdi></li>
+          <li>بعد <bdi dir="ltr">k</bdi> لفة، القيمة تصير <bdi dir="ltr">n / 2ᵏ</bdi>. وتوقف الحلقة لما <bdi dir="ltr">n / 2ᵏ = 1 ⇒ 2ᵏ = n ⇒ k = log₂ n</bdi>.</li>
+          <li>العدد الدقيق <bdi dir="ltr">⌊log₂ n⌋ ∈ Θ(log n)</bdi>. أي حلقة تقسم على 2 أو تضرب بـ 2 تطلع لوغاريتمية!</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- KINETIC APPARATUS 1: LOOP-TO-SUMMATION INTERACTIVE STEPPER -->
+    <section class="kinetic-stage" aria-label="Loop-to-Summation Interactive Stepper">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus 1 · Loop-to-Summation Stepper</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل 1 · محوّل الحلقات إلى مجاميع</div>
+          <div class="stage-subtitle" data-en-only>Switch between 4 real Java loops. Watch every step from code to Θ(...) or solve the summation yourself.</div>
+          <div class="stage-subtitle" data-ar-only>بدّل بين 4 أكواد جافا حقيقية. شوف التحويل خطوة بخطوة أو اختر المجموع والـ <bdi dir="ltr">Θ(...)</bdi> بيدك.</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-loop-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
+          <button class="mode-btn" data-loop-mode="diy"><span data-en-only>Try by Hand</span><span data-ar-only>جرّب بيدك</span></button>
+        </div>
+      </div>
+
+      <div class="stage-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:var(--lapis-bright);"></span><span data-en-only>Loop bounds (becomes ∑ limits)</span><span data-ar-only>حدود الحلقة (تصير حدود <bdi dir="ltr">∑</bdi>)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--brass-bright);"></span><span data-en-only>Basic Operation (inside innermost loop)</span><span data-ar-only>العملية الأساسية (داخل أعمق حلقة)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>Verified step / Final Θ class</span><span data-ar-only>خطوة مؤكدة / النتيجة النهائية</span></span>
+      </div>
+
+      <div class="stage-controls" style="margin-block-end:14px;">
+        <div class="ctrl-group">
+          <label for="loop-preset" style="font-size:0.86rem; color:var(--chalk-secondary); align-self:center;">
+            <span data-en-only>Choose Loop:</span><span data-ar-only>اختر الكود:</span>
+          </label>
+          <select id="loop-preset" class="ctrl-btn">
+            <option value="single">1 · Single Linear Loop (Max Element)</option>
+            <option value="triangular">2 · Triangular Nested Loop (j = i+1 .. n−1)</option>
+            <option value="halving">3 · Logarithmic Halving Loop (n /= 2)</option>
+            <option value="triple">4 · Triple Matrix Multiplication Loop</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="loop-btn-step"><span data-en-only>Next Step</span><span data-ar-only>الخطوة الجاية</span></button>
+          <button class="ctrl-btn" id="loop-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة</span></button>
+        </div>
+      </div>
+
+      <div class="code-panel" id="loop-code-box"></div>
+      <div class="step-pipeline" id="loop-pipeline"></div>
+      <div class="diy-choice-bar" id="loop-diy-choices" hidden></div>
+      <div class="stage-status" id="loop-status"></div>
+    </section>
+  </article>
+
+  <!-- ==================== SECTION 03: ASYMPTOTIC NOTATIONS & LIMIT RULE ==================== -->
+  <article class="sheet" id="sec-asymptotics">
+    <div class="sheet-header">
+      <h2 data-en-only>03 · Asymptotic Notations (O, Ω, Θ) &amp; The Limit Rule</h2>
+      <h2 data-ar-only>03 · الرموز المقاربة (<bdi dir="ltr">O, Ω, Θ</bdi>) وقاعدة النهاية</h2>
+      <span class="sheet-tag">Order of Growth · L'Hôpital's Rule</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only>When <code>n</code> gets huge, leading constants and lower-order terms vanish: <code>5n² + 100n + 999</code> behaves just like <code>n²</code>. Think of <strong>Big-O (<code>O</code>)</strong> as <code>≤</code> (ceiling / upper bound), <strong>Big-Omega (<code>Ω</code>)</strong> as <code>≥</code> (floor / lower bound), and <strong>Big-Theta (<code>Θ</code>)</strong> as <code>=</code> (tight exact growth rate).</p>
+      <p data-ar-only>لما يكبر <bdi dir="ltr">n</bdi> مرة، الثوابت والحدود الصغيرة ما لها تأثير: يعني <bdi dir="ltr">5n² + 100n + 999</bdi> سلوكه نفس <bdi dir="ltr">n²</bdi>. احفظها كذا: رمز <bdi dir="ltr">Big-O</bdi> زي علامة <bdi dir="ltr">≤</bdi> (سقف أعلى)، ورمز <bdi dir="ltr">Big-Omega (Ω)</bdi> زي <bdi dir="ltr">≥</bdi> (حد أدنى)، ورمز <bdi dir="ltr">Big-Theta (Θ)</bdi> زي <bdi dir="ltr">=</bdi> (نفس سرعة النمو بالضبط).</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Formal Definitions of O, Ω, Θ (Hover any symbol)</div>
+      <div class="formula-title" data-ar-only>التعريفات الرسمية لـ <bdi dir="ltr">O, Ω, Θ</bdi> (مرّر الماوس على أي رمز)</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.08rem; margin-bottom:8px;">
+          <mi class="term-tip" data-term="t(n)">t</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>∈</mo><mi>O</mi><mo>(</mo><mi class="term-tip" data-term="g(n)">g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo>
+          <mo>⇔</mo>
+          <mo>∃</mo><mi class="term-tip" data-term="c">c</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mspace width="0.3em"/><msub class="term-tip" data-term="n0"><mi>n</mi><mn>0</mn></msub><mo>≥</mo><mn>0</mn><mo>:</mo><mspace width="0.5em"/>
+          <mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>≤</mo><mi>c</mi><mo>·</mo><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mspace width="0.4em"/><mo>∀</mo><mi>n</mi><mo>≥</mo><msub><mi>n</mi><mn>0</mn></msub>
+        </math>
+        <math display="block" style="font-size:1.08rem; margin-bottom:8px;">
+          <mi class="term-tip" data-term="t(n)">t</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>∈</mo><mi>Ω</mi><mo>(</mo><mi class="term-tip" data-term="g(n)">g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo>
+          <mo>⇔</mo>
+          <mo>∃</mo><mi class="term-tip" data-term="c">c</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mspace width="0.3em"/><msub class="term-tip" data-term="n0"><mi>n</mi><mn>0</mn></msub><mo>≥</mo><mn>0</mn><mo>:</mo><mspace width="0.5em"/>
+          <mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>≥</mo><mi>c</mi><mo>·</mo><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mspace width="0.4em"/><mo>∀</mo><mi>n</mi><mo>≥</mo><msub><mi>n</mi><mn>0</mn></msub>
+        </math>
+        <math display="block" style="font-size:1.08rem;">
+          <mi class="term-tip" data-term="t(n)">t</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>∈</mo><mi>Θ</mi><mo>(</mo><mi class="term-tip" data-term="g(n)">g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo>
+          <mo>⇔</mo>
+          <msub><mi>c</mi><mn>2</mn></msub><mo>·</mo><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>≤</mo><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>≤</mo><msub><mi>c</mi><mn>1</mn></msub><mo>·</mo><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mspace width="0.4em"/><mo>∀</mo><mi>n</mi><mo>≥</mo><msub><mi>n</mi><mn>0</mn></msub>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>c, c₁, c₂</code> — <span data-en-only>Positive constant multipliers</span><span data-ar-only>ثوابت موجبة نضربها بـ <bdi dir="ltr">g(n)</bdi></span></div>
+        <div><code>n₀</code> — <span data-en-only>Threshold size after which the inequality holds forever</span><span data-ar-only>نقطة البداية اللي بعدها المتباينة تصير صحيحة دايم</span></div>
+        <div><code>Θ = O ∩ Ω</code> — <span data-en-only>Tight bound means BOTH upper and lower bound hold</span><span data-ar-only>الحد المحكم يعني الشرطين <bdi dir="ltr">O</bdi> و <bdi dir="ltr">Ω</bdi> متحققين سوا</span></div>
+      </div>
+    </div>
+
+    <h3 data-en-only style="margin:0 0 6px; font-size:1rem;">Growth Rate Hierarchy (Fastest / Best on Left → Slowest / Worst on Right)</h3>
+    <h3 data-ar-only style="margin:0 0 6px; font-size:1rem;">سلم سرعة النمو (الأسرع والأفضل على اليسار ← الأبطأ والأسوأ على اليمين)</h3>
+    <div class="growth-ladder" aria-label="Growth rate hierarchy">
+      <span class="g-rung fast">1</span><span class="g-sep">&lt;</span>
+      <span class="g-rung fast">log₂ n</span><span class="g-sep">&lt;</span>
+      <span class="g-rung mid">√n</span><span class="g-sep">&lt;</span>
+      <span class="g-rung mid">n</span><span class="g-sep">&lt;</span>
+      <span class="g-rung mid">n log₂ n</span><span class="g-sep">&lt;</span>
+      <span class="g-rung poly">n²</span><span class="g-sep">&lt;</span>
+      <span class="g-rung poly">n³</span><span class="g-sep">&lt;</span>
+      <span class="g-rung exp">2ⁿ</span><span class="g-sep">&lt;</span>
+      <span class="g-rung exp">n!</span>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-en-only>The Limit Rule (Fastest Exam Comparison Tool)</h3>
+        <h3 data-ar-only>قاعدة النهاية (<bdi dir="ltr">Limit Rule</bdi>) — أسرع أداة مقارنة بالاختبار</h3>
+        <div class="formula-math" style="background:var(--walnut-900); color:var(--chalk-primary); border-radius:8px; padding:12px; margin-block-end:10px;">
+          <math display="block" style="font-size:1.05rem;">
+            <munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mo>∞</mo></mrow></munder>
+            <mfrac><mrow><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mrow><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></mfrac>
+            <mo>=</mo>
+            <mo>{</mo>
+            <mtable>
+              <mtr><mtd><mn>0</mn></mtd><mtd><mtext>⇒ t(n) ∈ O(g(n)) (strictly slower)</mtext></mtd></mtr>
+              <mtr><mtd><mi>c</mi><mo>&gt;</mo><mn>0</mn></mtd><mtd><mtext>⇒ t(n) ∈ Θ(g(n)) (same order)</mtext></mtd></mtr>
+              <mtr><mtd><mo>∞</mo></mtd><mtd><mtext>⇒ t(n) ∈ Ω(g(n)) (strictly faster)</mtext></mtd></mtr>
+            </mtable>
+          </math>
+        </div>
+        <p data-en-only style="margin:0; font-size:0.88rem; color:var(--ink-secondary);">If plugging <code>n → ∞</code> yields <code>∞ / ∞</code>, apply <strong>L'Hôpital's Rule</strong>: differentiate numerator and denominator with respect to <code>n</code>.</p>
+        <p data-ar-only style="margin:0; font-size:0.88rem; color:var(--ink-secondary);">لو التعويض أعطاك <bdi dir="ltr">∞ / ∞</bdi>، طبّق <strong>قاعدة لوبيتال (<bdi dir="ltr">L'Hôpital's Rule</bdi>)</strong>: اشتق البسط لحاله والمقام لحاله بالنسبة لـ <bdi dir="ltr">n</bdi>.</p>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-en-only>Worked L'Hôpital Example: Compare <code>log₂ n</code> vs <code>√n</code></h3>
+        <h3 data-ar-only>مثال لوبيتال محلول: قارن <bdi dir="ltr">log₂ n</bdi> مع <bdi dir="ltr">√n</bdi></h3>
+        <div class="formula-math" style="background:var(--walnut-900); color:var(--chalk-primary); border-radius:8px; padding:12px; margin-block-end:10px;">
+          <math display="block" style="font-size:1.02rem;">
+            <munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mo>∞</mo></mrow></munder>
+            <mfrac><mrow><msub><mo>log</mo><mn>2</mn></msub><mi>n</mi></mrow><msqrt><mi>n</mi></msqrt></mfrac>
+            <mover><mo>=</mo><mtext>L'H</mtext></mover>
+            <munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mo>∞</mo></mrow></munder>
+            <mfrac><mfrac><mn>1</mn><mrow><mi>n</mi><mo>ln</mo><mn>2</mn></mrow></mfrac><mfrac><mn>1</mn><mrow><mn>2</mn><msqrt><mi>n</mi></msqrt></mrow></mfrac></mfrac>
+            <mo>=</mo>
+            <munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mo>∞</mo></mrow></munder>
+            <mfrac><mn>2</mn><mrow><msqrt><mi>n</mi></msqrt><mo>ln</mo><mn>2</mn></mrow></mfrac>
+            <mo>=</mo><mn>0</mn>
+          </math>
+        </div>
+        <p data-en-only style="margin:0; font-size:0.88rem; color:var(--ink-secondary);">Limit is <code>0</code> ⇒ <code>log₂ n</code> grows strictly slower than <code>√n</code>, so <code>log₂ n ∈ O(√n)</code> (and <code>log₂ n ∉ Θ(√n)</code>).</p>
+        <p data-ar-only style="margin:0; font-size:0.88rem; color:var(--ink-secondary);">النهاية طلعت <bdi dir="ltr">0</bdi> ← يعني <bdi dir="ltr">log₂ n</bdi> ينمو أبطأ من <bdi dir="ltr">√n</bdi>، بالتالي <bdi dir="ltr">log₂ n ∈ O(√n)</bdi> ومو <bdi dir="ltr">Θ(√n)</bdi>.</p>
+      </div>
+    </div>
+
+    <details class="derive-box">
+      <summary>
+        <span data-en-only>Quick Exam Trick: Comparing <code>log₂ n</code> vs <code>log₁₀ n</code> and <code>2ⁿ</code> vs <code>3ⁿ</code></span>
+        <span data-ar-only>حيلة سريعة بالاختبار: هل <bdi dir="ltr">log₂ n</bdi> نفس <bdi dir="ltr">log₁₀ n</bdi>؟ وهل <bdi dir="ltr">2ⁿ</bdi> نفس <bdi dir="ltr">3ⁿ</bdi>؟</span>
+      </summary>
+      <p data-en-only style="margin-block:8px 0;"><strong>Logs with any constant base are the same class:</strong> <code>log₂ n = (log₂ 10) · log₁₀ n</code>, so the ratio is a positive constant ⇒ <code>log₂ n ∈ Θ(log₁₀ n)</code>. <strong>Exponentials with different bases are NOT the same class:</strong> <code>2ⁿ / 3ⁿ = (2/3)ⁿ → 0</code> ⇒ <code>2ⁿ ∈ O(3ⁿ)</code>, NOT <code>Θ(3ⁿ)</code>!</p>
+      <p data-ar-only style="margin-block:8px 0;"><strong>اللوغاريتمات بأي أساس ثابت كلها نفس الفئة:</strong> لأن <bdi dir="ltr">log₂ n = (log₂ 10) · log₁₀ n</bdi> الفرق مجرد ثابت، فتصير <bdi dir="ltr">Θ</bdi>. لكن <strong>الدوال الأسية بأساس مختلف مو نفس الفئة:</strong> لأن <bdi dir="ltr">2ⁿ / 3ⁿ = (2/3)ⁿ → 0</bdi>، يعني <bdi dir="ltr">2ⁿ</bdi> أصغر بكثير من <bdi dir="ltr">3ⁿ</bdi>!</p>
+    </details>
+  </article>
+
+  <!-- ==================== SECTION 04: RECURRENCE RELATIONS (ALL 3 METHODS) ==================== -->
+  <article class="sheet" id="sec-recurrence">
+    <div class="sheet-header">
+      <h2 data-en-only>04 · Recurrence Relations (All 3 Methods!)</h2>
+      <h2 data-ar-only>04 · علاقات التكرار للخوارزميات الاستدعائية (الطرق الثلاث كلها!)</h2>
+      <span class="sheet-tag">Deck 01 · Slide 35 · Unrolling · Master · Induction</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>When to Pick Which Method</h3>
+      <h3 data-ar-only>متى تختار كل طريقة بالاختبار؟</h3>
+      <p data-en-only>Recursive algorithms define their cost <code>T(n)</code> in terms of smaller inputs (e.g., <code>T(n − 1)</code> or <code>T(n / 2)</code>). Use <strong>Method A (Backward Substitution)</strong> when you want an exact closed form by spotting a pattern; use <strong>Method B (Master Theorem)</strong> for instant 5-second answers on divide-and-conquer <code>aT(n/b) + f(n)</code>; use <strong>Method C (Mathematical Induction)</strong> when an exam asks you to <em>formally prove</em> a closed form or bound.</p>
+      <p data-ar-only>الخوارزميات الاستدعائية (<bdi dir="ltr">Recursive</bdi>) وقتها <bdi dir="ltr">T(n)</bdi> يعتمد على حجم أصغر مثل <bdi dir="ltr">T(n − 1)</bdi> أو <bdi dir="ltr">T(n / 2)</bdi>. استخدم <strong>الطريقة A (التعويض الخلفي)</strong> عشان تفك التكرار وتصيد النمط؛ واستخدم <strong>الطريقة B (<bdi dir="ltr">Master Theorem</bdi>)</strong> للحل السريع بخمس ثواني لمعادلات <bdi dir="ltr">aT(n/b) + f(n)</bdi>؛ واستخدم <strong>الطريقة C (الاستقراء الرياضي)</strong> لما السؤال يطلب منك <em>تثبت رسميا</em> صحة المعادلة.</p>
+    </div>
+
+    <!-- METHOD A: BACKWARD SUBSTITUTION -->
+    <div class="sub-card" style="margin-block-end:18px;">
+      <h3 data-en-only>Method A · Backward Substitution (Unrolling) — 4 Classic Recurrences</h3>
+      <h3 data-ar-only>الطريقة A · التعويض الخلفي (<bdi dir="ltr">Backward Substitution</bdi>) — أشهر 4 أمثلة</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th><span data-en-only>Algorithm</span><span data-ar-only>الخوارزمية</span></th>
+            <th><span data-en-only>Recurrence</span><span data-ar-only>علاقة التكرار</span></th>
+            <th><span data-en-only>Unrolling Steps (After <code>k</code> Expansions)</span><span data-ar-only>خطوات الفك (بعد <bdi dir="ltr">k</bdi> خطوة)</span></th>
+            <th><span data-en-only>Base Case &amp; Result</span><span data-ar-only>شرط التوقف والنتيجة</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><span data-en-only>Factorial</span><span data-ar-only>المضروب <bdi dir="ltr">Factorial</bdi></span></strong></td>
+            <td><code>T(n) = T(n−1) + 1</code><br><code>T(0) = 0</code></td>
+            <td><code>T(n−1)+1 = T(n−2)+2 = ... = T(n−k) + k</code></td>
+            <td><code>k = n ⇒ T(0) + n = n</code><br><strong><code>Θ(n)</code></strong></td>
+          </tr>
+          <tr>
+            <td><strong><span data-en-only>Tower of Hanoi</span><span data-ar-only>برج هانوي</span></strong></td>
+            <td><code>T(n) = 2T(n−1) + 1</code><br><code>T(1) = 1</code></td>
+            <td><code>2[2T(n−2)+1]+1 = 4T(n−2)+2+1 = 2ᵏT(n−k) + (2ᵏ − 1)</code></td>
+            <td><code>k = n−1 ⇒ 2ⁿ⁻¹(1) + 2ⁿ⁻¹ − 1 = 2ⁿ − 1</code><br><strong><code>Θ(2ⁿ)</code></strong></td>
+          </tr>
+          <tr>
+            <td><strong><span data-en-only>Binary Search</span><span data-ar-only>البحث الثنائي</span></strong></td>
+            <td><code>T(n) = T(n/2) + 1</code><br><code>T(1) = 1</code></td>
+            <td><code>T(n/2)+1 = T(n/4)+2 = ... = T(n/2ᵏ) + k</code></td>
+            <td><code>n/2ᵏ = 1 ⇒ k = log₂ n</code><br><code>T(n) = log₂ n + 1 ∈</code> <strong><code>Θ(log n)</code></strong></td>
+          </tr>
+          <tr>
+            <td><strong><span data-en-only>Merge Sort</span><span data-ar-only>ترتيب الدمج</span></strong></td>
+            <td><code>T(n) = 2T(n/2) + n</code><br><code>T(1) = 0</code></td>
+            <td><code>2[2T(n/4)+n/2]+n = 4T(n/4)+2n = 2ᵏT(n/2ᵏ) + k·n</code></td>
+            <td><code>k = log₂ n ⇒ n·T(1) + n log₂ n</code><br><strong><code>Θ(n log n)</code></strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- METHOD B: MASTER THEOREM -->
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Method B · The Master Theorem for Divide-and-Conquer (Hover any symbol)</div>
+      <div class="formula-title" data-ar-only>الطريقة B · نظرية <bdi dir="ltr">Master Theorem</bdi> لخوارزميات فرّق تسد (مرّر الماوس على أي رمز)</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.15rem; margin-bottom:10px;">
+          <mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo>
+          <mi class="term-tip" data-term="a">a</mi><mo>·</mo><mi>T</mi><mo>(</mo><mfrac><mi>n</mi><mi class="term-tip" data-term="b">b</mi></mfrac><mo>)</mo>
+          <mo>+</mo><mi>f</mi><mo>(</mo><mi>n</mi><mo>)</mo>
+          <mspace width="1.4em"/>
+          <mtext>where&nbsp;</mtext>
+          <mi>f</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>∈</mo><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mi class="term-tip" data-term="d">d</mi></msup><mo>)</mo>
+          <mo>,</mo><mspace width="0.5em"/><mi>a</mi><mo>≥</mo><mn>1</mn><mo>,</mo><mspace width="0.4em"/><mi>b</mi><mo>&gt;</mo><mn>1</mn><mo>,</mo><mspace width="0.4em"/><mi>d</mi><mo>≥</mo><mn>0</mn>
+        </math>
+        <math display="block" style="font-size:1.12rem;">
+          <mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>∈</mo>
+          <mo>{</mo>
+          <mtable>
+            <mtr>
+              <mtd><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mi class="term-tip" data-term="d">d</mi></msup><mo>)</mo></mtd>
+              <mtd><mtext>Case 1: if&nbsp;</mtext><mi class="term-tip" data-term="a">a</mi><mo>&lt;</mo><msup class="term-tip" data-term="bd"><mi>b</mi><mi>d</mi></msup></mtd>
+            </mtr>
+            <mtr>
+              <mtd><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mi class="term-tip" data-term="d">d</mi></msup><mo>log</mo><mi>n</mi><mo>)</mo></mtd>
+              <mtd><mtext>Case 2: if&nbsp;</mtext><mi class="term-tip" data-term="a">a</mi><mo>=</mo><msup class="term-tip" data-term="bd"><mi>b</mi><mi>d</mi></msup></mtd>
+            </mtr>
+            <mtr>
+              <mtd><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mrow><msub><mo>log</mo><mi>b</mi></msub><mi>a</mi></mrow></msup><mo>)</mo></mtd>
+              <mtd><mtext>Case 3: if&nbsp;</mtext><mi class="term-tip" data-term="a">a</mi><mo>&gt;</mo><msup class="term-tip" data-term="bd"><mi>b</mi><mi>d</mi></msup></mtd>
+            </mtr>
+          </mtable>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>a</code> — <span data-en-only>Number of recursive subproblems spawned per call</span><span data-ar-only>عدد الاستدعاءات الفرعية بكل خطوة</span></div>
+        <div><code>b</code> — <span data-en-only>Factor by which input size <code>n</code> shrinks (<code>n / b</code>)</span><span data-ar-only>المعامل اللي نقسم عليه حجم المدخل (<bdi dir="ltr">n / b</bdi>)</span></div>
+        <div><code>d</code> — <span data-en-only>Exponent of divide/combine work <code>f(n) ∈ Θ(nᵈ)</code></span><span data-ar-only>أس شغل التقسيم والدمج <bdi dir="ltr">f(n) ∈ Θ(nᵈ)</bdi></span></div>
+        <div><code>a vs bᵈ</code> — <span data-en-only>Branching cost vs root work: whoever wins dominates!</span><span data-ar-only>مقارنة التفرع مقابل شغل الجذر: الأكبر هو اللي يسيطر!</span></div>
+      </div>
+    </div>
+
+    <!-- KINETIC APPARATUS 2: MASTER THEOREM LIVE WORKBENCH -->
+    <section class="kinetic-stage" aria-label="Master Theorem Live Workbench">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus 2 · Master Theorem (a, b, d) Live Workbench</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل 2 · ورشة <bdi dir="ltr">Master Theorem (a, b, d)</bdi></div>
+          <div class="stage-subtitle" data-en-only>Watch how a, b, d and bᵈ select the winning case, or switch to DIY mode and extract a, b, d and pick the case yourself.</div>
+          <div class="stage-subtitle" data-ar-only>شوف كيف نطلع <bdi dir="ltr">a, b, d</bdi> ونقارن <bdi dir="ltr">a</bdi> مع <bdi dir="ltr">bᵈ</bdi>، أو جرّب بيدك وعبّ القيم واختر الحالة الصح.</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-mt-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
+          <button class="mode-btn" data-mt-mode="diy"><span data-en-only>Try by Hand</span><span data-ar-only>جرّب بيدك</span></button>
+        </div>
+      </div>
+
+      <div class="stage-controls" style="margin-block-end:14px;">
+        <div class="ctrl-group">
+          <label for="mt-preset" style="font-size:0.86rem; color:var(--chalk-secondary); align-self:center;">
+            <span data-en-only>Recurrence Preset:</span><span data-ar-only>اختر المسألة:</span>
+          </label>
+          <select id="mt-preset" class="ctrl-btn">
+            <option value="bsearch">Binary Search · T(n) = 1·T(n/2) + 1</option>
+            <option value="mergesort">Merge Sort · T(n) = 2·T(n/2) + n</option>
+            <option value="strassen">Strassen Matrix · T(n) = 7·T(n/2) + n²</option>
+            <option value="karatsuba">Karatsuba Mult · T(n) = 3·T(n/2) + n</option>
+            <option value="exam">Exam Recurrence · T(n) = 4·T(n/2) + n³</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="mt-btn-step"><span data-en-only>Next Step</span><span data-ar-only>الخطوة الجاية</span></button>
+          <button class="ctrl-btn" id="mt-btn-check" hidden><span data-en-only>Check a, b, d</span><span data-ar-only>تحقق من <bdi dir="ltr">a, b, d</bdi></span></button>
+          <button class="ctrl-btn" id="mt-btn-rand"><span data-en-only>🎲 Random Recurrence</span><span data-ar-only>🎲 معادلة عشوائية</span></button>
+          <button class="ctrl-btn" id="mt-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة</span></button>
+        </div>
+      </div>
+
+      <div class="mt-eq-banner" id="mt-eq-banner">T(n) = 1·T(n/2) + 1</div>
+
+      <div class="mt-params-grid" id="mt-params-grid">
+        <div class="mt-param-box" id="mt-box-a">
+          <label>a (<span data-en-only>subproblems</span><span data-ar-only>التفرع</span>)</label>
+          <div class="mt-param-val" id="mt-val-a">?</div>
+          <input class="mt-param-input" id="mt-in-a" type="number" min="1" step="1" hidden />
+        </div>
+        <div class="mt-param-box" id="mt-box-b">
+          <label>b (<span data-en-only>shrink factor</span><span data-ar-only>القسمة</span>)</label>
+          <div class="mt-param-val" id="mt-val-b">?</div>
+          <input class="mt-param-input" id="mt-in-b" type="number" min="2" step="1" hidden />
+        </div>
+        <div class="mt-param-box" id="mt-box-d">
+          <label>d (<span data-en-only>exponent of f(n)</span><span data-ar-only>أس f(n)</span>)</label>
+          <div class="mt-param-val" id="mt-val-d">?</div>
+          <input class="mt-param-input" id="mt-in-d" type="number" min="0" step="1" hidden />
+        </div>
+        <div class="mt-param-box" id="mt-box-cmp">
+          <label><span data-en-only>Compare a vs bᵈ</span><span data-ar-only>مقارنة <bdi dir="ltr">a</bdi> مع <bdi dir="ltr">bᵈ</bdi></span></label>
+          <div class="mt-param-val" id="mt-val-cmp">?</div>
+        </div>
+      </div>
+
+      <div class="mt-cases-grid" id="mt-cases-grid">
+        <div class="mt-case-card" data-mt-case="1">
+          <div class="mt-case-head"><span data-en-only>Case 1 · a &lt; bᵈ</span><span data-ar-only>الحالة 1 · <bdi dir="ltr">a &lt; bᵈ</bdi></span></div>
+          <div><span data-en-only>Root dominates → <code>Θ(nᵈ)</code></span><span data-ar-only>شغل الجذر أكبر ← <bdi dir="ltr">Θ(nᵈ)</bdi></span></div>
+        </div>
+        <div class="mt-case-card" data-mt-case="2">
+          <div class="mt-case-head"><span data-en-only>Case 2 · a = bᵈ</span><span data-ar-only>الحالة 2 · <bdi dir="ltr">a = bᵈ</bdi></span></div>
+          <div><span data-en-only>Balanced levels → <code>Θ(nᵈ log n)</code></span><span data-ar-only>توازن المستويات ← <bdi dir="ltr">Θ(nᵈ log n)</bdi></span></div>
+        </div>
+        <div class="mt-case-card" data-mt-case="3">
+          <div class="mt-case-head"><span data-en-only>Case 3 · a &gt; bᵈ</span><span data-ar-only>الحالة 3 · <bdi dir="ltr">a &gt; bᵈ</bdi></span></div>
+          <div><span data-en-only>Leaves dominate → <code>Θ(n^(log_b a))</code></span><span data-ar-only>الأوراق أكثر ← <bdi dir="ltr">Θ(n^(log_b a))</bdi></span></div>
+        </div>
+      </div>
+
+      <div class="diy-choice-bar" id="mt-diy-theta" hidden></div>
+      <div class="stage-status" id="mt-status"></div>
+    </section>
+
+    <!-- METHOD C: MATHEMATICAL INDUCTION (SUBSTITUTION METHOD) -->
+    <div class="sub-card" style="margin-block-end:16px;">
+      <h3 data-en-only>Method C · Mathematical Induction (Substitution Method) — All 3 Proof Stages</h3>
+      <h3 data-ar-only>الطريقة C · الاستقراء الرياضي (<bdi dir="ltr">Mathematical Induction</bdi>) — المراحل الثلاث</h3>
+      <ol data-en-only>
+        <li><strong>Stage 1 — Base Case:</strong> Verify the formula holds for the smallest valid input (e.g., <code>n = 1</code> or <code>n = 2</code>).</li>
+        <li><strong>Stage 2 — Inductive Hypothesis (IH):</strong> <em>Assume</em> the formula holds for all smaller values <code>k &lt; n</code> (e.g., for <code>n − 1</code> or <code>n / 2</code>).</li>
+        <li><strong>Stage 3 — Inductive Step:</strong> Substitute the IH into the recurrence for <code>T(n)</code>, simplify algebraically, and show it matches the exact target formula for <code>n</code>.</li>
+      </ol>
+      <ol data-ar-only>
+        <li><strong>المرحلة 1 — حالة الأساس (<bdi dir="ltr">Base Case</bdi>):</strong> تتأكد إن المعادلة صح عند أصغر قيمة (مثل <bdi dir="ltr">n = 1</bdi> أو <bdi dir="ltr">n = 2</bdi>).</li>
+        <li><strong>المرحلة 2 — فرضية الاستقراء (<bdi dir="ltr">Inductive Hypothesis</bdi>):</strong> <em>تفترض</em> إن المعادلة صح لكل قيمة أصغر من <bdi dir="ltr">n</bdi> (مثل <bdi dir="ltr">n − 1</bdi> أو <bdi dir="ltr">n / 2</bdi>).</li>
+        <li><strong>المرحلة 3 — خطوة الاستقراء (<bdi dir="ltr">Inductive Step</bdi>):</strong> تعوض الفرضية داخل علاقة التكرار لـ <bdi dir="ltr">T(n)</bdi> وتبسطها جبريا لين تطلع نفس النتيجة المطلوبة عند <bdi dir="ltr">n</bdi>.</li>
+      </ol>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-en-only>Worked Proof 1 · Prove <code>T(n) = 2T(n−1) + 1 ⇒ T(n) = 2ⁿ − 1</code></h3>
+        <h3 data-ar-only>إثبات محلول 1 · أثبت أن <bdi dir="ltr">T(n) = 2ⁿ − 1</bdi> لبرج هانوي</h3>
+        <ul data-en-only>
+          <li><strong>1. Base Case (<code>n = 1</code>):</strong> Given <code>T(1) = 1</code>. Formula gives <code>2¹ − 1 = 1</code>. Matches!</li>
+          <li><strong>2. Inductive Hypothesis:</strong> Assume <code>T(n − 1) = 2ⁿ⁻¹ − 1</code> holds for some <code>n ≥ 2</code>.</li>
+          <li><strong>3. Inductive Step:</strong> Substitute IH into recurrence:<br>
+            <code>T(n) = 2·T(n − 1) + 1 = 2(2ⁿ⁻¹ − 1) + 1 = 2ⁿ − 2 + 1 = 2ⁿ − 1</code>. <strong>Q.E.D.</strong></li>
+        </ul>
+        <ul data-ar-only>
+          <li><strong>1. حالة الأساس (<bdi dir="ltr">n = 1</bdi>):</strong> معطى <bdi dir="ltr">T(1) = 1</bdi>، وبالمعادلة <bdi dir="ltr">2¹ − 1 = 1</bdi>. متطابق!</li>
+          <li><strong>2. فرضية الاستقراء:</strong> نفرض إن <bdi dir="ltr">T(n − 1) = 2ⁿ⁻¹ − 1</bdi> صحيحة.</li>
+          <li><strong>3. خطوة الاستقراء:</strong> نعوض الفرضية بالتكرار:<br>
+            <bdi dir="ltr">T(n) = 2·T(n − 1) + 1 = 2(2ⁿ⁻¹ − 1) + 1 = 2ⁿ − 2 + 1 = 2ⁿ − 1</bdi>. وهو المطلوب!</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-en-only>Worked Proof 2 · Prove <code>T(n) = 2T(n/2) + n ⇒ T(n) ≤ c·n log₂ n</code></h3>
+        <h3 data-ar-only>إثبات محلول 2 · أثبت أن <bdi dir="ltr">T(n) ≤ c·n log₂ n</bdi> لـ <bdi dir="ltr">Merge Sort</bdi></h3>
+        <ul data-en-only>
+          <li><strong>1. Base Case (<code>n = 2</code>, with <code>T(1) = 0</code>):</strong> <code>T(2) = 2T(1) + 2 = 2</code>. Target: <code>c·2 log₂ 2 = 2c</code>. Holds for any <code>c ≥ 1</code>.</li>
+          <li><strong>2. Inductive Hypothesis:</strong> Assume <code>T(n/2) ≤ c·(n/2)·log₂(n/2)</code>.</li>
+          <li><strong>3. Inductive Step:</strong><br>
+            <code>T(n) ≤ 2[c·(n/2)·log₂(n/2)] + n = c·n·(log₂ n − 1) + n</code><br>
+            <code>= c·n log₂ n − (c − 1)n ≤ c·n log₂ n</code> whenever <code>c ≥ 1</code>. <strong>Q.E.D.</strong></li>
+        </ul>
+        <ul data-ar-only>
+          <li><strong>1. حالة الأساس (<bdi dir="ltr">n = 2</bdi> ومعطى <bdi dir="ltr">T(1) = 0</bdi>):</strong> <bdi dir="ltr">T(2) = 2T(1) + 2 = 2</bdi>. والطرف الثاني <bdi dir="ltr">c·2 log₂ 2 = 2c</bdi>، صح لكل <bdi dir="ltr">c ≥ 1</bdi>.</li>
+          <li><strong>2. فرضية الاستقراء:</strong> نفرض <bdi dir="ltr">T(n/2) ≤ c·(n/2)·log₂(n/2)</bdi>.</li>
+          <li><strong>3. خطوة الاستقراء:</strong><br>
+            <bdi dir="ltr">T(n) ≤ 2[c·(n/2)·log₂(n/2)] + n = c·n·(log₂ n − 1) + n</bdi><br>
+            <bdi dir="ltr">= c·n log₂ n − (c − 1)n ≤ c·n log₂ n</bdi> لأي <bdi dir="ltr">c ≥ 1</bdi>. وهو المطلوب!</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- KINETIC APPARATUS 3: MATHEMATICAL INDUCTION PROOF-STEP BUILDER -->
+    <section class="kinetic-stage" aria-label="Mathematical Induction Proof-Step Builder">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus 3 · Mathematical Induction Proof-Step Builder</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل 3 · بنّاء إثبات الاستقراء الرياضي</div>
+          <div class="stage-subtitle" data-en-only>Watch each proof stage assemble cleanly, or switch to DIY mode and click the exact valid step card for each stage (dodge the trap cards!).</div>
+          <div class="stage-subtitle" data-ar-only>شوف مراحل الإثبات تتركب قدامك، أو حوّل لتجربة يدك واختار البطاقة الصحيحة لكل مرحلة (انتبه من البطاقات الفخ!).</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-ind-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
+          <button class="mode-btn" data-ind-mode="diy"><span data-en-only>Try by Hand</span><span data-ar-only>جرّب بيدك</span></button>
+        </div>
+      </div>
+
+      <div class="stage-controls" style="margin-block-end:14px;">
+        <div class="ctrl-group">
+          <label for="ind-preset" style="font-size:0.86rem; color:var(--chalk-secondary); align-self:center;">
+            <span data-en-only>Theorem to Prove:</span><span data-ar-only>النظرية المطلوب إثباتها:</span>
+          </label>
+          <select id="ind-preset" class="ctrl-btn">
+            <option value="hanoi">1 · Tower of Hanoi: T(n) = 2T(n−1) + 1 ⇒ T(n) = 2ⁿ − 1</option>
+            <option value="gauss">2 · Gauss Sum: ∑(i=1..n) i = n(n + 1) / 2</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="ind-btn-step"><span data-en-only>Reveal Next Stage</span><span data-ar-only>اعرض المرحلة الجاية</span></button>
+          <button class="ctrl-btn" id="ind-btn-shuffle"><span data-en-only>🎲 Shuffle Cards</span><span data-ar-only>🎲 خلط البطاقات</span></button>
+          <button class="ctrl-btn" id="ind-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة</span></button>
+        </div>
+      </div>
+
+      <div class="proof-slots" id="ind-slots"></div>
+      <div class="proof-bank" id="ind-bank" hidden></div>
+      <div class="stage-status" id="ind-status"></div>
+    </section>
+  </article>
+
+  <!-- ==================== SECTION 05: EXAM PRACTICE (AFTER TEACHING!) ==================== -->
+  <article class="sheet" id="sec-practice">
+    <div class="sheet-header">
+      <h2 data-en-only>05 · Chapter 00 Exam Practice (Instant-Graded)</h2>
+      <h2 data-ar-only>05 · تمارين الفاينل للفصل التمهيدي (تصحيح فوري)</h2>
+      <span class="sheet-tag">Rule 13 · Test After Teaching</span>
+    </div>
+
+    <div class="mcq-card" data-ans="b">
+      <div class="mcq-q">
+        <span data-en-only>1. What is the exact basic-operation count and tight bound of the triangular nested loop <code>for (i = 0; i &lt; n − 1; i++) for (j = i + 1; j &lt; n; j++) count++;</code>?</span>
+        <span data-ar-only>1. كم العدد الدقيق للعملية الأساسية والحد المحكم للحلقة المثلثية <bdi dir="ltr">for (i = 0; i &lt; n − 1; i++) for (j = i + 1; j &lt; n; j++) count++;</bdi>؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a"><span data-en-only><code>n(n + 1) / 2 ∈ Θ(n²)</code></span><span data-ar-only><bdi dir="ltr">n(n + 1) / 2 ∈ Θ(n²)</bdi></span></button>
+        <button class="mcq-opt" data-opt="b"><span data-en-only><code>n(n − 1) / 2 ∈ Θ(n²)</code></span><span data-ar-only><bdi dir="ltr">n(n − 1) / 2 ∈ Θ(n²)</bdi></span></button>
+        <button class="mcq-opt" data-opt="c"><span data-en-only><code>n² ∈ Θ(n²)</code></span><span data-ar-only><bdi dir="ltr">n² ∈ Θ(n²)</bdi></span></button>
+        <button class="mcq-opt" data-opt="d"><span data-en-only><code>n log₂ n ∈ Θ(n log n)</code></span><span data-ar-only><bdi dir="ltr">n log₂ n ∈ Θ(n log n)</bdi></span></button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>Inner loop runs <code>(n − 1) − (i + 1) + 1 = n − 1 − i</code> times. Summing from <code>i = 0</code> to <code>n − 2</code> gives <code>(n − 1) + (n − 2) + ... + 1 = n(n − 1) / 2 ∈ Θ(n²)</code>.</span>
+        <span data-ar-only>الحلقة الداخلية تلف <bdi dir="ltr">n − 1 − i</bdi> مرة، ولما نجمعها من <bdi dir="ltr">0</bdi> إلى <bdi dir="ltr">n − 2</bdi> يطلع <bdi dir="ltr">n(n − 1) / 2 ∈ Θ(n²)</bdi>.</span>
+      </div>
+    </div>
+
+    <div class="mcq-card" data-ans="c">
+      <div class="mcq-q">
+        <span data-en-only>2. Using the Limit Rule, if <code>lim(n → ∞) t(n) / g(n) = 0</code>, what is the exact asymptotic relationship?</span>
+        <span data-ar-only>2. بقاعدة النهاية (<bdi dir="ltr">Limit Rule</bdi>)، لو طلع <bdi dir="ltr">lim(n → ∞) t(n) / g(n) = 0</bdi>، وش العلاقة الصحيحة بين <bdi dir="ltr">t(n)</bdi> و <bdi dir="ltr">g(n)</bdi>؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a"><span data-en-only><code>t(n) ∈ Θ(g(n))</code> (same order of growth)</span><span data-ar-only><bdi dir="ltr">t(n) ∈ Θ(g(n))</bdi> (نفس سرعة النمو)</span></button>
+        <button class="mcq-opt" data-opt="b"><span data-en-only><code>t(n) ∈ Ω(g(n))</code> (<code>t(n)</code> grows faster)</span><span data-ar-only><bdi dir="ltr">t(n) ∈ Ω(g(n))</bdi> (<bdi dir="ltr">t(n)</bdi> أسرع نموا)</span></button>
+        <button class="mcq-opt" data-opt="c"><span data-en-only><code>t(n) ∈ O(g(n))</code> (<code>t(n)</code> grows strictly slower than <code>g(n)</code>)</span><span data-ar-only><bdi dir="ltr">t(n) ∈ O(g(n))</bdi> (<bdi dir="ltr">t(n)</bdi> أبطأ نموا من <bdi dir="ltr">g(n)</bdi>)</span></button>
+        <button class="mcq-opt" data-opt="d"><span data-en-only>Cannot be determined without knowing <code>n₀</code></span><span data-ar-only>ما نقدر نحدد بدون معرفة <bdi dir="ltr">n₀</bdi></span></button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>A limit of <code>0</code> means the denominator <code>g(n)</code> outgrows <code>t(n)</code>, so <code>t(n)</code> has strictly smaller order of growth: <code>t(n) ∈ O(g(n))</code> (and not <code>Θ</code>).</span>
+        <span data-ar-only>لما النهاية تطلع <bdi dir="ltr">0</bdi> يعني المقام <bdi dir="ltr">g(n)</bdi> يكبر أسرع من البسط <bdi dir="ltr">t(n)</bdi>، بالتالي <bdi dir="ltr">t(n) ∈ O(g(n))</bdi>.</span>
+      </div>
+    </div>
+
+    <div class="mcq-card" data-ans="a">
+      <div class="mcq-q">
+        <span data-en-only>3. Solve <code>T(n) = 4T(n/2) + n²</code> using the Master Theorem.</span>
+        <span data-ar-only>3. حل علاقة التكرار <bdi dir="ltr">T(n) = 4T(n/2) + n²</bdi> باستخدام <bdi dir="ltr">Master Theorem</bdi>.</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a"><code>Θ(n² log n)</code></button>
+        <button class="mcq-opt" data-opt="b"><code>Θ(n²)</code></button>
+        <button class="mcq-opt" data-opt="c"><code>Θ(n⁴)</code></button>
+        <button class="mcq-opt" data-opt="d"><code>Θ(n log n)</code></button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>Here <code>a = 4</code>, <code>b = 2</code>, <code>d = 2</code>. Compute <code>bᵈ = 2² = 4</code>. Since <code>a = bᵈ</code> (4 = 4), Master Theorem Case 2 applies → <code>Θ(nᵈ log n) = Θ(n² log n)</code>.</span>
+        <span data-ar-only>هنا <bdi dir="ltr">a = 4</bdi> و <bdi dir="ltr">b = 2</bdi> و <bdi dir="ltr">d = 2</bdi>. نحسب <bdi dir="ltr">bᵈ = 2² = 4</bdi>. لأن <bdi dir="ltr">a = bᵈ</bdi> نطبق الحالة الثانية ← <bdi dir="ltr">Θ(n² log n)</bdi>.</span>
+      </div>
+    </div>
+
+    <div class="mcq-card" data-ans="d">
+      <div class="mcq-q">
+        <span data-en-only>4. What is the closed-form solution of <code>T(n) = 2T(n − 1) + 1</code> with <code>T(1) = 1</code>?</span>
+        <span data-ar-only>4. وش الحل المغلق (<bdi dir="ltr">Closed Form</bdi>) لعلاقة التكرار <bdi dir="ltr">T(n) = 2T(n − 1) + 1</bdi> مع <bdi dir="ltr">T(1) = 1</bdi>؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a"><code>T(n) = n² − 1 ∈ Θ(n²)</code></button>
+        <button class="mcq-opt" data-opt="b"><code>T(n) = 2n − 1 ∈ Θ(n)</code></button>
+        <button class="mcq-opt" data-opt="c"><code>T(n) = n log₂ n ∈ Θ(n log n)</code></button>
+        <button class="mcq-opt" data-opt="d"><code>T(n) = 2ⁿ − 1 ∈ Θ(2ⁿ)</code></button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>Unrolling gives <code>2ᵏT(n−k) + (2ᵏ − 1)</code>. Setting <code>k = n − 1</code> with <code>T(1) = 1</code> yields <code>2ⁿ⁻¹ + 2ⁿ⁻¹ − 1 = 2ⁿ − 1 ∈ Θ(2ⁿ)</code> (Tower of Hanoi).</span>
+        <span data-ar-only>التعويض الخلفي يعطينا <bdi dir="ltr">2ᵏT(n−k) + (2ᵏ − 1)</bdi>، ولما نعوض <bdi dir="ltr">k = n − 1</bdi> يطلع <bdi dir="ltr">2ⁿ − 1 ∈ Θ(2ⁿ)</bdi> (نفس برج هانوي).</span>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<script src="../kinetic-ch00.js"></script>
+</body>
+</html>

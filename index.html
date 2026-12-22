@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CPCS 324 · Algorithms II — Al-Khwarizmi Brass Drafting Workshop</title>
+<link rel="stylesheet" href="workshop.css" />
+<style>
+  .chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+    margin-block-end: 24px;
+  }
+  .chap-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-decoration: none;
+    background: var(--paper-50);
+    color: var(--ink-primary);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--r-sheet);
+    padding: 22px 24px;
+    transition: transform 180ms var(--ease-kinetic), border-color 180ms ease;
+  }
+  .chap-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--brass-bright);
+  }
+  .chap-num {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--brass);
+    margin-block-end: 8px;
+  }
+  .chap-card h2 {
+    margin: 0 0 8px;
+    font-family: var(--font-en-display);
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--ink-primary);
+  }
+  html[dir="rtl"] .chap-card h2 { font-family: var(--font-ar-ui); }
+  .chap-card p {
+    margin: 0 0 16px;
+    color: var(--ink-secondary);
+    font-size: 0.92rem;
+  }
+  .chap-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--paper-line);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--lapis);
+  }
+  .excluded-strip {
+    background: var(--walnut-900);
+    border: 1px solid var(--walnut-line);
+    border-inline-start: 3px solid var(--vermilion-bright);
+    border-radius: var(--r-panel);
+    padding: 18px 22px;
+    color: var(--chalk-secondary);
+    font-size: 0.9rem;
+  }
+  .excluded-strip strong { color: var(--vermilion-bright); }
+  .ex-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-start: 10px;
+  }
+  .ex-pill {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: var(--r-tile);
+    background: rgba(224, 99, 83, 0.12);
+    border: 1px solid rgba(224, 99, 83, 0.35);
+    color: var(--vermilion-bright);
+    text-decoration: line-through;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">A2</span>
+    <span data-en-only>CPCS 324 · Algorithms Workshop</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 324</bdi> · ورشة الخوارزميات</span>
+  </div>
+
+  <nav class="topbar-links" aria-label="Course navigation">
+    <a class="nav-link active" href="index.html"><span data-en-only>Course Map</span><span data-ar-only>خريطة المقرر</span></a>
+    <a class="nav-link" href="chapters/ch00-algorithm-analysis.html"><span data-en-only>00 · Analysis</span><span data-ar-only>00 · تحليل الخوارزميات</span></a>
+    <a class="nav-link" href="chapters/ch01-time-space-tradeoffs.html"><span data-en-only>01 · Trade-Offs</span><span data-ar-only>01 · الوقت والمساحة</span></a>
+    <a class="nav-link" href="chapters/ch02-dynamic-programming.html"><span data-en-only>02 · DP</span><span data-ar-only>02 · البرمجة الديناميكية</span></a>
+    <a class="nav-link" href="chapters/ch03-greedy.html"><span data-en-only>03 · Greedy</span><span data-ar-only>03 · الخوارزميات الجشعة</span></a>
+    <a class="nav-link" href="chapters/ch04-iterative-improvement.html"><span data-en-only>04 · Iterative</span><span data-ar-only>04 · التحسين التكراري</span></a>
+    <a class="nav-link" href="chapters/ch05-backtracking-bnb.html"><span data-en-only>05 · Backtracking &amp; B&amp;B</span><span data-ar-only>05 · التراجع والتحديد</span></a>
+    <a class="nav-link" href="chapters/ch06-p-np-final-exam.html"><span data-en-only>06 · P/NP &amp; Final</span><span data-ar-only>06 · <bdi dir="ltr">P</bdi> و <bdi dir="ltr">NP</bdi> والفاينل</span></a>
+    <a class="nav-link" href="chapters/exam-simulator.html"><span data-en-only>Exam Simulator</span><span data-ar-only>محاكي الفاينل</span></a>
+  </nav>
+
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+  <section class="hero-stage">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span data-en-only>KAU · FCIT · Final Exam: Thu Dec 24, 13:30</span>
+        <span data-ar-only>جامعة الملك عبدالعزيز · اختبار الفاينل: الخميس 24 ديسمبر · 1:30 ظهرا</span>
+      </div>
+      <h1 data-en-only>CPCS 324 · Design and Analysis of Algorithms</h1>
+      <h1 data-ar-only>مقرر <bdi dir="ltr">CPCS 324</bdi> · تصميم وتحليل الخوارزميات</h1>
+      <p data-en-only>Every included final topic built as a tactile, dual-mode interactive workbench. Watch gliding pointers and arcing swaps first, or drag and solve each step yourself in English or Saudi Arabic (press L to toggle).</p>
+      <p data-ar-only>كل المواضيع الداخلة بالفاينل مبنية كـ ورشة تفاعلية بوضعين: تقدر تشوف الحركة السلسة للمؤشرات أول، أو تسحب وتحل كل خطوة بيدك بالعربي السعودي أو الإنجليزي (اضغط <bdi dir="ltr">L</bdi> للتبديل).</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="chapters/ch01-time-space-tradeoffs.html">
+          <span data-en-only>Open Chapter 01</span>
+          <span data-ar-only>افتح الفصل الأول</span>
+          <svg class="icon-dir" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </a>
+        <a class="btn-secondary" href="chapters/exam-simulator.html">
+          <span data-en-only>Launch Timed Final Exam Simulator</span>
+          <span data-ar-only>ابدأ محاكي الفاينل بالوقت</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="brassRingIdx" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#e8c36a"/>
+            <stop offset="55%" stop-color="#b5801e"/>
+            <stop offset="100%" stop-color="#6b4a11"/>
+          </radialGradient>
+        </defs>
+        <circle cx="230" cy="168" r="118" fill="#181411" stroke="url(#brassRingIdx)" stroke-width="9"/>
+        <circle cx="230" cy="168" r="98" fill="none" stroke="#d8a642" stroke-width="1.2" stroke-dasharray="2 6" opacity="0.75"/>
+        <circle cx="230" cy="168" r="70" fill="none" stroke="#b5801e" stroke-width="1.5"/>
+        <circle cx="230" cy="168" r="42" fill="none" stroke="#5b9bd5" stroke-width="1.3" stroke-dasharray="4 4"/>
+        <g transform="rotate(-24 230 168)">
+          <rect x="102" y="163" width="256" height="10" rx="5" fill="url(#brassRingIdx)"/>
+          <circle cx="230" cy="168" r="13" fill="#1b1714" stroke="#e8c36a" stroke-width="3"/>
+        </g>
+        <g transform="translate(96, 130)">
+          <circle cx="0" cy="0" r="34" fill="#211c18" stroke="url(#brassRingIdx)" stroke-width="5" stroke-dasharray="8 5"/>
+          <circle cx="0" cy="0" r="7" fill="#d8a642"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="chapter-grid" aria-label="Included chapters">
+    <a class="chap-card" href="chapters/ch00-algorithm-analysis.html">
+      <div>
+        <div class="chap-num">
+          <span data-en-only>CHAPTER 00 · FOUNDATIONS · ASYMPTOTIC ANALYSIS</span>
+          <span data-ar-only>الفصل 00 · الأساسيات · تحليل التعقيد</span>
+        </div>
+        <h2 data-en-only>00 · Algorithm Analysis</h2>
+        <h2 data-ar-only>00 · تحليل الخوارزميات <bdi dir="ltr">Algorithm Analysis</bdi></h2>
+        <p data-en-only>Big-O, Big-Omega, Big-Theta, Master Theorem, recurrence relations, and growth-rate ordering to read every algorithm's complexity with confidence.</p>
+        <p data-ar-only>رموز <bdi dir="ltr">Big-O</bdi> و <bdi dir="ltr">Omega</bdi> و <bdi dir="ltr">Theta</bdi>، ونظرية <bdi dir="ltr">Master Theorem</bdi> ومعادلات التكرار عشان تحلل تعقيد أي خوارزمية بثقة.</p>
+      </div>
+      <div class="chap-foot">
+        <span data-en-only>Growth Curve &amp; Recurrence Workbench</span>
+        <span data-ar-only>ورشة منحنيات النمو ومعادلات التكرار</span>
+        <span class="icon-dir">→</span>
+      </div>
+    </a>
+
+    <a class="chap-card" href="chapters/ch01-time-space-tradeoffs.html">
+      <div>
+        <div class="chap-num">
+          <span data-en-only>CHAPTER 01 · DECKS 02, 04, 05, 06</span>
+          <span data-ar-only>الفصل 01 · سلايدات 02، 04، 05، 06</span>
+        </div>
+        <h2 data-en-only>Space and Time Trade-Offs</h2>
+        <h2 data-ar-only>مقايضة المساحة مقابل الوقت</h2>
+        <p data-en-only>Counting Sort (Comparison &amp; Distribution), Horspool sliding track, Boyer-Moore (d₁ &amp; d₂), and Hashing (Linear, Quadratic, Double, Chaining, Lazy Deletion).</p>
+        <p data-ar-only>ترتيب العد <bdi dir="ltr">Counting Sort</bdi>، مطابقة <bdi dir="ltr">Horspool</bdi> و <bdi dir="ltr">Boyer-Moore</bdi>، والتجزئة <bdi dir="ltr">Hashing</bdi> مع حل التصادمات.</p>
+      </div>
+      <div class="chap-foot">
+        <span data-en-only>3 Drag-and-Drop Stages</span>
+        <span data-ar-only>3 أجهزة تفاعلية بالسحب</span>
+        <span class="icon-dir">→</span>
+      </div>
+    </a>
+
+    <a class="chap-card" href="chapters/ch02-dynamic-programming.html">
+      <div>
+        <div class="chap-num">
+          <span data-en-only>CHAPTER 02 · DECKS 08, 10, 11, 14 (WARSHALL ONLY)</span>
+          <span data-ar-only>الفصل 02 · سلايدات 08، 10، 11، 14 (<bdi dir="ltr">Warshall</bdi> فقط)</span>
+        </div>
+        <h2 data-en-only>Dynamic Programming</h2>
+        <h2 data-ar-only>البرمجة الديناميكية <bdi dir="ltr">Dynamic Programming</bdi></h2>
+        <p data-en-only>Assembly Line Scheduling, Longest Common Subsequence (LCS), Coin-Row / Change-Making / Coin-Collecting, and Warshall's Transitive Closure (no Floyd).</p>
+        <p data-ar-only>جدولة خط التجميع، أطول سلسلة مشتركة <bdi dir="ltr">LCS</bdi>، مسائل العملات، وخوارزمية <bdi dir="ltr">Warshall</bdi> (بدون <bdi dir="ltr">Floyd</bdi>).</p>
+      </div>
+      <div class="chap-foot">
+        <span data-en-only>Live DP Tables + Flying Arrows</span>
+        <span data-ar-only>جداول <bdi dir="ltr">DP</bdi> بأسهم تفاعلية</span>
+        <span class="icon-dir">→</span>
+      </div>
+    </a>
+
+    <a class="chap-card" href="chapters/ch03-greedy.html">
+      <div>
+        <div class="chap-num">
+          <span data-en-only>CHAPTER 03 · DECKS 15, 17, 18 (NO PRIM)</span>
+          <span data-ar-only>الفصل 03 · سلايدات 15، 17، 18 (بدون <bdi dir="ltr">Prim</bdi>)</span>
+        </div>
+        <h2 data-en-only>Greedy Techniques</h2>
+        <h2 data-ar-only>الخوارزميات الجشعة <bdi dir="ltr">Greedy</bdi></h2>
+        <p data-en-only>Greedy choice property, Kruskal's Minimum Spanning Tree with Union-Find cycle detection, Dijkstra's Shortest Paths, and Huffman Coding Trees.</p>
+        <p data-ar-only>خوارزمية <bdi dir="ltr">Kruskal</bdi> للشجرة الممتدة الصغرى، أقصر مسار <bdi dir="ltr">Dijkstra</bdi>، وترميز <bdi dir="ltr">Huffman</bdi> (بدون <bdi dir="ltr">Prim</bdi>).</p>
+      </div>
+      <div class="chap-foot">
+        <span data-en-only>Kruskal + Dijkstra + Huffman Stages</span>
+        <span data-ar-only>تطبيقات <bdi dir="ltr">Kruskal</bdi> و <bdi dir="ltr">Dijkstra</bdi> و <bdi dir="ltr">Huffman</bdi></span>
+        <span class="icon-dir">→</span>
+      </div>
+    </a>
+
+    <a class="chap-card" href="chapters/ch04-iterative-improvement.html">
+      <div>
+        <div class="chap-num">
+          <span data-en-only>CHAPTER 04 · DECKS 19, 22, 23, 24 (NO SIMPLEX)</span>
+          <span data-ar-only>الفصل 04 · سلايدات 19، 22، 23، 24 (بدون <bdi dir="ltr">Simplex</bdi>)</span>
+        </div>
+        <h2 data-en-only>Iterative Improvement</h2>
+        <h2 data-ar-only>التحسين التكراري <bdi dir="ltr">Iterative Improvement</bdi></h2>
+        <p data-en-only>Maximum Flow (Ford-Fulkerson &amp; Max-Flow Min-Cut), Maximum Bipartite Matching (augmenting paths), and Stable Marriage (Gale-Shapley).</p>
+        <p data-ar-only>أقصى تدفق <bdi dir="ltr">Ford-Fulkerson</bdi>، المطابقة الثنائية القصوى، ومسألة الزواج المستقر <bdi dir="ltr">Gale-Shapley</bdi> (بدون <bdi dir="ltr">Simplex</bdi>).</p>
+      </div>
+      <div class="chap-foot">
+        <span data-en-only>Flow Pipes + Gale-Shapley Arena</span>
+        <span data-ar-only>شبكة التدفق وساحة <bdi dir="ltr">Gale-Shapley</bdi></span>
+        <span class="icon-dir">→</span>
+      </div>
+    </a>
+
+    <a class="chap-card" href="chapters/ch05-backtracking-bnb.html">
+      <div>
+        <div class="chap-num">
+          <span data-en-only>CHAPTER 05 · DECKS 25, 26</span>
+          <span data-ar-only>الفصل 05 · سلايدات 25، 26</span>
+        </div>
+        <h2 data-en-only>Backtracking &amp; Branch and Bound</h2>
+        <h2 data-ar-only>التراجع <bdi dir="ltr">Backtracking</bdi> والتفرع والتحديد</h2>
+        <p data-en-only>State-space trees, N-Queens, Hamiltonian Circuit, Subset-Sum, and Branch-and-Bound lower bounds for Assignment Problem and TSP.</p>
+        <p data-ar-only>شجرة الحالات، مسألة <bdi dir="ltr">N-Queens</bdi> و <bdi dir="ltr">Subset-Sum</bdi>، والتفرع والتحديد <bdi dir="ltr">Branch &amp; Bound</bdi> لمسألة التعيين و <bdi dir="ltr">TSP</bdi>.</p>
+      </div>
+      <div class="chap-foot">
+        <span data-en-only>Interactive Pruning &amp; Bound Tree</span>
+        <span data-ar-only>شجرة تقليم وتحديد تفاعلية</span>
+        <span class="icon-dir">→</span>
+      </div>
+    </a>
+
+    <a class="chap-card" href="chapters/ch06-p-np-final-exam.html">
+      <div>
+        <div class="chap-num">
+          <span data-en-only>CHAPTER 06 · DECK 27 + SOLVED FALL 2025 FINAL</span>
+          <span data-ar-only>الفصل 06 · سلايد 27 + حل فاينل خريف 2025</span>
+        </div>
+        <h2 data-en-only>P, NP, NP-Complete &amp; Past Final Exam</h2>
+        <h2 data-ar-only>فئات <bdi dir="ltr">P, NP</bdi> وحل فاينل خريف 2025</h2>
+        <p data-en-only>Decision vs. optimization problems, polynomial reductions, P / NP / NP-Complete / NP-Hard classifier, plus the complete solved Fall 2025 CPCS 324 Final Exam.</p>
+        <p data-ar-only>الفرق بين <bdi dir="ltr">P</bdi> و <bdi dir="ltr">NP</bdi> و <bdi dir="ltr">NP-Complete</bdi> مع مصنف تفاعلي بالسحب، بالإضافة لحل اختبار فاينل خريف 2025 كامل.</p>
+      </div>
+      <div class="chap-foot">
+        <span data-en-only>Venn Classifier + Full Final Walkthrough</span>
+        <span data-ar-only>مصنف تفاعلي + شرح الفاينل كامل</span>
+        <span class="icon-dir">→</span>
+      </div>
+    </a>
+
+    <a class="chap-card" href="chapters/exam-simulator.html">
+      <div>
+        <div class="chap-num">
+          <span data-en-only>TIMED PRACTICE · 120 MINS · 60 MARKS</span>
+          <span data-ar-only>اختبار تجريبي بالوقت · 120 دقيقة · 60 درجة</span>
+        </div>
+        <h2 data-en-only>Final Exam Simulator</h2>
+        <h2 data-ar-only>محاكي الفاينل <bdi dir="ltr">Final Exam Simulator</bdi></h2>
+        <p data-en-only>Simulate real CPCS 324 final exam conditions with a live countdown timer, instant grading, and detailed step-by-step explanations across all chapters.</p>
+        <p data-ar-only>اختبر نفسك بنفس أجواء فاينل <bdi dir="ltr">CPCS 324</bdi> مع مؤقت حي، تصحيح فوري، وشرح تفصيلي لكل سؤال من كل الفصول.</p>
+      </div>
+      <div class="chap-foot">
+        <span data-en-only>Start Timed Mock Exam</span>
+        <span data-ar-only>ابدأ الاختبار التجريبي</span>
+        <span class="icon-dir">→</span>
+      </div>
+    </a>
+  </section>
+
+  <section class="excluded-strip">
+    <strong data-en-only>Verified Excluded Topics (Per Dr. Umair's Final Exam Announcement — Do NOT Waste Time Studying These):</strong>
+    <strong data-ar-only>المواضيع المحذوفة رسميا من الفاينل (حسب إعلان الدكتور — لا تضيع وقتك عليها):</strong>
+    <div class="ex-pills">
+      <span class="ex-pill">Brute Force</span>
+      <span class="ex-pill">B-Trees</span>
+      <span class="ex-pill">Matrix Chain Multiplication</span>
+      <span class="ex-pill">Knapsack (DP)</span>
+      <span class="ex-pill">OBST</span>
+      <span class="ex-pill">Floyd's Algorithm</span>
+      <span class="ex-pill">Prim's Algorithm</span>
+      <span class="ex-pill">Simplex Method + Examples</span>
+    </div>
+  </section>
+</main>
+
+<script>
+  const btns = document.querySelectorAll('.lang-btn');
+  function setLang(l) {
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('lang', l === 'ar' ? 'ar' : 'en');
+    document.documentElement.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr');
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === l)));
+  }
+  btns.forEach(b => b.addEventListener('click', () => setLang(b.dataset.setLang)));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'l' || e.key === 'L') setLang(document.documentElement.getAttribute('data-lang') === 'en' ? 'ar' : 'en');
+  });
+</script>
+</body>
+</html>

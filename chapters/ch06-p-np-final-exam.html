@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CPCS 324 · Chapter 06 — P, NP, NP-Complete &amp; Solved Fall 2025 Final Exam</title>
+<link rel="stylesheet" href="../workshop.css" />
+<style>
+  /* Chapter 06 — Complexity Venn Classifier & Exam Walkthrough Styles */
+  .venn-stage-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(250px, 0.85fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .venn-stage-grid { grid-template-columns: 1fr; }
+  }
+  .venn-canvas-wrap {
+    direction: ltr;
+    background: var(--walnut-950);
+    border: 1px solid var(--walnut-line);
+    border-radius: var(--r-ctrl);
+    padding: 14px;
+    position: relative;
+  }
+  .venn-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+  .venn-zone {
+    cursor: pointer;
+    transition: fill-opacity 180ms ease, stroke-width 180ms ease, filter 180ms ease;
+  }
+  .venn-zone:hover, .venn-zone.zone-hover {
+    fill-opacity: 0.34 !important;
+    stroke-width: 2.8 !important;
+  }
+  .venn-zone.zone-flash-ok {
+    fill-opacity: 0.44 !important;
+    stroke: var(--verdigris-bright) !important;
+  }
+  .venn-zone.zone-flash-err {
+    fill-opacity: 0.42 !important;
+    stroke: var(--vermilion-bright) !important;
+  }
+  .venn-tray {
+    background: var(--walnut-950);
+    border: 1px solid var(--walnut-line);
+    border-radius: var(--r-ctrl);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tray-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    color: var(--chalk-secondary);
+    padding-block-end: 8px;
+    border-block-end: 1px solid var(--walnut-line);
+  }
+  .tray-score {
+    font-family: var(--font-mono);
+    color: var(--brass-bright);
+    font-weight: 600;
+  }
+  .prob-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .prob-card {
+    background: var(--walnut-800);
+    border: 1.5px solid var(--walnut-line);
+    border-radius: var(--r-tile);
+    padding: 9px 12px;
+    color: var(--chalk-primary);
+    font-size: 0.86rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    user-select: none;
+    transition: border-color 160ms ease, background-color 160ms ease, transform 160ms var(--ease-kinetic);
+  }
+  .prob-card.is-draggable { cursor: grab; }
+  .prob-card.is-draggable:active { cursor: grabbing; }
+  .prob-card.is-dragging {
+    opacity: 0.55;
+    border-style: dashed;
+    border-color: var(--brass-bright);
+  }
+  .prob-card.is-selected {
+    border-color: var(--brass-bright);
+    background: rgba(216, 166, 66, 0.18);
+    transform: translateY(-1px);
+  }
+  .prob-card.is-placed {
+    opacity: 0.45;
+    border-color: var(--verdigris-bright);
+    cursor: default;
+  }
+  .prob-badge {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(244, 239, 230, 0.08);
+    color: var(--chalk-muted);
+    white-space: nowrap;
+  }
+  .prob-card.is-placed .prob-badge {
+    background: rgba(73, 179, 136, 0.2);
+    color: var(--verdigris-bright);
+  }
+  .zone-targets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-block-start: 10px;
+  }
+  @media (max-width: 600px) {
+    .zone-targets { grid-template-columns: 1fr; }
+  }
+  .zone-drop-btn {
+    cursor: pointer;
+    background: var(--walnut-800);
+    border: 1.5px dashed var(--walnut-line);
+    border-radius: var(--r-ctrl);
+    padding: 9px 10px;
+    color: var(--chalk-primary);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: center;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  .zone-drop-btn:hover, .zone-drop-btn.drop-hover {
+    border-style: solid;
+    border-color: var(--brass-bright);
+    background: rgba(216, 166, 66, 0.16);
+  }
+  .zone-drop-btn .z-sub {
+    display: block;
+    font-weight: 400;
+    font-size: 0.74rem;
+    color: var(--chalk-muted);
+    margin-block-start: 2px;
+  }
+
+  /* Fall 2025 Final Exam Cards */
+  .exam-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--walnut-900);
+    color: var(--chalk-primary);
+    border: 1px solid var(--walnut-line);
+    border-radius: var(--r-panel);
+    padding: 14px 18px;
+    margin-block-end: 20px;
+  }
+  .exam-meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--brass-bright);
+  }
+  .exam-q-card {
+    background: #fbf8f2;
+    border: 1px solid var(--paper-line);
+    border-radius: var(--r-panel);
+    padding: 20px 22px;
+    margin-block-end: 18px;
+  }
+  .exam-q-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-block-end: 10px;
+    margin-block-end: 12px;
+    border-block-end: 1px solid var(--paper-line);
+  }
+  .exam-q-head h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+  .exam-pts {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--lapis);
+    background: var(--lapis-soft);
+    padding: 3px 9px;
+    border-radius: 5px;
+  }
+  .excl-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 5px;
+    background: var(--vermilion-soft);
+    border: 1px solid rgba(178, 55, 40, 0.35);
+    color: var(--vermilion);
+    margin-inline-start: 6px;
+  }
+  .exam-verbatim {
+    background: var(--paper-100);
+    border-inline-start: 3px solid var(--ink-muted);
+    border-radius: var(--r-ctrl);
+    padding: 12px 16px;
+    margin-block-end: 12px;
+    font-size: 0.93rem;
+    color: var(--ink-primary);
+  }
+  .exam-verbatim pre {
+    margin: 8px 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    overflow-x: auto;
+    direction: ltr;
+  }
+  .exam-sol {
+    margin-block-start: 12px;
+  }
+  .exam-sol-body {
+    margin-block-start: 12px;
+    color: var(--ink-primary);
+    font-size: 0.92rem;
+  }
+  .hp-trace-table {
+    direction: ltr;
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    margin-block: 10px 14px;
+    overflow-x: auto;
+    display: block;
+  }
+  .hp-trace-table th, .hp-trace-table td {
+    border: 1px solid var(--paper-line);
+    padding: 4px 6px;
+    text-align: center;
+    min-width: 24px;
+  }
+  .hp-trace-table th {
+    background: var(--walnut-900);
+    color: var(--chalk-primary);
+  }
+  .hp-trace-table td.pat-hit {
+    background: var(--verdigris-soft);
+    color: var(--verdigris);
+    font-weight: 700;
+  }
+  .hp-trace-table td.pat-mis {
+    background: var(--vermilion-soft);
+    color: var(--vermilion);
+    font-weight: 700;
+  }
+  .hp-trace-table td.pat-ch {
+    background: var(--brass-soft);
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+  .mcq-exam-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .mcq-exam-item {
+    background: var(--paper-50);
+    border: 1px solid var(--paper-line);
+    border-radius: var(--r-ctrl);
+    padding: 12px 14px;
+  }
+  .mcq-exam-item.is-excluded {
+    border-color: rgba(178, 55, 40, 0.32);
+    background: rgba(178, 55, 40, 0.04);
+  }
+  .ans-pill {
+    display: inline-block;
+    margin-block-start: 6px;
+    padding: 3px 10px;
+    border-radius: 5px;
+    background: var(--verdigris-soft);
+    color: var(--verdigris);
+    font-weight: 600;
+    font-size: 0.86rem;
+  }
+  .svg-diagram-box {
+    direction: ltr;
+    background: #ffffff;
+    border: 1px solid var(--paper-line);
+    border-radius: var(--r-ctrl);
+    padding: 12px;
+    margin-block: 10px 14px;
+    overflow-x: auto;
+  }
+  .svg-diagram-box svg {
+    display: block;
+    margin-inline: auto;
+    max-width: 100%;
+    height: auto;
+  }
+</style>
+</head>
+<body>
+
+<div id="floating-tip" hidden></div>
+
+<!-- QUIET WORKBENCH NAVIGATION -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">A2</span>
+    <span data-en-only>CPCS 324 · Algorithms Workshop</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 324</bdi> · ورشة الخوارزميات</span>
+  </div>
+
+  <nav class="topbar-links" aria-label="Course navigation">
+    <a class="nav-link" href="../index.html"><span data-en-only>Course Map</span><span data-ar-only>خريطة المقرر</span></a>
+    <a class="nav-link" href="ch00-algorithm-analysis.html"><span data-en-only>00 · Analysis</span><span data-ar-only>00 · تحليل الخوارزميات</span></a>
+    <a class="nav-link" href="ch01-time-space-tradeoffs.html"><span data-en-only>01 · Trade-Offs</span><span data-ar-only>01 · الوقت والمساحة</span></a>
+    <a class="nav-link" href="ch02-dynamic-programming.html"><span data-en-only>02 · DP</span><span data-ar-only>02 · البرمجة الديناميكية</span></a>
+    <a class="nav-link" href="ch03-greedy.html"><span data-en-only>03 · Greedy</span><span data-ar-only>03 · الخوارزميات الجشعة</span></a>
+    <a class="nav-link" href="ch04-iterative-improvement.html"><span data-en-only>04 · Iterative</span><span data-ar-only>04 · التحسين التكراري</span></a>
+    <a class="nav-link" href="ch05-backtracking-bnb.html"><span data-en-only>05 · Backtracking &amp; B&amp;B</span><span data-ar-only>05 · التراجع والتحديد</span></a>
+    <a class="nav-link active" href="ch06-p-np-final-exam.html"><span data-en-only>06 · P/NP &amp; Final</span><span data-ar-only>06 · <bdi dir="ltr">P</bdi> و <bdi dir="ltr">NP</bdi> والفاينل</span></a>
+    <a class="nav-link" href="exam-simulator.html"><span data-en-only>Exam Simulator</span><span data-ar-only>محاكي الفاينل</span></a>
+  </nav>
+
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+
+  <!-- ASYMMETRIC HERO SCENE -->
+  <section class="hero-stage">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span data-en-only>Deck 27 · Complexity Classes + Full Solved Fall 2025 Final</span>
+        <span data-ar-only>سلايد 27 · فئات التعقيد + حل فاينل خريف 2025 كامل</span>
+      </div>
+
+      <h1 data-en-only>P, NP, NP-Complete &amp; Solved Fall 2025 Final</h1>
+      <h1 data-ar-only>فئات <bdi dir="ltr">P, NP, NP-Complete</bdi> وحل فاينل خريف 2025</h1>
+
+      <p data-en-only>Master the limits of algorithm power—tractability, polynomial reductions, NP-Completeness, and 3-SAT to CLIQUE—then walk through every single question of the real Fall 2025 CPCS 324 Final Exam with step-by-step solutions.</p>
+      <p data-ar-only>افهم حدود قوة الخوارزميات—من <bdi dir="ltr">P</bdi> و <bdi dir="ltr">NP</bdi> والاختزال لـ <bdi dir="ltr">NP-Complete</bdi> و <bdi dir="ltr">NP-Hard</bdi>—وبعدها امش على كل سؤال من اختبار فاينل خريف 2025 الحقيقي مع الحل الكامل خطوة بخطوة.</p>
+
+      <div class="hero-actions">
+        <a class="btn-primary" href="#sec-classifier">
+          <span data-en-only>Try the P / NP Classifier</span>
+          <span data-ar-only>جرب مصنف <bdi dir="ltr">P / NP</bdi></span>
+          <svg class="icon-dir" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </a>
+        <a class="btn-secondary" href="#sec-final-exam">
+          <span data-en-only>Jump to Fall 2025 Final (Q1–Q6)</span>
+          <span data-ar-only>روح لاختبار فاينل خريف 2025</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Custom Brass Complexity Rings Astrolabe SVG (Zero Text) -->
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="brassRing6" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#e8c36a"/>
+            <stop offset="55%" stop-color="#b5801e"/>
+            <stop offset="100%" stop-color="#6b4a11"/>
+          </radialGradient>
+        </defs>
+        <!-- Outer Undecidable/NP-Hard Arc -->
+        <ellipse cx="220" cy="170" rx="158" ry="124" fill="#181411" stroke="url(#brassRing6)" stroke-width="7"/>
+        <ellipse cx="220" cy="170" rx="142" ry="108" fill="none" stroke="#d8a642" stroke-width="1" stroke-dasharray="3 6" opacity="0.65"/>
+        <!-- NP Ellipse -->
+        <ellipse cx="182" cy="186" rx="98" ry="84" fill="rgba(91,155,213,0.12)" stroke="#5b9bd5" stroke-width="2.2"/>
+        <!-- NP-Hard Upper Arc -->
+        <path d="M126 122 C164 62, 294 62, 336 122 C356 150, 356 205, 312 246" fill="rgba(224,99,83,0.11)" stroke="#e06353" stroke-width="2" stroke-dasharray="6 4"/>
+        <!-- P Inner Brass Ring -->
+        <circle cx="152" cy="208" r="42" fill="rgba(73,179,136,0.18)" stroke="#49b388" stroke-width="2.4"/>
+        <!-- NP-Complete Lens Intersection -->
+        <ellipse cx="228" cy="134" rx="44" ry="26" fill="rgba(216,166,66,0.22)" stroke="#e8c36a" stroke-width="2.2"/>
+        <!-- Reduction Arrow Arc -->
+        <path d="M168 184 Q196 156 218 140" fill="none" stroke="#f6f1e7" stroke-width="1.8" stroke-dasharray="3 3"/>
+        <circle cx="152" cy="208" r="5" fill="#49b388"/>
+        <circle cx="228" cy="134" r="5" fill="#e8c36a"/>
+        <circle cx="308" cy="108" r="5" fill="#e06353"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SECTION JUMP BAR -->
+  <nav class="section-nav" aria-label="Chapter sections">
+    <a class="section-chip" href="#sec-tractable"><span class="num">01</span><span data-en-only>Tractable, Decidable &amp; P / NP</span><span data-ar-only>القابلية للحل و <bdi dir="ltr">P / NP</bdi></span></a>
+    <a class="section-chip" href="#sec-reductions"><span class="num">02</span><span data-en-only>Reductions, NPC &amp; NP-Hard</span><span data-ar-only>الاختزال و <bdi dir="ltr">NPC / NP-Hard</bdi></span></a>
+    <a class="section-chip" href="#sec-classifier"><span class="num">03</span><span data-en-only>Interactive Venn Classifier</span><span data-ar-only>مصنف <bdi dir="ltr">Venn</bdi> التفاعلي</span></a>
+    <a class="section-chip" href="#sec-sat"><span class="num">04</span><span data-en-only>2-SAT vs 3-SAT → CLIQUE</span><span data-ar-only>مقارنة <bdi dir="ltr">2-SAT</bdi> و <bdi dir="ltr">3-SAT → CLIQUE</bdi></span></a>
+    <a class="section-chip" href="#sec-final-exam"><span class="num">05</span><span data-en-only>Solved Fall 2025 Final (Q1–Q6)</span><span data-ar-only>حل فاينل خريف 2025 (س1–س6)</span></a>
+  </nav>
+
+  <!-- ==================== PART A · SECTION 01: TRACTABLE, P & NP ==================== -->
+  <article class="sheet" id="sec-tractable">
+    <div class="sheet-header">
+      <h2 data-en-only>01 · Limits of Algorithm Power: Tractability, P &amp; NP</h2>
+      <h2 data-ar-only>01 · حدود قوة الخوارزميات: <bdi dir="ltr">Tractable</bdi> وفئات <bdi dir="ltr">P</bdi> و <bdi dir="ltr">NP</bdi></h2>
+      <span class="sheet-tag"><span data-en-only>Deck 27 · Slides 1–17</span><span data-ar-only>ملف 27 · سلايدات 1–17</span></span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-en-only>Core Mental Model</h3>
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <p data-en-only>Not every problem can be solved fast—and some cannot be solved by any computer at all! Complexity theory separates <strong>solving</strong> a decision problem fast (<code>P</code>) from merely <strong>verifying</strong> a given solution fast (<code>NP</code>). Checking a completed Sudoku or a proposed TSP tour takes polynomial time, even when finding one from scratch looks exponential.</p>
+      <p data-ar-only>مو كل مسألة نقدر نحلها بسرعة، وبعض المسائل ما لها حل بأي كمبيوتر أبد! نظرية التعقيد تفرق بين إنك <strong>تحل</strong> المسألة بوقت سريع (<bdi dir="ltr">P</bdi>) وبين إنك بس <strong>تتأكد</strong> من صحة حل جاهز بوقت سريع (<bdi dir="ltr">NP</bdi>). زي السودوكو: لو أحد عطاك الحل جاهز تتأكد منه بثواني، بس إنك تلقاه من الصفر ياخذ وقت طويل مرة.</p>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-en-only>Tractable vs. Intractable &amp; Decidability</h3>
+        <h3 data-ar-only>المسائل القابلة للحل السريع <bdi dir="ltr">Tractable</bdi> مقابل <bdi dir="ltr">Intractable</bdi></h3>
+        <ul data-en-only>
+          <li><strong>Polynomial Time <code>O(p(n)) = O(n<sup>c</sup>)</code>:</strong> Algorithms with worst-case time bounded by a polynomial in input size <code>n</code> (e.g., <code>O(1)</code>, <code>O(n log n)</code>, <code>O(n²)</code>, <code>O(n³)</code>). Problems solvable in polynomial time are <strong>tractable</strong>.</li>
+          <li><strong>Not Polynomial (Intractable):</strong> Exponential / factorial growth like <code>O(2<sup>n</sup>)</code> (Brute-force Knapsack), <code>O(n!)</code> (Brute-force TSP, impractical for <code>n &gt; 20</code>), Held-Karp DP TSP <code>O(2<sup>n</sup> n²)</code>, <code>O(n<sup>n</sup>)</code>.</li>
+          <li><strong>Decidable vs. Undecidable:</strong> A <strong>decidable</strong> problem has an algorithm that always terminates with the right yes/no answer. An <strong>undecidable</strong> problem has <em>no algorithm at all</em>, no matter how much time we allow — classic example: Turing's <strong>Halting Problem</strong>.</li>
+        </ul>
+        <ul data-ar-only>
+          <li><strong>وقت متعدد الحدود <bdi dir="ltr">Polynomial Time O(n^c)</bdi>:</strong> أي خوارزمية أسوأ وقت لها مثل <bdi dir="ltr">O(1)</bdi> أو <bdi dir="ltr">O(n log n)</bdi> أو <bdi dir="ltr">O(n²)</bdi>. المسائل اللي تنحل كذا نسميها <bdi dir="ltr">Tractable</bdi>.</li>
+          <li><strong>المسائل الصعبة <bdi dir="ltr">Intractable</bdi>:</strong> وقتها أسي أو مضروب مثل <bdi dir="ltr">O(2^n)</bdi> (مثل <bdi dir="ltr">Knapsack</bdi>) أو <bdi dir="ltr">O(n!)</bdi> (مثل <bdi dir="ltr">TSP</bdi> اللي تصير مستحيلة لو <bdi dir="ltr">n &gt; 20</bdi>) أو <bdi dir="ltr">O(2^n n²)</bdi> (<bdi dir="ltr">Held-Karp</bdi>).</li>
+          <li><strong><bdi dir="ltr">Decidable</bdi> مقابل <bdi dir="ltr">Undecidable</bdi>:</strong> المسألة <bdi dir="ltr">Decidable</bdi> لها خوارزمية تعطي جواب صح، أما <bdi dir="ltr">Undecidable</bdi> ما لها أي خوارزمية أبد مهما عطيتها وقت — وأشهر مثال عليها <bdi dir="ltr">Halting Problem</bdi> (هل البرنامج يوقف ولا يدخل بلوب لا نهائي؟).</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-en-only>Class <code>P</code> vs. Class <code>NP</code> (Nondeterministic Algorithms)</h3>
+        <h3 data-ar-only>فئة <bdi dir="ltr">P</bdi> مقابل فئة <bdi dir="ltr">NP</bdi> (الخوارزمية غير الحتمية)</h3>
+        <ul data-en-only>
+          <li><strong>Class <code>P</code>:</strong> All <strong>decision problems</strong> solvable in polynomial time by a <em>deterministic</em> algorithm (always computes the exact right answer). Examples: Sorting, Shortest Path (Dijkstra), MST, Primality Testing, <strong>Eulerian Circuit <code>O(n²)</code></strong>.</li>
+          <li><strong>Nondeterministic Algorithm (2 stages):</strong>
+            <ol style="margin-top:4px;">
+              <li><strong>Guessing (Nondeterministic) stage:</strong> Generates an arbitrary candidate solution string <code>S</code> for instance <code>I</code>.</li>
+              <li><strong>Verification (Deterministic) stage:</strong> Deterministically checks <code>(I, S)</code> and outputs <code>yes</code> iff <code>S</code> is valid.</li>
+            </ol>
+          </li>
+          <li><strong>Class <code>NP</code> (Nondeterministic Polynomial-time):</strong> All decision problems whose verification stage runs in <strong>polynomial time</strong>. Every problem in <code>P</code> is trivially in <code>NP</code> (<code>P ⊆ NP</code>) because you can just solve it in the verification stage!</li>
+        </ul>
+        <ul data-ar-only>
+          <li><strong>فئة <bdi dir="ltr">P</bdi>:</strong> كل مسائل القرار (<bdi dir="ltr">Decision Problems</bdi>) اللي تنحل بوقت <bdi dir="ltr">Polynomial</bdi> بخوارزمية حتمية (<bdi dir="ltr">Deterministic</bdi>). أمثلة: الترتيب، أقصر مسار، <bdi dir="ltr">MST</bdi>، و <strong><bdi dir="ltr">Eulerian Circuit</bdi> بوقت <bdi dir="ltr">O(n²)</bdi></strong>.</li>
+          <li><strong>الخوارزمية غير الحتمية (<bdi dir="ltr">Nondeterministic</bdi>) تمر بمرحلتين:</strong>
+            <ol style="margin-top:4px;">
+              <li><strong>مرحلة التخمين (<bdi dir="ltr">Guessing</bdi>):</strong> تخمن حل مقترح <bdi dir="ltr">S</bdi> للمسألة <bdi dir="ltr">I</bdi>.</li>
+              <li><strong>مرحلة التحقق (<bdi dir="ltr">Verification</bdi>):</strong> خوارزمية عادية تتأكد هل <bdi dir="ltr">S</bdi> حل صحيح لـ <bdi dir="ltr">I</bdi> ولا لا.</li>
+            </ol>
+          </li>
+          <li><strong>فئة <bdi dir="ltr">NP</bdi>:</strong> كل مسائل القرار اللي نقدر <strong>نتحقق</strong> من صحة حلها بوقت <bdi dir="ltr">Polynomial</bdi>. وأكيد <bdi dir="ltr">P ⊆ NP</bdi> لأن أي مسألة تنحل بسرعة نقدر نتحقق منها بسرعة!</li>
+        </ul>
+      </div>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th data-en-only>Problem</th><th data-ar-only>المسألة</th>
+          <th data-en-only>Optimization Version ("Find best...")</th><th data-ar-only>نسخة التحسين <bdi dir="ltr">Optimization</bdi></th>
+          <th data-en-only>Decision Version (Yes / No)</th><th data-ar-only>نسخة القرار <bdi dir="ltr">Decision</bdi> (نعم / لا)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>TSP</strong></td>
+          <td><span data-en-only>Find the Hamiltonian cycle of <strong>minimum weight</strong>.</span><span data-ar-only>أوجد أقصر دورة <bdi dir="ltr">Hamiltonian</bdi> بأقل وزن.</span></td>
+          <td><span data-en-only>Is there a Hamiltonian cycle of total weight <code>≤ k</code>?</span><span data-ar-only>هل في دورة <bdi dir="ltr">Hamiltonian</bdi> مجموع وزنها <bdi dir="ltr">≤ k</bdi>؟</span></td>
+        </tr>
+        <tr>
+          <td><strong>Graph Coloring</strong></td>
+          <td><span data-en-only>Find the <strong>minimum number of colors</strong> (chromatic number) so no adjacent vertices match.</span><span data-ar-only>أوجد أقل عدد ألوان لتلوين الرؤوس بدون ما يتشابه راسين متجاورين.</span></td>
+          <td><span data-en-only>Does there exist a valid coloring using <code>≤ m</code> colors?</span><span data-ar-only>هل نقدر نلون الرسم باستخدام <bdi dir="ltr">≤ m</bdi> ألوان؟</span></td>
+        </tr>
+        <tr>
+          <td><strong>MST</strong></td>
+          <td><span data-en-only>Find a spanning tree with minimum total edge weight.</span><span data-ar-only>أوجد شجرة ممتدة بأقل مجموع أوزان.</span></td>
+          <td><span data-en-only>Does graph <code>G</code> have a spanning tree of weight <code>≤ W</code>?</span><span data-ar-only>هل للرسم <bdi dir="ltr">G</bdi> شجرة ممتدة وزنها <bdi dir="ltr">≤ W</bdi>؟</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <details class="derive-box">
+      <summary>
+        <span data-en-only>Exam Trap (Slide 12): Eulerian Circuit vs. Hamiltonian Circuit — why is one in P and the other NP-Complete?</span>
+        <span data-ar-only>فخ بالامتحان (سلايد 12): وش الفرق بين <bdi dir="ltr">Eulerian Circuit</bdi> و <bdi dir="ltr">Hamiltonian Circuit</bdi>؟</span>
+      </summary>
+      <p data-en-only style="margin-block:8px 0;"><strong>Eulerian Circuit</strong> visits every <em>edge</em> exactly once — solvable in polynomial time <code>O(n²)</code> (in <strong>P</strong>, just check if all vertices have even degree and the graph is connected). <strong>Hamiltonian Circuit</strong> visits every <em>vertex</em> exactly once — no known polynomial-time algorithm exists (it is <strong>NP-Complete</strong>), though verifying a proposed list of <code>n + 1</code> vertices is easy in polynomial time!</p>
+      <p data-ar-only style="margin-block:8px 0;">مسألة <bdi dir="ltr">Eulerian Circuit</bdi> تمر على كل <strong>الأضلاع (edges)</strong> مرة وحدة وتنحل بوقت سريع <bdi dir="ltr">O(n²)</bdi> يعني داخل <bdi dir="ltr">P</bdi>. أما <bdi dir="ltr">Hamiltonian Circuit</bdi> تمر على كل <strong>الرؤوس (vertices)</strong> مرة وحدة وهي <bdi dir="ltr">NP-Complete</bdi> ما لها حل سريع معروف، بس التحقق من حل مقترح سهل وسريع!</p>
+    </details>
+  </article>
+
+  <!-- ==================== PART A · SECTION 02: REDUCTIONS, NPC & NP-HARD ==================== -->
+  <article class="sheet" id="sec-reductions">
+    <div class="sheet-header">
+      <h2 data-en-only>02 · Polynomial Reductions, NP-Complete, NP-Hard &amp; P = NP?</h2>
+      <h2 data-ar-only>02 · الاختزال <bdi dir="ltr">Reductions</bdi> وفئات <bdi dir="ltr">NP-Complete</bdi> و <bdi dir="ltr">NP-Hard</bdi></h2>
+      <span class="sheet-tag"><span data-en-only>Deck 27 · Slides 18–23</span><span data-ar-only>ملف 27 · سلايدات 18–23</span></span>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-en-only>Polynomial-Time Reduction &amp; Complexity Relations (Hover any symbol)</div>
+      <div class="formula-title" data-ar-only>معادلة الاختزال وعلاقة فئات التعقيد (مرر الماوس على أي رمز)</div>
+      <div class="formula-math">
+        <math display="block" style="font-size:1.15rem; margin-bottom:8px;">
+          <msub><mi>D</mi><mn>1</mn></msub>
+          <msub class="term-tip" data-term="polyred"><mo>≤</mo><mi>p</mi></msub>
+          <msub><mi>D</mi><mn>2</mn></msub>
+          <mspace width="1.2em"/><mo>⟺</mo><mspace width="1.2em"/>
+          <mi>x</mi><mo>∈</mo><msub><mi>D</mi><mn>1</mn></msub>
+          <mo>⟺</mo>
+          <mi class="term-tip" data-term="fx">f</mi><mo>(</mo><mi>x</mi><mo>)</mo>
+          <mo>∈</mo><msub><mi>D</mi><mn>2</mn></msub>
+        </math>
+        <math display="block" style="font-size:1.15rem;">
+          <mi class="term-tip" data-term="P">P</mi><mo>⊆</mo><mi class="term-tip" data-term="NP">NP</mi>
+          <mspace width="1.6em"/>
+          <mi class="term-tip" data-term="NPC">NP-Complete</mi><mo>=</mo><mi class="term-tip" data-term="NP">NP</mi><mo>∩</mo><mi class="term-tip" data-term="NPHard">NP-Hard</mi>
+          <mspace width="1.6em"/>
+          <mi class="term-tip" data-term="NPC">NP-Complete</mi><mo>⊆</mo><mi class="term-tip" data-term="NP">NP</mi>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>D₁ ≤_p D₂</code> — <span data-en-only><code>D₁</code> is polynomially reducible to <code>D₂</code> (so <code>D₂</code> is at least as hard as <code>D₁</code>)</span><span data-ar-only>نقدر نحول <bdi dir="ltr">D₁</bdi> إلى <bdi dir="ltr">D₂</bdi> بوقت <bdi dir="ltr">Polynomial</bdi> (يعني <bdi dir="ltr">D₂</bdi> أصعب أو بنفس صعوبة <bdi dir="ltr">D₁</bdi>)</span></div>
+        <div><code>f(x)</code> — <span data-en-only>Polynomial-time transform mapping yes→yes and no→no</span><span data-ar-only>دالة تحويل سريعة تودي كل جواب نعم إلى نعم وكل لا إلى لا</span></div>
+        <div><code>P = NP?</code> — <span data-en-only>Open question: if ANY single NP-Complete problem is in P, then P = NP</span><span data-ar-only>سؤال مفتوح: لو لقينا حل سريع لمسألة <bdi dir="ltr">NP-Complete</bdi> وحدة بس، يصير <bdi dir="ltr">P = NP</bdi></span></div>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-en-only>NP-Complete (The Hardest Problems in NP)</h3>
+        <h3 data-ar-only>فئة <bdi dir="ltr">NP-Complete</bdi> (أصعب مسائل <bdi dir="ltr">NP</bdi>)</h3>
+        <ul data-en-only>
+          <li>A decision problem <code>D</code> is <strong>NP-Complete</strong> iff BOTH hold:
+            <ol style="margin-top:4px;">
+              <li><code>D ∈ NP</code> (solutions can be verified in polynomial time), <strong>AND</strong></li>
+              <li>Every problem in <code>NP</code> is polynomial-time reducible to <code>D</code> (i.e., <code>D</code> is <strong>NP-Hard</strong>).</li>
+            </ol>
+          </li>
+          <li><strong>How to prove a new problem <code>D</code> is NP-Complete:</strong> Show <code>D ∈ NP</code>, then pick a <em>known</em> NP-Complete problem <code>K</code> (like SAT or 3-SAT) and prove <code>K ≤_p D</code>!</li>
+          <li><strong>Famous NP-Complete problems:</strong> SAT (Cook-Levin theorem), 3-SAT, Clique, Vertex Cover, Hamiltonian Circuit, TSP (Decision), 0-1 Knapsack (Decision), Partition, Graph Coloring (Decision), Integer Linear Programming.</li>
+        </ul>
+        <ul data-ar-only>
+          <li>المسألة <bdi dir="ltr">D</bdi> تصير <bdi dir="ltr">NP-Complete</bdi> لو تحقق شرطين مع بعض:
+            <ol style="margin-top:4px;">
+              <li>تكون داخل <bdi dir="ltr">NP</bdi> (نقدر نتحقق من حلها بوقت سريع)، <strong>و</strong></li>
+              <li>كل مسائل <bdi dir="ltr">NP</bdi> نقدر نختزلها لها بوقت <bdi dir="ltr">Polynomial</bdi>.</li>
+            </ol>
+          </li>
+          <li><strong>شلون نثبت إن مسألة جديدة <bdi dir="ltr">NP-Complete</bdi>؟</strong> نثبت إنها في <bdi dir="ltr">NP</bdi>، وبعدها ناخذ مسألة <bdi dir="ltr">NP-Complete</bdi> معروفة مثل <bdi dir="ltr">3-SAT</bdi> ونختزلها للمسألة الجديدة (<bdi dir="ltr">Known ≤_p New</bdi>).</li>
+          <li><strong>أشهر مسائل <bdi dir="ltr">NP-Complete</bdi>:</strong> <bdi dir="ltr">SAT, 3-SAT, Clique, Vertex Cover, Hamiltonian Circuit, TSP (Decision), Knapsack, Partition, Graph Coloring</bdi>.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-en-only>NP-Hard vs. <code>P = NP?</code> Consequence</h3>
+        <h3 data-ar-only>فئة <bdi dir="ltr">NP-Hard</bdi> وسؤال <bdi dir="ltr">P = NP?</bdi></h3>
+        <ul data-en-only>
+          <li><strong>NP-Hard:</strong> At least as hard as every problem in <code>NP</code> (all NP problems reduce to it), <strong>NOT required to be in NP</strong> and not even required to be a decision problem!</li>
+          <li><strong>Examples of NP-Hard (outside NP):</strong>
+            <ul>
+              <li><strong>Halting Problem</strong> (Undecidable — not in NP!).</li>
+              <li><strong>TSP Optimization</strong> ("Find the shortest tour" — optimization, not yes/no decision).</li>
+            </ul>
+          </li>
+          <li><strong>What if <code>D₁ ≤_p D₂</code> and <code>D₂ ∈ P</code>?</strong> Convert <code>x → f(x)</code> in poly-time, solve <code>D₂</code> in poly-time → total time is polynomial, so <code>D₁ ∈ P</code>! (Simple example: a linear equation reduces to a quadratic equation by setting <code>a = 0</code>.)</li>
+          <li><strong><code>P = NP</code> vs. <code>P ≠ NP</code>:</strong> If someone finds a polynomial-time algorithm for even <em>one</em> NP-Complete problem, then <code>P = NP = NP-Complete</code> collapses into one class! Most computer scientists believe <code>P ≠ NP</code>.</li>
+        </ul>
+        <ul data-ar-only>
+          <li><strong><bdi dir="ltr">NP-Hard</bdi>:</strong> مسائل بنفس صعوبة <bdi dir="ltr">NP-Complete</bdi> أو أصعب منها، بس <strong>مو شرط تكون داخل <bdi dir="ltr">NP</bdi></strong> ولا شرط تكون سؤال نعم/لا!</li>
+          <li><strong>أمثلة <bdi dir="ltr">NP-Hard</bdi> (برا <bdi dir="ltr">NP</bdi>):</strong>
+            <ul>
+              <li><strong><bdi dir="ltr">Halting Problem</bdi></strong> (أصلا <bdi dir="ltr">Undecidable</bdi>، مو في <bdi dir="ltr">NP</bdi>).</li>
+              <li><strong><bdi dir="ltr">TSP Optimization</bdi></strong> (أوجد أقصر رحلة — مسألة تحسين مو قرار).</li>
+            </ul>
+          </li>
+          <li><strong>قاعدة ذهبية:</strong> لو <bdi dir="ltr">D₁ ≤_p D₂</bdi> و <bdi dir="ltr">D₂</bdi> داخل <bdi dir="ltr">P</bdi>، معناها <bdi dir="ltr">D₁</bdi> بعد داخل <bdi dir="ltr">P</bdi>! (زي تحويل المعادلة الخطية إلى تربيعية بتصفير معامل <bdi dir="ltr">x²</bdi>).</li>
+          <li><strong>لو <bdi dir="ltr">P = NP</bdi>:</strong> كل دوائر <bdi dir="ltr">P</bdi> و <bdi dir="ltr">NP</bdi> و <bdi dir="ltr">NP-Complete</bdi> تندمج وتصير دائرة وحدة! بس للحين ما أحد قدر يثبت ولا ينفي، والأغلب يتوقع <bdi dir="ltr">P ≠ NP</bdi>.</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== PART A · SECTION 03: DUAL-MODE KINETIC VENN CLASSIFIER ==================== -->
+  <article class="sheet" id="sec-classifier">
+    <div class="sheet-header">
+      <h2 data-en-only>03 · Dual-Mode Kinetic Stage: P / NP / NP-Complete / NP-Hard Classifier</h2>
+      <h2 data-ar-only>03 · جهاز التفاعل: مصنف <bdi dir="ltr">P / NP / NP-Complete / NP-Hard</bdi></h2>
+      <span class="sheet-tag"><span data-en-only>Watch Demo or Drag &amp; Drop</span><span data-ar-only>شوف العرض أو اسحب وأفلت</span></span>
+    </div>
+
+    <section class="kinetic-stage" aria-label="Interactive Complexity Class Venn Classifier">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus · Complexity Venn Diagram (Assuming P ≠ NP)</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل · مخطط <bdi dir="ltr">Venn</bdi> لفئات التعقيد (على افتراض <bdi dir="ltr">P ≠ NP</bdi>)</div>
+          <div class="stage-subtitle" data-en-only>Watch each classic exam problem fly into its exact complexity region, or switch to DIY mode and drag (or click) each card into the right region yourself.</div>
+          <div class="stage-subtitle" data-ar-only>شوف كل مسألة تطير لمكانها الصح بالمخطط، أو حول لوضع التجربة واسحب (أو اضغط) كل بطاقة للخانة الصح بيدك.</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-cls-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورني أول</span></button>
+          <button class="mode-btn" data-cls-mode="diy"><span data-en-only>Run Yourself (Drag)</span><span data-ar-only>جرب بيدك (سحب)</span></button>
+        </div>
+      </div>
+
+      <div class="stage-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>P (Solved in Polynomial Time)</span><span data-ar-only><bdi dir="ltr">P</bdi> (تنحل بوقت متعدد الحدود)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--brass-bright);"></span><span data-en-only>NP-Complete (In NP ∩ NP-Hard)</span><span data-ar-only><bdi dir="ltr">NP-Complete</bdi> (تقاطع <bdi dir="ltr">NP</bdi> مع <bdi dir="ltr">NP-Hard</bdi>)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--vermilion-bright);"></span><span data-en-only>NP-Hard outside NP (Undecidable / Optimization)</span><span data-ar-only><bdi dir="ltr">NP-Hard</bdi> برا <bdi dir="ltr">NP</bdi> (غير قابلة للحل / تحسين)</span></span>
+      </div>
+
+      <div class="venn-stage-grid">
+        <div>
+          <div class="venn-canvas-wrap">
+            <svg class="venn-svg" id="venn-svg" viewBox="0 0 560 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="P, NP, NP-Complete, NP-Hard Venn Diagram">
+              <!-- Outer NP Container -->
+              <ellipse cx="215" cy="195" rx="195" ry="138" fill="rgba(91,155,213,0.10)" stroke="#5b9bd5" stroke-width="2"/>
+              <text x="46" y="138" fill="#5b9bd5" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="700" pointer-events="none">NP</text>
+              <text x="46" y="155" fill="#938777" font-family="IBM Plex Sans, sans-serif" font-size="10.5" pointer-events="none">Verify in poly-time</text>
+
+              <!-- Region 3: NP-Hard (Outside NP) -->
+              <path id="zone-nphard" class="venn-zone" data-zone="nphard"
+                d="M275 24 C420 14, 540 58, 540 162 C540 245, 468 292, 385 282 C405 248, 412 212, 410 185 C405 112, 345 64, 275 56 Z"
+                fill="rgba(224,99,83,0.16)" stroke="#e06353" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="424" y="56" fill="#e06353" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="700" pointer-events="none">NP-Hard</text>
+              <text x="424" y="72" fill="#c9bfb0" font-family="IBM Plex Sans, sans-serif" font-size="10.5" pointer-events="none">(Outside NP)</text>
+
+              <!-- Region 2: NP-Complete (NP ∩ NP-Hard) -->
+              <ellipse id="zone-npc" class="venn-zone" data-zone="npc"
+                cx="296" cy="130" rx="100" ry="62"
+                fill="rgba(216,166,66,0.18)" stroke="#d8a642" stroke-width="2.2"/>
+              <text x="296" y="90" text-anchor="middle" fill="#d8a642" font-family="IBM Plex Mono, monospace" font-size="13.5" font-weight="700" pointer-events="none">NP-Complete</text>
+
+              <!-- Region 1: P (Inside NP) -->
+              <ellipse id="zone-p" class="venn-zone" data-zone="p"
+                cx="166" cy="242" rx="112" ry="74"
+                fill="rgba(73,179,136,0.18)" stroke="#49b388" stroke-width="2.2"/>
+              <text x="166" y="192" text-anchor="middle" fill="#49b388" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="700" pointer-events="none">P</text>
+
+              <!-- Placed Problem Pills Layer -->
+              <g id="venn-placed-layer" pointer-events="none"></g>
+            </svg>
+          </div>
+
+          <div class="zone-targets" id="venn-zone-btns">
+            <button class="zone-drop-btn" data-drop-zone="p">
+              <span style="color:var(--verdigris-bright);">P</span>
+              <span class="z-sub" data-en-only>Tractable · Poly-time</span>
+              <span class="z-sub" data-ar-only>تنحل بوقت <bdi dir="ltr">Polynomial</bdi></span>
+            </button>
+            <button class="zone-drop-btn" data-drop-zone="npc">
+              <span style="color:var(--brass-bright);">NP-Complete</span>
+              <span class="z-sub" data-en-only>In NP &amp; hardest</span>
+              <span class="z-sub" data-ar-only>داخل <bdi dir="ltr">NP</bdi> وأصعبها</span>
+            </button>
+            <button class="zone-drop-btn" data-drop-zone="nphard">
+              <span style="color:var(--vermilion-bright);"><span data-en-only>NP-Hard (Outside NP)</span><span data-ar-only><bdi dir="ltr">NP-Hard</bdi> (برا <bdi dir="ltr">NP</bdi>)</span></span>
+              <span class="z-sub" data-en-only>Undecidable / Not in NP</span>
+              <span class="z-sub" data-ar-only>برا <bdi dir="ltr">NP</bdi></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="venn-tray">
+          <div class="tray-head">
+            <span data-en-only>Problem Cards (Drag or Click)</span>
+            <span data-ar-only>بطاقات المسائل (اسحب أو اضغط)</span>
+            <span class="tray-score" id="venn-score">0 / 8</span>
+          </div>
+          <div class="prob-list" id="venn-prob-list"></div>
+        </div>
+      </div>
+
+      <div class="stage-controls" style="margin-block-start:14px;">
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="venn-btn-step"><span data-en-only>Place Next Problem</span><span data-ar-only>صنف المسألة الجاية</span></button>
+          <button class="ctrl-btn" id="venn-btn-play"><span data-en-only>Auto-Play / Pause</span><span data-ar-only>تشغيل / إيقاف</span></button>
+          <button class="ctrl-btn" id="vn-btn-shuffle"><span data-en-only>🎲 New Shuffled Round</span><span data-ar-only>🎲 جولة جديدة مخلوطة</span></button>
+          <button class="ctrl-btn" id="venn-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة من الأول</span></button>
+        </div>
+      </div>
+      <div class="stage-status" id="venn-status"></div>
+    </section>
+  </article>
+
+  <!-- ==================== PART A · SECTION 04: 2-SAT VS 3-SAT -> CLIQUE ==================== -->
+  <article class="sheet" id="sec-sat">
+    <div class="sheet-header">
+      <h2 data-en-only>04 · Satisfiability (2-SAT vs. 3-SAT) &amp; Reduction to CLIQUE</h2>
+      <h2 data-ar-only>04 · مسألة <bdi dir="ltr">SAT</bdi> (<bdi dir="ltr">2-SAT</bdi> مقابل <bdi dir="ltr">3-SAT</bdi>) والاختزال إلى <bdi dir="ltr">CLIQUE</bdi></h2>
+      <span class="sheet-tag"><span data-en-only>Deck 27 · Slides 24–33</span><span data-ar-only>ملف 27 · سلايدات 24–33</span></span>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-en-only>2-CNF SAT → Solvable in <code>P</code> (Implication Graph)</h3>
+        <h3 data-ar-only><bdi dir="ltr">2-CNF SAT</bdi> تنحل داخل <bdi dir="ltr">P</bdi> (برسم الاستلزام)</h3>
+        <ul data-en-only>
+          <li><strong>CNF (Conjunctive Normal Form):</strong> AND of clauses of ORs. In <strong>2-SAT</strong>, every clause has 2 literals <code>(a ∨ b)</code>.</li>
+          <li><strong>Key Trick:</strong> Rewrite each clause <code>(a ∨ b)</code> as two directed implications: <code>(¬a ⇒ b)</code> and <code>(¬b ⇒ a)</code>.</li>
+          <li><strong>Path-Finding Check (DFS/BFS):</strong> The formula is <strong>UNSATISFIABLE (FAIL)</strong> iff for some variable <code>x</code> there is a directed path from <code>x → ¬x</code> <strong>AND</strong> a directed path from <code>¬x → x</code>!</li>
+          <li><strong>Slide 27 Example:</strong> <code>(¬x ∨ y) ∧ (¬y ∨ z) ∧ (x ∨ ¬z) ∧ (z ∨ y)</code> converts to edges <code>x→y, ¬y→¬x, y→z, ¬z→¬y, ¬x→¬z, z→x, ¬z→y, ¬y→z</code>.</li>
+        </ul>
+        <ul data-ar-only>
+          <li>صيغة <bdi dir="ltr">CNF</bdi> هي أقواس <bdi dir="ltr">OR</bdi> مربوطة بـ <bdi dir="ltr">AND</bdi>. في <bdi dir="ltr">2-SAT</bdi> كل قوس فيه حرفين بس <bdi dir="ltr">(a ∨ b)</bdi>.</li>
+          <li><strong>الفكرة الذكية:</strong> نحول كل قوس <bdi dir="ltr">(a ∨ b)</bdi> إلى سهمين بالرسم: <bdi dir="ltr">(¬a ⇒ b)</bdi> و <bdi dir="ltr">(¬b ⇒ a)</bdi>.</li>
+          <li><strong>شرط الفشل (<bdi dir="ltr">DFS / BFS</bdi>):</strong> المعادلة تفشل (غير قابلة للإرضاء) بس لو لقينا مسار من <bdi dir="ltr">x</bdi> إلى <bdi dir="ltr">¬x</bdi> <strong>وكمان</strong> مسار راجع من <bdi dir="ltr">¬x</bdi> إلى <bdi dir="ltr">x</bdi>!</li>
+          <li>لأن <bdi dir="ltr">DFS/BFS</bdi> يشتغل بوقت خطي، فمسألة <bdi dir="ltr">2-SAT</bdi> داخل فئة <bdi dir="ltr">P</bdi>.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-en-only>3-CNF SAT ≤<sub>p</sub> CLIQUE (Proving CLIQUE is NP-Complete)</h3>
+        <h3 data-ar-only>اختزال <bdi dir="ltr">3-SAT ≤_p CLIQUE</bdi> (إثبات <bdi dir="ltr">NP-Complete</bdi>)</h3>
+        <ul data-en-only>
+          <li><strong>Why 3-SAT is hard:</strong> With 3 literals per clause, implication graphs fail. No polynomial-time algorithm is known, but verifying a given truth assignment takes one linear pass → <strong>3-SAT ∈ NP-Complete</strong>.</li>
+          <li><strong>CLIQUE Problem:</strong> Given an undirected graph <code>G</code> and integer <code>k</code>, is there a subset of <code>k</code> vertices where <em>every pair</em> is connected by an edge?</li>
+          <li><strong>Reduction Rules (Slides 31–33):</strong> Given a 3-SAT formula with <code>k</code> clauses:
+            <ol style="margin-top:4px;">
+              <li>Create <strong>one vertex</strong> for each literal in each clause (<code>3k</code> vertices total).</li>
+              <li>Add an edge between two vertices iff: (a) they belong to <strong>different clauses</strong>, AND (b) they are <strong>compatible</strong> (never connect <code>x</code> to <code>¬x</code>).</li>
+            </ol>
+          </li>
+          <li><strong>Result:</strong> The 3-SAT formula is satisfiable <strong>iff</strong> the constructed graph has a <strong>clique of size <code>k</code></strong>!</li>
+        </ul>
+        <ul data-ar-only>
+          <li><strong>ليش <bdi dir="ltr">3-SAT</bdi> صعبة؟</strong> لما يصير بالقوس 3 متغيرات ما عاد ينفع رسم الاستلزام، وما لها حل سريع معروف، بس التحقق من أي تعويض بـ 0 و 1 ياخذ لفة وحدة بس → فهي <bdi dir="ltr">NP-Complete</bdi>.</li>
+          <li><strong>مسألة <bdi dir="ltr">CLIQUE</bdi>:</strong> هل في مجموعة من <bdi dir="ltr">k</bdi> رؤوس كل اثنين منهم متوصلين بضلع مباشر؟</li>
+          <li><strong>قواعد الاختزال (سلايد 31–33):</strong> لو عندنا <bdi dir="ltr">k</bdi> أقواس:
+            <ol style="margin-top:4px;">
+              <li>نسوي <strong>رأس (vertex)</strong> لكل حرف داخل كل قوس.</li>
+              <li>نوصل ضلع بين أي رأسين بشرط: (أ) يكونون من <strong>أقواس مختلفة</strong>، و (ب) ما يكونون متعارضين (يعني ما نوصل <bdi dir="ltr">x</bdi> مع <bdi dir="ltr">¬x</bdi>).</li>
+            </ol>
+          </li>
+          <li><strong>النتيجة:</strong> المعادلة لها حل صح <strong>إذا وفقط إذا</strong> الرسم فيه <bdi dir="ltr">Clique</bdi> بحجم <bdi dir="ltr">k</bdi>!</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Instant-Graded Mini Check -->
+    <div class="mcq-card" data-ans="b">
+      <div class="mcq-q">
+        <span data-en-only>Quick Check 1: If decision problem <code>A</code> is polynomially reducible to <code>B</code> (<code>A ≤_p B</code>) and <code>B ∈ P</code>, what can we conclude?</span>
+        <span data-ar-only>سؤال سريع 1: لو اختزلنا <bdi dir="ltr">A ≤_p B</bdi> وكانت <bdi dir="ltr">B</bdi> داخل <bdi dir="ltr">P</bdi>، وش نستنتج؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a"><span data-en-only>A is NP-Complete</span><span data-ar-only><bdi dir="ltr">A</bdi> تصير <bdi dir="ltr">NP-Complete</bdi></span></button>
+        <button class="mcq-opt" data-opt="b"><span data-en-only>A is also in P (solvable in polynomial time)</span><span data-ar-only><bdi dir="ltr">A</bdi> بعد داخل <bdi dir="ltr">P</bdi> (تنحل بوقت متعدد الحدود)</span></button>
+        <button class="mcq-opt" data-opt="c"><span data-en-only>A is Undecidable</span><span data-ar-only><bdi dir="ltr">A</bdi> غير قابلة للحل</span></button>
+        <button class="mcq-opt" data-opt="d"><span data-en-only>P ≠ NP is proven</span><span data-ar-only>هذا يثبت إن <bdi dir="ltr">P ≠ NP</bdi></span></button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>Correct! Transform <code>x</code> to <code>f(x)</code> in polynomial time, then run <code>B</code>'s polynomial-time solver. Polynomial + polynomial = polynomial, so <code>A ∈ P</code>.</span>
+        <span data-ar-only>صح عليك! نحول <bdi dir="ltr">x</bdi> إلى <bdi dir="ltr">f(x)</bdi> بوقت متعدد الحدود ونحلها بخوارزمية <bdi dir="ltr">B</bdi> السريعة، فالمجموع يظل <bdi dir="ltr">Polynomial</bdi> يعني <bdi dir="ltr">A ∈ P</bdi>.</span>
+      </div>
+    </div>
+
+    <div class="mcq-card" data-ans="c">
+      <div class="mcq-q">
+        <span data-en-only>Quick Check 2: Which of the following problems is known NOT to be in <code>NP</code>?</span>
+        <span data-ar-only>سؤال سريع 2: أي وحدة من المسائل الجاية معروف إنها <strong>مو</strong> داخل <bdi dir="ltr">NP</bdi>؟</span>
+      </div>
+      <div class="mcq-opts">
+        <button class="mcq-opt" data-opt="a">Hamiltonian Circuit</button>
+        <button class="mcq-opt" data-opt="b">3-CNF SAT</button>
+        <button class="mcq-opt" data-opt="c"><span data-en-only>The Halting Problem</span><span data-ar-only>مسألة التوقف <bdi dir="ltr">Halting Problem</bdi></span></button>
+        <button class="mcq-opt" data-opt="d">Eulerian Circuit</button>
+      </div>
+      <div class="mcq-fb">
+        <span data-en-only>The Halting Problem is <strong>Undecidable</strong> (and NP-Hard outside NP) — no algorithm can decide it, and it is not in NP (Slide 16).</span>
+        <span data-ar-only>مسألة <bdi dir="ltr">Halting Problem</bdi> هي <bdi dir="ltr">Undecidable</bdi> (داخل <bdi dir="ltr">NP-Hard</bdi> برا <bdi dir="ltr">NP</bdi>) لأن ما في أي خوارزمية تقدر تقررها دايم.</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== PART B · SECTION 05: VERBATIM FALL 2025 FINAL EXAM ==================== -->
+  <article class="sheet" id="sec-final-exam">
+    <div class="sheet-header">
+      <h2 data-en-only>05 · Complete Solved Fall 2025 CPCS 324 Final Exam (Verbatim)</h2>
+      <h2 data-ar-only>05 · الحل الكامل لاختبار فاينل خريف 2025 (<bdi dir="ltr">CPCS 324</bdi>)</h2>
+      <span class="sheet-tag"><span data-en-only>Dec 29, 2025 · 60 Marks · 120 Mins</span><span data-ar-only>29 ديسمبر 2025 · 60 درجة · 120 دقيقة</span></span>
+    </div>
+
+    <div class="exam-toolbar">
+      <div class="exam-meta-strip">
+        <span><span data-en-only>KAU · FCIT · CPCS-324</span><span data-ar-only>جامعة الملك عبدالعزيز · <bdi dir="ltr">CPCS-324</bdi></span></span>
+        <span><span data-en-only>Fall 2025 Final · 6 Questions · 60 pts</span><span data-ar-only>فاينل خريف 2025 · 6 أسئلة · 60 درجة</span></span>
+      </div>
+      <div class="ctrl-group">
+        <button class="ctrl-btn primary" id="btn-expand-all"><span data-en-only>Expand All Solutions</span><span data-ar-only>افتح كل الحلول</span></button>
+        <button class="ctrl-btn" id="btn-collapse-all"><span data-en-only>Collapse All Solutions</span><span data-ar-only>اقفل كل الحلول</span></button>
+      </div>
+    </div>
+
+    <!-- ===== QUESTION 01 ===== -->
+    <section class="exam-q-card" id="exam-q1">
+      <div class="exam-q-head">
+        <h3><span data-en-only>Question No. 01 · Input Enhancement (CLO 2, 3 / SO-1)</span><span data-ar-only>السؤال 01 · تحسين المدخلات <bdi dir="ltr">Input Enhancement</bdi> (<bdi dir="ltr">CLO 2, 3</bdi>)</span></h3>
+        <span class="exam-pts"><span data-en-only>10 pts</span><span data-ar-only>10 درجات</span></span>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin-top:0;"><strong>Part A: Multiple Choice Questions (1 pt)</strong></p>
+        <ol style="margin-block:6px 12px;">
+          <li>If the mismatched character in the text does <strong>not occur anywhere in the pattern</strong>, Horspool's algorithm shifts the pattern:<br/>
+            <code>(a) One position &nbsp; (b) Half of the pattern length &nbsp; (c) The entire pattern length &nbsp; (d) The number of matched characters</code>
+          </li>
+          <li style="margin-top:6px;">In the Boyer–Moore algorithm, the shift calculated as <code>d₁ = max[t₁(c) − k, 1]</code> is known as:<br/>
+            <code>(a) Good-suffix shift &nbsp; (b) Prefix shift &nbsp; (c) Bad-symbol shift &nbsp; (d) Fixed shift</code>
+          </li>
+        </ol>
+        <p style="margin-block:8px 4px;"><strong>Part B: String Matching (9 pts)</strong></p>
+        <p style="margin:0;">Given: Pattern: <code>BAOBAB</code> &nbsp;|&nbsp; Text: <code>BARD LOVED BAOBAB BANANAS</code></p>
+        <p style="margin:6px 0 0;">(a) Construct the shift table for the pattern using Horspool's algorithm. (2 pts)<br/>
+        (b) Demonstrate step-by-step how Horspool's algorithm searches for the pattern in the given text, clearly showing shift decisions. (6 pts)<br/>
+        (c) Briefly analyze why input enhancement improves efficiency compared to the brute-force string matching algorithm. (1 pt)</p>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-en-only>Show Step-by-Step Solution — Question 01 (10 pts)</span>
+          <span data-ar-only>اعرض الحل الكامل خطوة بخطوة — السؤال الأول (10 درجات)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <p><strong><span data-en-only>Part A Answers:</span><span data-ar-only>إجابات الجزء <bdi dir="ltr">A</bdi>:</span></strong></p>
+          <ul>
+            <li><strong>Q1.A1:</strong> <span class="ans-pill"><span data-en-only>The entire pattern length (m)</span><span data-ar-only>طول النمط كامل (<bdi dir="ltr">m</bdi>)</span></span> — <span data-en-only>Since the character is absent from the first <code>m − 1</code> characters, <code>t(c) = m</code>.</span><span data-ar-only>لأن الحرف مو موجود بأول <bdi dir="ltr">m − 1</bdi> حروف، نزيح بطول النمط كامل <bdi dir="ltr">m</bdi>.</span></li>
+            <li><strong>Q1.A2:</strong> <span class="ans-pill"><span data-en-only>Bad-symbol shift</span><span data-ar-only>إزاحة الحرف الغلط <bdi dir="ltr">Bad-symbol shift</bdi></span></span> — <span data-en-only><code>d₁</code> uses the mismatched character's table entry minus <code>k</code> matched chars.</span><span data-ar-only>معادلة <bdi dir="ltr">d₁</bdi> هي إزاحة الحرف الغلط (<bdi dir="ltr">Bad-symbol shift</bdi>).</span></li>
+          </ul>
+
+          <p><strong><span data-en-only>Part B(a) — Horspool Shift Table for <code>BAOBAB</code> (<code>m = 6</code>, ignore last <code>B</code> at index 5):</span><span data-ar-only>الجزء <bdi dir="ltr">B(a)</bdi> — جدول إزاحة <bdi dir="ltr">Horspool</bdi> للنمط <bdi dir="ltr"><code>BAOBAB</code></bdi> (<bdi dir="ltr">m = 6</bdi>، نتجاهل آخر <bdi dir="ltr">B</bdi> عند 5):</span></strong></p>
+          <table class="data-table">
+            <thead><tr><th><span data-en-only>Character <code>c</code></span><span data-ar-only>الحرف <bdi dir="ltr"><code>c</code></bdi></span></th><th><span data-en-only><code>A</code> (rightmost j = 4)</span><span data-ar-only><bdi dir="ltr"><code>A</code></bdi> (أقصى يمين <bdi dir="ltr">j = 4</bdi>)</span></th><th><span data-en-only><code>B</code> (rightmost j = 3)</span><span data-ar-only><bdi dir="ltr"><code>B</code></bdi> (أقصى يمين <bdi dir="ltr">j = 3</bdi>)</span></th><th><span data-en-only><code>O</code> (rightmost j = 2)</span><span data-ar-only><bdi dir="ltr"><code>O</code></bdi> (أقصى يمين <bdi dir="ltr">j = 2</bdi>)</span></th><th><span data-en-only>Others (incl. space)</span><span data-ar-only>باقي الحروف (ومنها المسافة)</span></th></tr></thead>
+            <tbody><tr><td><strong><span data-en-only>Shift <code>t(c) = m − 1 − j</code></span><span data-ar-only>الإزاحة <bdi dir="ltr"><code>t(c) = m − 1 − j</code></bdi></span></strong></td><td><strong>1</strong></td><td><strong>2</strong></td><td><strong>3</strong></td><td><strong>6</strong></td></tr></tbody>
+          </table>
+
+          <p><strong><span data-en-only>Part B(b) — Step-by-Step Horspool Trace (4 Alignments):</span><span data-ar-only>الجزء <bdi dir="ltr">B(b)</bdi> — تتبع <bdi dir="ltr">Horspool</bdi> خطوة بخطوة (4 محاذيات):</span></strong></p>
+          <table class="hp-trace-table">
+            <thead>
+              <tr>
+                <th><span data-en-only>Align</span><span data-ar-only>المحاذاة</span></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th><th>21</th><th>22</th><th>23</th><th>24</th>
+              </tr>
+              <tr>
+                <th><span data-en-only>Text</span><span data-ar-only>النص</span></th><th>B</th><th>A</th><th>R</th><th>D</th><th>_</th><th>L</th><th>O</th><th>V</th><th>E</th><th>D</th><th>_</th><th>B</th><th>A</th><th>O</th><th>B</th><th>A</th><th>B</th><th>_</th><th>B</th><th>A</th><th>N</th><th>A</th><th>N</th><th>A</th><th>S</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>#1 (idx 0)</strong></td>
+                <td class="pat-ch">B</td><td class="pat-ch">A</td><td class="pat-ch">O</td><td class="pat-ch">B</td><td class="pat-ch">A</td><td class="pat-mis">B</td>
+                <td colspan="19" style="text-align:left; font-family:var(--font-en-ui);"><span data-en-only>Mismatch <code>L ≠ B</code> → shift by <code>t('L') = 6</code></span><span data-ar-only>اختلاف <bdi dir="ltr"><code>L ≠ B</code></bdi> ← نزيح بمقدار <bdi dir="ltr"><code>t('L') = 6</code></bdi></span></td>
+              </tr>
+              <tr>
+                <td><strong>#2 (idx 6)</strong></td>
+                <td colspan="6"></td>
+                <td class="pat-ch">B</td><td class="pat-ch">A</td><td class="pat-ch">O</td><td class="pat-ch">B</td><td class="pat-mis">A</td><td class="pat-hit">B</td>
+                <td colspan="13" style="text-align:left; font-family:var(--font-en-ui);"><span data-en-only><code>B=B</code>, then <code>'_' ≠ A</code>; rightmost text char is <code>B</code> → shift <code>t('B') = 2</code></span><span data-ar-only><bdi dir="ltr"><code>B=B</code></bdi> بعدين <bdi dir="ltr"><code>'_' ≠ A</code></bdi>؛ آخر حرف مقابل هو <bdi dir="ltr"><code>B</code></bdi> ← نزيح <bdi dir="ltr"><code>t('B') = 2</code></bdi></span></td>
+              </tr>
+              <tr>
+                <td><strong>#3 (idx 8)</strong></td>
+                <td colspan="8"></td>
+                <td class="pat-ch">B</td><td class="pat-ch">A</td><td class="pat-ch">O</td><td class="pat-ch">B</td><td class="pat-ch">A</td><td class="pat-mis">B</td>
+                <td colspan="11" style="text-align:left; font-family:var(--font-en-ui);"><span data-en-only>Mismatch <code>O ≠ B</code> → shift by <code>t('O') = 3</code></span><span data-ar-only>اختلاف <bdi dir="ltr"><code>O ≠ B</code></bdi> ← نزيح بمقدار <bdi dir="ltr"><code>t('O') = 3</code></bdi></span></td>
+              </tr>
+              <tr>
+                <td><strong>#4 (idx 11)</strong></td>
+                <td colspan="11"></td>
+                <td class="pat-hit">B</td><td class="pat-hit">A</td><td class="pat-hit">O</td><td class="pat-hit">B</td><td class="pat-hit">A</td><td class="pat-hit">B</td>
+                <td colspan="8" style="text-align:left; font-family:var(--font-en-ui);"><strong><span data-en-only>EXACT MATCH at index 11!</span><span data-ar-only>تطابق كامل عند خانة 11!</span></strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p><strong><span data-en-only>Part B(c) — Justification (Verbatim Model Answer):</span><span data-ar-only>الجزء <bdi dir="ltr">B(c)</bdi> — التبرير (الإجابة النموذجية):</span></strong></p>
+          <p data-en-only>Horspool (and Boyer–Moore) use <strong>input enhancement</strong> by preprocessing the pattern into a shift table, allowing <strong>variable shifts</strong> instead of shifting by 1 every time as in brute force. This typically reduces comparisons substantially in practice; worst-case can still be <code>O(nm)</code> for Horspool, but for random/natural texts it behaves close to linear <code>O(n)</code>.</p>
+          <p data-ar-only>خوارزمية <bdi dir="ltr">Horspool</bdi> تستخدم <bdi dir="ltr">Input Enhancement</bdi> وتجهز جدول إزاحة مسبق يخليها تقفز <strong>قفزات متغيرة</strong> بدال ما تمشي خانة خانة زي <bdi dir="ltr">Brute Force</bdi>. هذا يقلل المقارنات بشكل كبير بالواقع؛ أسوأ حالة تظل <bdi dir="ltr">O(nm)</bdi> بس بالنصوص الطبيعية سرعتها قريبة من الخطية <bdi dir="ltr">O(n)</bdi>.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ===== QUESTION 02 ===== -->
+    <section class="exam-q-card" id="exam-q2">
+      <div class="exam-q-head">
+        <h3><span data-en-only>Question No. 02 · Dynamic Programming (CLO 5, 6 / SO-1)</span><span data-ar-only>السؤال 02 · البرمجة الديناميكية <bdi dir="ltr">Dynamic Programming</bdi> (<bdi dir="ltr">CLO 5, 6</bdi>)</span></h3>
+        <span class="exam-pts"><span data-en-only>10 pts</span><span data-ar-only>10 درجات</span></span>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin-top:0;"><strong>Part A: Coin Row Problem (5 pts)</strong><br/>
+        A row of coins is arranged with the given values <code>Coins = [4, 9, 3, 8, 5, 7]</code>. You are required to select coins such that no two adjacent coins are chosen, and the total value is maximized.<br/>
+        (a) Using a bottom-up Dynamic Programming approach, compute the values of the function <code>F(i)</code> step-by-step for the given coin sequence. (4 pts)<br/>
+        (b) Identify the maximum amount that can be collected and list the selected coins. (1 pt)</p>
+        <p style="margin:8px 0 0;"><strong>Part B: Change Making Problem (5 pts)</strong><br/>
+        You are given the following non-standard coin denominations: <code>D = {1, 4, 5, 7}</code>. You are required to make change for the amount <code>n = 9</code> using the minimum number of coins.</p>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-en-only>Show Step-by-Step Solution — Question 02 (10 pts)</span>
+          <span data-ar-only>اعرض الحل الكامل خطوة بخطوة — السؤال الثاني (10 درجات)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <p><strong><span data-en-only>Part A — Coin Row Recurrence:</span><span data-ar-only>الجزء <bdi dir="ltr">A</bdi> — معادلة <bdi dir="ltr">Coin Row</bdi>:</span></strong> <code>F(0) = 0</code>, <code>F(1) = C[1]</code>, <code>F(i) = max(C[i] + F(i − 2), F(i − 1))</code></p>
+          <table class="data-table">
+            <thead><tr><th><span data-en-only>Index <code>i</code></span><span data-ar-only>الموقع <bdi dir="ltr"><code>i</code></bdi></span></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+            <tbody>
+              <tr><td><strong><span data-en-only>Coin <code>C[i]</code></span><span data-ar-only>العملة <bdi dir="ltr"><code>C[i]</code></bdi></span></strong></td><td>—</td><td>4</td><td>9</td><td>3</td><td>8</td><td>5</td><td>7</td></tr>
+              <tr><td><strong><code>F(i)</code></strong></td><td><strong>0</strong></td><td><strong>4</strong></td><td><strong>9</strong></td><td><strong>9</strong></td><td><strong>17</strong></td><td><strong>17</strong></td><td><strong>24</strong></td></tr>
+            </tbody>
+          </table>
+          <ul>
+            <li><code>F(2) = max(9 + 0, 4) = 9</code> &nbsp;|&nbsp; <code>F(3) = max(3 + 4, 9) = 9</code> &nbsp;|&nbsp; <code>F(4) = max(8 + 9, 9) = 17</code></li>
+            <li><code>F(5) = max(5 + 9, 17) = 17</code> &nbsp;|&nbsp; <code>F(6) = max(7 + 17, 17) = 24</code></li>
+            <li><strong><span data-en-only>(b) Maximum Value:</span><span data-ar-only>(b) أكبر مجموع:</span></strong> <span class="ans-pill">24</span> &nbsp; <strong><span data-en-only>Selected Coins:</span><span data-ar-only>العملات المختارة:</span></strong> <span class="ans-pill">{9, 8, 7}</span> <span data-en-only>(indices 2, 4, 6 — no two adjacent).</span><span data-ar-only>(المواقع 2، 4، 6 — ما في عملتين جنب بعض).</span></li>
+          </ul>
+
+          <p style="margin-top:14px;"><strong><span data-en-only>Part B — Change Making Recurrence:</span><span data-ar-only>الجزء <bdi dir="ltr">B</bdi> — معادلة <bdi dir="ltr">Change Making</bdi>:</span></strong> <code>F(0) = 0</code>, <code>F(i) = 1 + min<sub>d_j ≤ i</sub> F(i − d_j)</code> <span data-en-only>for</span><span data-ar-only>للفئات</span> <code>D = {1, 4, 5, 7}</code></p>
+          <table class="data-table">
+            <thead><tr><th><span data-en-only>Amount <code>i</code></span><span data-ar-only>المبلغ <bdi dir="ltr"><code>i</code></bdi></span></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr></thead>
+            <tbody>
+              <tr><td><strong><span data-en-only>Min Coins <code>F(i)</code></span><span data-ar-only>أقل عملات <bdi dir="ltr"><code>F(i)</code></bdi></span></strong></td><td>0</td><td>1</td><td>2</td><td>3</td><td>1</td><td>1</td><td>2</td><td>1</td><td>2</td><td><strong>2</strong></td></tr>
+            </tbody>
+          </table>
+          <p data-en-only>Step check for <code>i = 9</code>: <code>1 + min(F(8), F(5), F(4), F(2)) = 1 + min(2, 1, 1, 2) = 1 + 1 = 2</code>. <strong>Minimum coins = 2</strong> (coins <code>4 + 5 = 9</code>).</p>
+          <p data-ar-only>التحقق عند <bdi dir="ltr">i = 9</bdi>: <bdi dir="ltr">1 + min(F(8), F(5), F(4), F(2)) = 1 + min(2, 1, 1, 2) = 2</bdi>. يعني <strong>أقل عدد عملات = 2</strong> (عملة 4 + عملة 5 = 9).</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ===== QUESTION 03 ===== -->
+    <section class="exam-q-card" id="exam-q3">
+      <div class="exam-q-head">
+        <h3><span data-en-only>Question No. 03 · Greedy Algorithm — Dijkstra's Shortest Paths (CLO 8 / SO-1)</span><span data-ar-only>السؤال 03 · الخوارزمية الجشعة — أقصر مسار <bdi dir="ltr">Dijkstra</bdi> (<bdi dir="ltr">CLO 8</bdi>)</span></h3>
+        <span class="exam-pts"><span data-en-only>10 pts</span><span data-ar-only>10 درجات</span></span>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin:0;">Using <strong>Dijkstra's Algorithm</strong>, find the <strong>shortest path distances</strong> from the <strong>source vertex <code>S</code></strong> to all other vertices in the given directed graph.</p>
+      </div>
+
+      <!-- Exact Fall 2025 Exam Graph SVG -->
+      <div class="svg-diagram-box">
+        <svg viewBox="0 0 460 210" width="430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fall 2025 Dijkstra Directed Weighted Graph">
+          <defs>
+            <marker id="arr-dk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d1814"/>
+            </marker>
+          </defs>
+          <!-- Edges -->
+          <line x1="76" y1="94" x2="174" y2="44" stroke="#1d1814" stroke-width="1.6" marker-end="url(#arr-dk)"/>
+          <text x="115" y="60" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1f4f78">10</text>
+
+          <line x1="76" y1="116" x2="174" y2="164" stroke="#1d1814" stroke-width="1.6" marker-end="url(#arr-dk)"/>
+          <text x="118" y="156" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1f4f78">5</text>
+
+          <line x1="214" y1="36" x2="348" y2="36" stroke="#1d1814" stroke-width="1.6" marker-end="url(#arr-dk)"/>
+          <text x="280" y="27" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1f4f78">1</text>
+
+          <!-- T <-> Y parallel edges -->
+          <line x1="188" y1="56" x2="188" y2="152" stroke="#1d1814" stroke-width="1.6" marker-end="url(#arr-dk)"/>
+          <text x="172" y="109" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1f4f78">2</text>
+          <line x1="202" y1="152" x2="202" y2="56" stroke="#1d1814" stroke-width="1.6" marker-end="url(#arr-dk)"/>
+          <text x="210" y="109" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1f4f78">3</text>
+
+          <!-- Y -> X (9) -->
+          <line x1="210" y1="158" x2="352" y2="50" stroke="#1d1814" stroke-width="1.6" marker-end="url(#arr-dk)"/>
+          <text x="278" y="96" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1f4f78">9</text>
+
+          <!-- Y -> Z (2) -->
+          <line x1="214" y1="172" x2="348" y2="172" stroke="#1d1814" stroke-width="1.6" marker-end="url(#arr-dk)"/>
+          <text x="280" y="191" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1f4f78">2</text>
+
+          <!-- Z -> S (7) -->
+          <line x1="350" y1="166" x2="80" y2="108" stroke="#1d1814" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-dk)"/>
+          <text x="292" y="144" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#786c5e">7</text>
+
+          <!-- X <-> Z parallel edges -->
+          <line x1="362" y1="56" x2="362" y2="152" stroke="#1d1814" stroke-width="1.6" marker-end="url(#arr-dk)"/>
+          <text x="346" y="109" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1f4f78">4</text>
+          <line x1="376" y1="152" x2="376" y2="56" stroke="#1d1814" stroke-width="1.6" marker-end="url(#arr-dk)"/>
+          <text x="385" y="109" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1f4f78">6</text>
+
+          <!-- Nodes -->
+          <g font-family="IBM Plex Mono, monospace" font-weight="700" font-size="14" text-anchor="middle">
+            <circle cx="58" cy="105" r="20" fill="#ede5d6" stroke="#b5801e" stroke-width="2.5"/>
+            <text x="58" y="110" fill="#1d1814">S</text>
+            <circle cx="195" cy="36" r="20" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/>
+            <text x="195" y="41" fill="#1d1814">T</text>
+            <circle cx="195" cy="172" r="20" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/>
+            <text x="195" y="177" fill="#1d1814">Y</text>
+            <circle cx="369" cy="36" r="20" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/>
+            <text x="369" y="41" fill="#1d1814">X</text>
+            <circle cx="369" cy="172" r="20" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/>
+            <text x="369" y="177" fill="#1d1814">Z</text>
+          </g>
+        </svg>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-en-only>Show Step-by-Step Solution — Question 03 (10 pts)</span>
+          <span data-ar-only>اعرض الحل الكامل خطوة بخطوة — السؤال الثالث (10 درجات)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <table class="data-table">
+            <thead>
+              <tr><th><span data-en-only>Step</span><span data-ar-only>الخطوة</span></th><th><span data-en-only>Selected <code>u*</code></span><span data-ar-only>المختار <bdi dir="ltr"><code>u*</code></bdi></span></th><th><span data-en-only>Visited <code>V<sub>T</sub></code></span><span data-ar-only>المزار <bdi dir="ltr"><code>V<sub>T</sub></code></bdi></span></th><th><code>d(S)</code></th><th><code>d(Y)</code></th><th><code>d(Z)</code></th><th><code>d(T)</code></th><th><code>d(X)</code></th><th><span data-en-only>Relaxations</span><span data-ar-only>التحديثات</span></th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong><span data-en-only>Init</span><span data-ar-only>البداية</span></strong></td><td>—</td><td><code>∅</code></td><td><strong>0</strong></td><td>∞</td><td>∞</td><td>∞</td><td>∞</td><td><span data-en-only>Set <code>d(S)=0</code>, all others <code>∞</code></span><span data-ar-only>نضع <bdi dir="ltr"><code>d(S)=0</code></bdi> والباقي <bdi dir="ltr"><code>∞</code></bdi></span></td></tr>
+              <tr><td><strong><span data-en-only>Iter 1</span><span data-ar-only>جولة 1</span></strong></td><td><strong>S (0)</strong></td><td><code>{S}</code></td><td>0</td><td><strong>5 (S)</strong></td><td>∞</td><td><strong>10 (S)</strong></td><td>∞</td><td><code>S→T(10): 10</code>, <code>S→Y(5): 5</code></td></tr>
+              <tr><td><strong><span data-en-only>Iter 2</span><span data-ar-only>جولة 2</span></strong></td><td><strong>Y (5)</strong></td><td><code>{S,Y}</code></td><td>0</td><td>5</td><td><strong>7 (Y)</strong></td><td><strong>8 (Y)</strong></td><td><strong>14 (Y)</strong></td><td><code>Y→T(3): 5+3=8</code>, <code>Y→X(9): 14</code>, <code>Y→Z(2): 7</code></td></tr>
+              <tr><td><strong><span data-en-only>Iter 3</span><span data-ar-only>جولة 3</span></strong></td><td><strong>Z (7)</strong></td><td><code>{S,Y,Z}</code></td><td>0</td><td>5</td><td>7</td><td>8</td><td><strong>13 (Z)</strong></td><td><code>Z→X(6): 7+6=13</code>, <code>Z→S(7): —</code></td></tr>
+              <tr><td><strong><span data-en-only>Iter 4</span><span data-ar-only>جولة 4</span></strong></td><td><strong>T (8)</strong></td><td><code>{S,Y,Z,T}</code></td><td>0</td><td>5</td><td>7</td><td>8</td><td><strong>9 (T)</strong></td><td><code>T→X(1): 8+1=9</code>, <code>T→Y(2): —</code></td></tr>
+              <tr><td><strong><span data-en-only>Iter 5</span><span data-ar-only>جولة 5</span></strong></td><td><strong>X (9)</strong></td><td><code>{S,Y,Z,T,X}</code></td><td>0</td><td>5</td><td>7</td><td>8</td><td>9</td><td><code>X→Z(4): 9+4=13 &gt; 7</code> <span data-en-only>(no change). Done!</span><span data-ar-only>(بدون تغيير). انتهينا!</span></td></tr>
+            </tbody>
+          </table>
+          <p><strong><span data-en-only>Final Shortest Paths from <code>S</code>:</span><span data-ar-only>أقصر المسارات النهائية من <bdi dir="ltr"><code>S</code></bdi>:</span></strong></p>
+          <ul>
+            <li><span data-en-only>To</span><span data-ar-only>إلى</span> <code>Y</code>: <code>S → Y</code>، <span data-en-only>cost =</span><span data-ar-only>التكلفة =</span> <strong>5</strong></li>
+            <li><span data-en-only>To</span><span data-ar-only>إلى</span> <code>Z</code>: <code>S → Y → Z</code>، <span data-en-only>cost =</span><span data-ar-only>التكلفة =</span> <code>5 + 2</code> = <strong>7</strong></li>
+            <li><span data-en-only>To</span><span data-ar-only>إلى</span> <code>T</code>: <code>S → Y → T</code>، <span data-en-only>cost =</span><span data-ar-only>التكلفة =</span> <code>5 + 3</code> = <strong>8</strong></li>
+            <li><span data-en-only>To</span><span data-ar-only>إلى</span> <code>X</code>: <code>S → Y → T → X</code>، <span data-en-only>cost =</span><span data-ar-only>التكلفة =</span> <code>5 + 3 + 1</code> = <strong>9</strong></li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- ===== QUESTION 04 ===== -->
+    <section class="exam-q-card" id="exam-q4">
+      <div class="exam-q-head">
+        <h3><span data-en-only>Question No. 04 · Iterative Improvement — 8 MCQs (CLO 12 / SO-1)</span><span data-ar-only>السؤال 04 · التحسين التكراري — 8 اختيارات (<bdi dir="ltr">CLO 12</bdi>)</span></h3>
+        <span class="exam-pts"><span data-en-only>08 pts</span><span data-ar-only>08 درجات</span></span>
+      </div>
+
+      <ul class="mcq-exam-list">
+        <li class="mcq-exam-item">
+          <strong>4.1</strong> <span data-en-only>Iterative Improvement is primarily an approach used to design algorithms for:</span><span data-ar-only>التحسين التكراري (<bdi dir="ltr">Iterative Improvement</bdi>) يستخدم أساسا لتصميم خوارزميات لـ:</span>
+          <div><span class="ans-pill"><span data-en-only>Optimization problems</span><span data-ar-only>مسائل التحسين (<bdi dir="ltr">Optimization problems</bdi>)</span></span></div>
+        </li>
+        <li class="mcq-exam-item">
+          <strong>4.2</strong> <span data-en-only>An Iterative Improvement algorithm always begins with:</span><span data-ar-only>خوارزمية التحسين التكراري تبدأ دايما بـ:</span>
+          <div><span class="ans-pill"><span data-en-only>A feasible solution</span><span data-ar-only>حل مقبول (<bdi dir="ltr">A feasible solution</bdi>)</span></span></div>
+        </li>
+        <li class="mcq-exam-item">
+          <strong>4.3</strong> <span data-en-only>Which of the following best describes a feasible solution?</span><span data-ar-only>أي عبارة توصف الحل المقبول (<bdi dir="ltr">Feasible Solution</bdi>) بأدق شكل؟</span>
+          <div><span class="ans-pill"><span data-en-only>A solution that satisfies all constraints</span><span data-ar-only>حل يحقق كل القيود والشروط</span></span></div>
+        </li>
+        <li class="mcq-exam-item">
+          <strong>4.4</strong> <span data-en-only>An Iterative Improvement algorithm terminates when:</span><span data-ar-only>خوارزمية التحسين التكراري توقف لما:</span>
+          <div><span class="ans-pill"><span data-en-only>No allowed local change improves the objective function</span><span data-ar-only>ما عاد في أي تعديل محلي مسموح يحسّن دالة الهدف</span></span></div>
+        </li>
+        <li class="mcq-exam-item">
+          <strong>4.5</strong> <span data-en-only>The issue of local vs global optimum in Iterative Improvement means that:</span><span data-ar-only>مشكلة القمة المحلية مقابل العالمية بالتحسين التكراري تعني إن:</span>
+          <div><span class="ans-pill"><span data-en-only>The algorithm may stop at a locally optimal but globally suboptimal solution</span><span data-ar-only>الخوارزمية ممكن توقف عند حل أمثل محليا بس مو الأمثل عالميا</span></span></div>
+        </li>
+        <li class="mcq-exam-item">
+          <strong>4.6</strong> <span data-en-only>Which real-world analogy is used in the slides to explain local vs global optimum?</span><span data-ar-only>وش التشبيه الواقعي اللي بالسلايدات لشرح القمة المحلية مقابل العالمية؟</span>
+          <div><span class="ans-pill"><span data-en-only>Finding the highest point in a hilly area on a foggy day</span><span data-ar-only>البحث عن أعلى نقطة بمنطقة جبلية بيوم فيه ضباب</span></span></div>
+        </li>
+        <li class="mcq-exam-item is-excluded">
+          <strong>4.7</strong> <span data-en-only>Which of the following problems is solved using Iterative Improvement?</span><span data-ar-only>أي مسألة من الجايين تنحل بالتحسين التكراري؟</span>
+          <span class="excl-badge" data-en-only>Excluded in 2026 Final — Skip (LP / Simplex)</span>
+          <span class="excl-badge" data-ar-only>محذوف في فاينل 2026 — تخطاه (<bdi dir="ltr">LP / Simplex</bdi>)</span>
+          <div style="font-size:0.84rem; color:var(--ink-muted); margin-top:4px;"><em data-en-only>(2025 key: Linear Programming Problem)</em><em data-ar-only>(إجابة 2025: <bdi dir="ltr">Linear Programming Problem</bdi>)</em></div>
+        </li>
+        <li class="mcq-exam-item is-excluded">
+          <strong>4.8</strong> <span data-en-only>The Simplex Method, discussed as an Iterative Improvement algorithm, typically:</span><span data-ar-only>طريقة <bdi dir="ltr">Simplex Method</bdi> كخوارزمية تحسين تكراري عادة:</span>
+          <span class="excl-badge" data-en-only>Excluded in 2026 Final — Skip (Simplex Method)</span>
+          <span class="excl-badge" data-ar-only>محذوف في فاينل 2026 — تخطاه (<bdi dir="ltr">Simplex Method</bdi>)</span>
+          <div style="font-size:0.84rem; color:var(--ink-muted); margin-top:4px;"><em data-en-only>(2025 key: Inspects only a small fraction of extreme points)</em><em data-ar-only>(إجابة 2025: تفحص جزء صغير بس من النقاط الطرفية)</em></div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ===== QUESTION 05 ===== -->
+    <section class="exam-q-card" id="exam-q5">
+      <div class="exam-q-head">
+        <h3><span data-en-only>Question No. 05 · NP-Complete Essay (CLO 15 / SO-1)</span><span data-ar-only>السؤال 05 · سؤال مقالي عن <bdi dir="ltr">NP-Complete</bdi> (<bdi dir="ltr">CLO 15</bdi>)</span></h3>
+        <span class="exam-pts"><span data-en-only>10 pts</span><span data-ar-only>10 درجات</span></span>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin:0;">Modern algorithm design faces fundamental <strong>limitations of computational power</strong>, which lead to the classification of problems into different <strong>complexity classes</strong>. Explain the concept of <strong>problem classification based on time complexity and decidability</strong>, and use it to <strong>describe the complexity classes P, NP, and NP-Complete</strong>.</p>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-en-only>Show Full Model Answer — Question 05 (10 pts)</span>
+          <span data-ar-only>اعرض الإجابة النموذجية الكاملة — السؤال الخامس (10 درجات)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <ol>
+            <li><strong>Limitation of Computational Power:</strong> Algorithmic problems are classified due to the limitations of algorithmic power, as not all problems can be solved efficiently. Based on time complexity, problems solvable in polynomial time are called <strong>tractable</strong>, while those requiring exponential time are considered <strong>intractable</strong>. (Based on decidability, problems solvable by some algorithm are <em>decidable</em>, while those with no algorithm at all—like the Halting Problem—are <em>undecidable</em>.)</li>
+            <li><strong>P Class:</strong> Consists of all decision problems that can be solved in polynomial time using deterministic algorithms. These problems are efficiently solvable (e.g., sorting, shortest path).</li>
+            <li><strong>NP Class:</strong> Includes decision problems for which a proposed solution can be <strong>verified in polynomial time</strong>, even if finding the solution may not be efficient (e.g., Traveling Salesman, Knapsack). All problems in <code>P</code> are also in <code>NP</code>.</li>
+            <li><strong>NP-Complete:</strong> A problem is NP-Complete if it is in <code>NP</code> AND every problem in <code>NP</code> can be polynomially reduced to it. NP-Complete problems are the hardest problems in <code>NP</code>; a polynomial-time solution to any NP-Complete problem would imply <code>P = NP</code>, which remains an open question.</li>
+            <li><strong>Correlation between the classes:</strong> <code>P ⊆ NP</code> and <code>NP-Complete ⊆ NP</code>.</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+
+    <!-- ===== QUESTION 06 ===== -->
+    <section class="exam-q-card" id="exam-q6">
+      <div class="exam-q-head">
+        <h3><span data-en-only>Question No. 06 · Backtracking — Subset-Sum State-Space Tree (CLO 14 / SO-1)</span><span data-ar-only>السؤال 06 · التراجع — شجرة حالات <bdi dir="ltr">Subset-Sum</bdi> (<bdi dir="ltr">CLO 14</bdi>)</span></h3>
+        <span class="exam-pts"><span data-en-only>12 pts</span><span data-ar-only>12 درجة</span></span>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin:0;">Consider the <strong>Subset-Sum Problem</strong>: Given a set <code>S = {s₁, s₂, …, sₙ}</code> of positive integers and a positive integer <code>d</code>, determine whether there exists a subset of <code>S</code> whose elements sum exactly to <code>d</code>.<br/>
+        Using the <strong>Backtracking</strong> approach, construct the <strong>state-space tree</strong> for the given instance: <code>S = {2, 4, 7, 9, 11}</code> and <code>d = 13</code>, clearly indicating inclusion and exclusion of elements at each level and partial sum of each node. Also identify <strong>promising and non-promising nodes</strong> based on the backtracking conditions, and show the subset(s) that satisfy the given sum.</p>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-en-only>Show Step-by-Step Solution &amp; State-Space Tree — Question 06 (12 pts)</span>
+          <span data-ar-only>اعرض الحل وشجرة الحالات — السؤال السادس (12 درجة)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <p><strong><span data-en-only>Valid Subsets summing to <code>d = 13</code> (2 pts):</span><span data-ar-only>المجموعات الجزئية الصحيحة اللي مجموعها <bdi dir="ltr"><code>d = 13</code></bdi> (درجتين):</span></strong>
+            <span class="ans-pill">{2, 4, 7}</span>
+            <span class="ans-pill">{2, 11}</span>
+            <span class="ans-pill">{4, 9}</span>
+          </p>
+          <p data-en-only><strong>Backtracking Pruning Conditions</strong> (node with current sum <code>s</code>, next element <code>s<sub>i+1</sub></code>, remaining sum <code>r</code>): a node is <strong>non-promising (pruned ✕)</strong> if <code>s + s<sub>i+1</sub> &gt; d</code> OR <code>s + r &lt; d</code>.</p>
+          <p data-ar-only><strong>شروط التقليم (<bdi dir="ltr">Pruning</bdi>):</strong> أي عقدة مجموعها الحالي <bdi dir="ltr">s</bdi> تصير غير واعدة (نوقف عندها ✕) لو <bdi dir="ltr">s + s<sub>i+1</sub> &gt; 13</bdi> أو مجموع الباقي ما يكفي يوصل لـ 13 (<bdi dir="ltr">s + r &lt; 13</bdi>).</p>
+
+          <!-- Pruned Backtracking State-Space Tree SVG -->
+          <div class="svg-diagram-box">
+            <svg viewBox="0 0 760 330" width="740" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Subset-Sum State-Space Tree for S={2,4,7,9,11}, d=13">
+              <!-- Level guides -->
+              <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#786c5e">
+                <text x="8" y="34">Root</text>
+                <text x="8" y="96">w 2</text>
+                <text x="8" y="158">w 4</text>
+                <text x="8" y="220">w 7</text>
+                <text x="8" y="276">w 9</text>
+                <text x="8" y="318">w 11</text>
+              </g>
+              <!-- Edges -->
+              <g stroke="#53493e" stroke-width="1.5" fill="none">
+                <!-- Root 0 -> 2 (w2) / 0 (wo2) -->
+                <line x1="390" y1="30" x2="220" y2="90"/>
+                <line x1="390" y1="30" x2="560" y2="90"/>
+                <!-- 2 -> 6 (w4) / 2 (wo4) -->
+                <line x1="220" y1="90" x2="125" y2="152"/>
+                <line x1="220" y1="90" x2="310" y2="152"/>
+                <!-- 6 -> 13 (w7 SOL) / 6 (wo7) -->
+                <line x1="125" y1="152" x2="78" y2="214" stroke="#1c6b4e" stroke-width="2.2"/>
+                <line x1="125" y1="152" x2="170" y2="214"/>
+                <!-- 6 -> 15 (X) / 6 (wo9 -> 17 X) -->
+                <line x1="170" y1="214" x2="140" y2="270" stroke-dasharray="3 3"/>
+                <line x1="170" y1="214" x2="198" y2="270" stroke-dasharray="3 3"/>
+                <!-- 2 (wo4) -> 9 (w7) / 2 (wo7) -->
+                <line x1="310" y1="152" x2="262" y2="214"/>
+                <line x1="310" y1="152" x2="362" y2="214"/>
+                <!-- 9 -> X (9+9>13) -->
+                <!-- 2 (wo7) -> 11 (w9, 11+11>13 X) / 2 (wo9) -> 13 (w11 SOL) -->
+                <line x1="362" y1="214" x2="328" y2="270" stroke-dasharray="3 3"/>
+                <line x1="362" y1="214" x2="404" y2="270"/>
+                <line x1="404" y1="270" x2="386" y2="312" stroke="#1c6b4e" stroke-width="2.2"/>
+                <line x1="404" y1="270" x2="438" y2="312" stroke-dasharray="3 3"/>
+                <!-- Right half: 0 (wo2) -> 4 (w4) / 0 (wo4) -->
+                <line x1="560" y1="90" x2="495" y2="152"/>
+                <line x1="560" y1="90" x2="640" y2="152"/>
+                <!-- 4 -> 11 (w7, X) / 4 (wo7) -> 13 (w9 SOL) / 4 (wo9, X) -->
+                <line x1="495" y1="152" x2="462" y2="214" stroke-dasharray="3 3"/>
+                <line x1="495" y1="152" x2="538" y2="214"/>
+                <line x1="538" y1="214" x2="512" y2="270" stroke="#1c6b4e" stroke-width="2.2"/>
+                <line x1="538" y1="214" x2="572" y2="270" stroke-dasharray="3 3"/>
+                <!-- 0 (wo4) -> 7 (w7, X) / 0 (wo7) -> 9 (w9, X) / 0 (wo9, r=11<13 X) -->
+                <line x1="640" y1="152" x2="616" y2="214" stroke-dasharray="3 3"/>
+                <line x1="640" y1="152" x2="686" y2="214" stroke-dasharray="3 3"/>
+              </g>
+
+              <!-- Nodes -->
+              <g font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="700" text-anchor="middle">
+                <circle cx="390" cy="30" r="15" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/><text x="390" y="34" fill="#1d1814">0</text>
+
+                <circle cx="220" cy="90" r="15" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/><text x="220" y="94" fill="#1d1814">2</text>
+                <circle cx="560" cy="90" r="15" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/><text x="560" y="94" fill="#1d1814">0</text>
+
+                <circle cx="125" cy="152" r="15" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/><text x="125" y="156" fill="#1d1814">6</text>
+                <circle cx="310" cy="152" r="15" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/><text x="310" y="156" fill="#1d1814">2</text>
+                <circle cx="495" cy="152" r="15" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/><text x="495" y="156" fill="#1d1814">4</text>
+                <circle cx="640" cy="152" r="15" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/><text x="640" y="156" fill="#1d1814">0</text>
+
+                <!-- Level 3 (after 7) -->
+                <circle cx="78" cy="214" r="16" fill="#1c6b4e" stroke="#49b388" stroke-width="2.2"/><text x="78" y="218" fill="#fff">13</text>
+                <text x="78" y="242" fill="#1c6b4e" font-size="10">{2,4,7}</text>
+
+                <circle cx="170" cy="214" r="14" fill="#ede5d6" stroke="#1f4f78" stroke-width="1.8"/><text x="170" y="218" fill="#1d1814">6</text>
+                <circle cx="262" cy="214" r="14" fill="#f9e6e4" stroke="#b23728" stroke-width="1.8"/><text x="262" y="218" fill="#b23728">9✕</text>
+                <circle cx="362" cy="214" r="14" fill="#ede5d6" stroke="#1f4f78" stroke-width="1.8"/><text x="362" y="218" fill="#1d1814">2</text>
+                <circle cx="462" cy="214" r="14" fill="#f9e6e4" stroke="#b23728" stroke-width="1.8"/><text x="462" y="218" fill="#b23728">11✕</text>
+                <circle cx="538" cy="214" r="14" fill="#ede5d6" stroke="#1f4f78" stroke-width="1.8"/><text x="538" y="218" fill="#1d1814">4</text>
+                <circle cx="616" cy="214" r="14" fill="#f9e6e4" stroke="#b23728" stroke-width="1.8"/><text x="616" y="218" fill="#b23728">7✕</text>
+                <circle cx="686" cy="214" r="14" fill="#f9e6e4" stroke="#b23728" stroke-width="1.8"/><text x="686" y="218" fill="#b23728">0✕</text>
+
+                <!-- Level 4 (after 9) -->
+                <circle cx="140" cy="270" r="13" fill="#f9e6e4" stroke="#b23728" stroke-width="1.6"/><text x="140" y="274" fill="#b23728" font-size="10">15✕</text>
+                <circle cx="198" cy="270" r="13" fill="#f9e6e4" stroke="#b23728" stroke-width="1.6"/><text x="198" y="274" fill="#b23728" font-size="10">6✕</text>
+                <circle cx="328" cy="270" r="13" fill="#f9e6e4" stroke="#b23728" stroke-width="1.6"/><text x="328" y="274" fill="#b23728" font-size="10">11✕</text>
+                <circle cx="404" cy="270" r="13" fill="#ede5d6" stroke="#1f4f78" stroke-width="1.8"/><text x="404" y="274" fill="#1d1814" font-size="10.5">2</text>
+
+                <circle cx="512" cy="270" r="16" fill="#1c6b4e" stroke="#49b388" stroke-width="2.2"/><text x="512" y="274" fill="#fff">13</text>
+                <text x="512" y="298" fill="#1c6b4e" font-size="10">{4,9}</text>
+                <circle cx="572" cy="270" r="13" fill="#f9e6e4" stroke="#b23728" stroke-width="1.6"/><text x="572" y="274" fill="#b23728" font-size="10">4✕</text>
+
+                <!-- Level 5 (after 11) -->
+                <circle cx="386" cy="312" r="15" fill="#1c6b4e" stroke="#49b388" stroke-width="2.2"/><text x="386" y="316" fill="#fff">13</text>
+                <text x="326" y="316" fill="#1c6b4e" font-size="10">{2,11}</text>
+                <circle cx="438" cy="312" r="13" fill="#f9e6e4" stroke="#b23728" stroke-width="1.6"/><text x="438" y="316" fill="#b23728" font-size="10">2✕</text>
+              </g>
+            </svg>
+          </div>
+          <p data-en-only style="margin-bottom:0;"><strong>Legend:</strong> Left branch = <strong>include</strong> element, Right branch = <strong>exclude</strong> element. Green circles = valid solutions summing to <code>13</code>. Red <code>✕</code> circles = non-promising nodes pruned because <code>s + s<sub>i+1</sub> &gt; 13</code> or <code>s + r &lt; 13</code>.</p>
+          <p data-ar-only style="margin-bottom:0;"><strong>دليل الشجرة:</strong> الفرع اليسار = <strong>خذ</strong> العنصر، الفرع اليمين = <strong>اتركه</strong>. الدوائر الخضراء = الحلول الصحيحة بمجموع 13. الدوائر الحمراء <bdi dir="ltr">✕</bdi> = عقد مقلمة (غير واعدة).</p>
+        </div>
+      </details>
+    </section>
+
+  </article>
+
+</main>
+
+<script src="../kinetic-ch06.js"></script>
+</body>
+</html>
