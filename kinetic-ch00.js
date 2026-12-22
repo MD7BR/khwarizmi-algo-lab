@@ -127,6 +127,12 @@
     const modeBtns = document.querySelectorAll('[data-loop-mode]');
     if (!presetSel || !codeBox) return;
 
+    const M = inner => '<math>' + inner + '</math>';
+    const MSUM = (varName, lo, hi) =>
+      '<munderover><mo>∑</mo><mrow><mi>' + varName + '</mi><mo>=</mo>' + lo + '</mrow><mrow>' + hi + '</mrow></munderover>';
+    const MFRAC = (num, den) => '<mfrac><mrow>' + num + '</mrow><mrow>' + den + '</mrow></mfrac>';
+    const MTHETA = inner => M('<mi>Θ</mi><mo>(</mo>' + inner + '<mo>)</mo>');
+
     const LOOPS = {
       single: {
         lines: [
@@ -135,19 +141,19 @@
           { txt: '    if (A[i] > maxVal) maxVal = A[i];', role: 'op' },
           { txt: '}', role: '' }
         ],
-        basicOp: { en: 'A[i] > maxVal', ar: 'المقارنة A[i] > maxVal' },
-        summation: '∑(i = 1 .. n−1) 1',
-        closed: '(n − 1) − 1 + 1 = n − 1',
-        theta: 'Θ(n)',
+        basicOp: { en: 'A[i] > maxVal', ar: 'المقارنة <bdi dir="ltr">A[i] &gt; maxVal</bdi>' },
+        summation: M(MSUM('i', '<mn>1</mn>', '<mi>n</mi><mo>−</mo><mn>1</mn>') + '<mn>1</mn>'),
+        closed: M('<mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>−</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn>'),
+        theta: MTHETA('<mi>n</mi>'),
         diySummationOpts: [
-          { label: '∑(i = 1 .. n−1) 1', ok: true },
-          { label: '∑(i = 0 .. n) i', ok: false },
-          { label: '∑(i = 1 .. n) ∑(j = 1 .. n) 1', ok: false }
+          { label: M(MSUM('i', '<mn>1</mn>', '<mi>n</mi><mo>−</mo><mn>1</mn>') + '<mn>1</mn>'), ok: true },
+          { label: M(MSUM('i', '<mn>0</mn>', '<mi>n</mi>') + '<mi>i</mi>'), ok: false },
+          { label: M(MSUM('i', '<mn>1</mn>', '<mi>n</mi>') + MSUM('j', '<mn>1</mn>', '<mi>n</mi>') + '<mn>1</mn>'), ok: false }
         ],
         diyThetaOpts: [
-          { label: 'Θ(1)', ok: false },
-          { label: 'Θ(n)', ok: true },
-          { label: 'Θ(n²)', ok: false }
+          { label: MTHETA('<mn>1</mn>'), ok: false },
+          { label: MTHETA('<mi>n</mi>'), ok: true },
+          { label: MTHETA('<msup><mi>n</mi><mn>2</mn></msup>'), ok: false }
         ]
       },
       triangular: {
@@ -158,19 +164,19 @@
           { txt: '    }', role: '' },
           { txt: '}', role: '' }
         ],
-        basicOp: { en: 'A[i] == A[j]', ar: 'المقارنة A[i] == A[j]' },
-        summation: '∑(i = 0 .. n−2) ∑(j = i+1 .. n−1) 1',
-        closed: 'n(n − 1) / 2',
-        theta: 'Θ(n²)',
+        basicOp: { en: 'A[i] == A[j]', ar: 'المقارنة <bdi dir="ltr">A[i] == A[j]</bdi>' },
+        summation: M(MSUM('i', '<mn>0</mn>', '<mi>n</mi><mo>−</mo><mn>2</mn>') + MSUM('j', '<mi>i</mi><mo>+</mo><mn>1</mn>', '<mi>n</mi><mo>−</mo><mn>1</mn>') + '<mn>1</mn>'),
+        closed: M(MFRAC('<mi>n</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo>', '<mn>2</mn>')),
+        theta: MTHETA('<msup><mi>n</mi><mn>2</mn></msup>'),
         diySummationOpts: [
-          { label: '∑(i = 0 .. n−2) ∑(j = i+1 .. n−1) 1', ok: true },
-          { label: '∑(i = 0 .. n−1) 1', ok: false },
-          { label: '∑(i = 0 .. n−1) ∑(j = 0 .. n−1) i', ok: false }
+          { label: M(MSUM('i', '<mn>0</mn>', '<mi>n</mi><mo>−</mo><mn>2</mn>') + MSUM('j', '<mi>i</mi><mo>+</mo><mn>1</mn>', '<mi>n</mi><mo>−</mo><mn>1</mn>') + '<mn>1</mn>'), ok: true },
+          { label: M(MSUM('i', '<mn>0</mn>', '<mi>n</mi><mo>−</mo><mn>1</mn>') + '<mn>1</mn>'), ok: false },
+          { label: M(MSUM('i', '<mn>0</mn>', '<mi>n</mi><mo>−</mo><mn>1</mn>') + MSUM('j', '<mn>0</mn>', '<mi>n</mi><mo>−</mo><mn>1</mn>') + '<mi>i</mi>'), ok: false }
         ],
         diyThetaOpts: [
-          { label: 'Θ(n log n)', ok: false },
-          { label: 'Θ(n²)', ok: true },
-          { label: 'Θ(n³)', ok: false }
+          { label: MTHETA('<mi>n</mi><mo>log</mo><mi>n</mi>'), ok: false },
+          { label: MTHETA('<msup><mi>n</mi><mn>2</mn></msup>'), ok: true },
+          { label: MTHETA('<msup><mi>n</mi><mn>3</mn></msup>'), ok: false }
         ]
       },
       halving: {
@@ -181,19 +187,19 @@
           { txt: '    count++;', role: '' },
           { txt: '}', role: '' }
         ],
-        basicOp: { en: 'n = n / 2', ar: 'القسمة n = n / 2' },
-        summation: 'n / 2ᵏ = 1  ⇒  k = ⌊log₂ n⌋',
-        closed: '⌊log₂ n⌋',
-        theta: 'Θ(log n)',
+        basicOp: { en: 'n = n / 2', ar: 'القسمة <bdi dir="ltr">n = n / 2</bdi>' },
+        summation: M(MFRAC('<mi>n</mi>', '<msup><mn>2</mn><mi>k</mi></msup>') + '<mo>=</mo><mn>1</mn><mspace width="0.5em"/><mo>⇒</mo><mspace width="0.5em"/><mi>k</mi><mo>=</mo><mo>⌊</mo><msub><mo>log</mo><mn>2</mn></msub><mi>n</mi><mo>⌋</mo>'),
+        closed: M('<mo>⌊</mo><msub><mo>log</mo><mn>2</mn></msub><mi>n</mi><mo>⌋</mo>'),
+        theta: MTHETA('<mo>log</mo><mi>n</mi>'),
         diySummationOpts: [
-          { label: '∑(i = 1 .. n) 2', ok: false },
-          { label: 'n / 2ᵏ = 1  ⇒  k = ⌊log₂ n⌋', ok: true },
-          { label: '∑(i = 0 .. n) 2ⁱ', ok: false }
+          { label: M(MSUM('i', '<mn>1</mn>', '<mi>n</mi>') + '<mn>2</mn>'), ok: false },
+          { label: M(MFRAC('<mi>n</mi>', '<msup><mn>2</mn><mi>k</mi></msup>') + '<mo>=</mo><mn>1</mn><mspace width="0.4em"/><mo>⇒</mo><mspace width="0.4em"/><mi>k</mi><mo>=</mo><mo>⌊</mo><msub><mo>log</mo><mn>2</mn></msub><mi>n</mi><mo>⌋</mo>'), ok: true },
+          { label: M(MSUM('i', '<mn>0</mn>', '<mi>n</mi>') + '<msup><mn>2</mn><mi>i</mi></msup>'), ok: false }
         ],
         diyThetaOpts: [
-          { label: 'Θ(log n)', ok: true },
-          { label: 'Θ(n / 2) = Θ(n)', ok: false },
-          { label: 'Θ(2ⁿ)', ok: false }
+          { label: MTHETA('<mo>log</mo><mi>n</mi>'), ok: true },
+          { label: M('<mi>Θ</mi><mo>(</mo>' + MFRAC('<mi>n</mi>', '<mn>2</mn>') + '<mo>)</mo><mo>=</mo><mi>Θ</mi><mo>(</mo><mi>n</mi><mo>)</mo>'), ok: false },
+          { label: MTHETA('<msup><mn>2</mn><mi>n</mi></msup>'), ok: false }
         ]
       },
       triple: {
@@ -203,19 +209,19 @@
           { txt: '    for (int k = 0; k < n; k++)', role: 'loop' },
           { txt: '      C[i][j] += A[i][k] * B[k][j];', role: 'op' }
         ],
-        basicOp: { en: 'A[i][k] * B[k][j]', ar: 'الضرب A[i][k] * B[k][j]' },
-        summation: '∑(i=0..n−1) ∑(j=0..n−1) ∑(k=0..n−1) 1',
-        closed: 'n · n · n = n³',
-        theta: 'Θ(n³)',
+        basicOp: { en: 'A[i][k] * B[k][j]', ar: 'الضرب <bdi dir="ltr">A[i][k] * B[k][j]</bdi>' },
+        summation: M(MSUM('i', '<mn>0</mn>', '<mi>n</mi><mo>−</mo><mn>1</mn>') + MSUM('j', '<mn>0</mn>', '<mi>n</mi><mo>−</mo><mn>1</mn>') + MSUM('k', '<mn>0</mn>', '<mi>n</mi><mo>−</mo><mn>1</mn>') + '<mn>1</mn>'),
+        closed: M('<mi>n</mi><mo>·</mo><mi>n</mi><mo>·</mo><mi>n</mi><mo>=</mo><msup><mi>n</mi><mn>3</mn></msup>'),
+        theta: MTHETA('<msup><mi>n</mi><mn>3</mn></msup>'),
         diySummationOpts: [
-          { label: '∑(i=0..n−1) ∑(j=0..n−1) 1', ok: false },
-          { label: '∑(i=0..n−1) ∑(j=0..n−1) ∑(k=0..n−1) 1', ok: true },
-          { label: '∑(i=1..n) i', ok: false }
+          { label: M(MSUM('i', '<mn>0</mn>', '<mi>n</mi><mo>−</mo><mn>1</mn>') + MSUM('j', '<mn>0</mn>', '<mi>n</mi><mo>−</mo><mn>1</mn>') + '<mn>1</mn>'), ok: false },
+          { label: M(MSUM('i', '<mn>0</mn>', '<mi>n</mi><mo>−</mo><mn>1</mn>') + MSUM('j', '<mn>0</mn>', '<mi>n</mi><mo>−</mo><mn>1</mn>') + MSUM('k', '<mn>0</mn>', '<mi>n</mi><mo>−</mo><mn>1</mn>') + '<mn>1</mn>'), ok: true },
+          { label: M(MSUM('i', '<mn>1</mn>', '<mi>n</mi>') + '<mi>i</mi>'), ok: false }
         ],
         diyThetaOpts: [
-          { label: 'Θ(n²)', ok: false },
-          { label: 'Θ(3n)', ok: false },
-          { label: 'Θ(n³)', ok: true }
+          { label: MTHETA('<msup><mi>n</mi><mn>2</mn></msup>'), ok: false },
+          { label: MTHETA('<mn>3</mn><mi>n</mi>'), ok: false },
+          { label: MTHETA('<msup><mi>n</mi><mn>3</mn></msup>'), ok: true }
         ]
       }
     };
@@ -273,8 +279,8 @@
         },
         {
           num: '04',
-          en: 'Tight Bound Θ(...)',
-          ar: 'الحد المحكم Θ(...)',
+          en: 'Tight Bound ' + M('<mi>Θ</mi><mo>(</mo><mo>…</mo><mo>)</mo>'),
+          ar: 'الحد المحكم ' + M('<mi>Θ</mi><mo>(</mo><mo>…</mo><mo>)</mo>'),
           val: data.theta,
           shown: mode === 'demo' ? step >= 4 : step >= 2
         }
@@ -303,21 +309,21 @@
         opts.forEach(opt => {
           const btn = document.createElement('button');
           btn.className = 'diy-choice-btn';
-          btn.innerHTML = '<code>' + opt.label + '</code>';
+          btn.innerHTML = opt.label;
           btn.addEventListener('click', () => {
             if (opt.ok) {
               step++;
               render();
               if (step === 1) {
                 setStatus(
-                  'Spot on! Closed form is <code>' + data.closed + '</code>. Now pick the final tight bound <code>Θ(...)</code>.',
-                  'ممتاز! الصيغة المغلقة هي <code>' + data.closed + '</code>. الحين اختر الحد المحكم النهائي <code>Θ(...)</code>.',
+                  'Spot on! Closed form is ' + data.closed + '. Now pick the final tight bound ' + M('<mi>Θ</mi><mo>(</mo><mo>…</mo><mo>)</mo>') + '.',
+                  'ممتاز! الصيغة المغلقة هي ' + data.closed + '. الحين اختر الحد المحكم النهائي ' + M('<mi>Θ</mi><mo>(</mo><mo>…</mo><mo>)</mo>') + '.',
                   'ok'
                 );
               } else {
                 setStatus(
-                  'Complete! You converted the loop all the way to <code>' + data.theta + '</code>. Try another loop preset above!',
-                  'كفو عليك! حوّلت الحلقة بالكامل وطلّعت <code>' + data.theta + '</code>. جرّب كود ثاني من القائمة فوق!',
+                  'Complete! You converted the loop all the way to ' + data.theta + '. Try another loop preset above!',
+                  'كفو عليك! حوّلت الحلقة بالكامل وطلّعت ' + data.theta + '. جرّب كود ثاني من القائمة فوق!',
                   'ok'
                 );
               }
@@ -351,18 +357,18 @@
         );
       } else if (step === 2) {
         setStatus(
-          'Step 2: Translate each loop into a summation/count: <code>' + data.summation + '</code>.',
-          'الخطوة 2: حوّلنا كل حلقة إلى مجموع أو معادلة عد: <code>' + data.summation + '</code>.'
+          'Step 2: Translate each loop into a summation/count: ' + data.summation + '.',
+          'الخطوة 2: حوّلنا كل حلقة إلى مجموع أو معادلة عد: ' + data.summation + '.'
         );
       } else if (step === 3) {
         setStatus(
-          'Step 3: Evaluate from inside out using the Golden Identities → <code>' + data.closed + '</code>.',
-          'الخطوة 3: فكينا المجموع من الداخل للخارج بالقوانين الذهبية ← <code>' + data.closed + '</code>.'
+          'Step 3: Evaluate from inside out using the Golden Identities → ' + data.closed + '.',
+          'الخطوة 3: فكينا المجموع من الداخل للخارج بالقوانين الذهبية ← ' + data.closed + '.'
         );
       } else if (step === 4) {
         setStatus(
-          'Step 4: Drop lower-order terms and constants → Final tight bound is <strong><code>' + data.theta + '</code></strong>!',
-          'الخطوة 4: شلنا الثوابت والحدود الصغيرة ← النتيجة النهائية هي <strong><code>' + data.theta + '</code></strong>!',
+          'Step 4: Drop lower-order terms and constants → Final tight bound is <strong>' + data.theta + '</strong>!',
+          'الخطوة 4: شلنا الثوابت والحدود الصغيرة ← النتيجة النهائية هي <strong>' + data.theta + '</strong>!',
           'ok'
         );
       }
@@ -373,7 +379,7 @@
       render();
       if (mode === 'demo') {
         setStatus(
-          'Watch Mode: Press <strong>Next Step</strong> to trace this loop from code → Basic Op → Summation → Closed Form → <code>Θ(...)</code>.',
+          'Watch Mode: Press <strong>Next Step</strong> to trace this loop from code → Basic Op → Summation → Closed Form → ' + M('<mi>Θ</mi><mo>(</mo><mo>…</mo><mo>)</mo>') + '.',
           'وضع العرض: اضغط <strong>الخطوة الجاية</strong> عشان تشوف التحويل من الكود إلى العملية الأساسية ثم المجموع والنتيجة النهائية.'
         );
       } else {
@@ -424,69 +430,82 @@
     const modeBtns = document.querySelectorAll('[data-mt-mode]');
     if (!presetSel || !eqBanner) return;
 
-    const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴' };
-    const SUB = { 2: '₂', 3: '₃' };
+    const M = inner => '<math>' + inner + '</math>';
+    const MBLOCK = inner => '<math display="block">' + inner + '</math>';
+    const MTHETA = inner => M('<mi>Θ</mi><mo>(</mo>' + inner + '<mo>)</mo>');
+    const mathFnTerm = d => (d === 0 ? '<mn>1</mn>' : (d === 1 ? '<mi>n</mi>' : '<msup><mi>n</mi><mn>' + d + '</mn></msup>'));
 
-    function buildRecurrence(a, b, d) {
-      const fnTerm = d === 0 ? '1' : (d === 1 ? 'n' : 'n' + (SUP[d] || '^' + d));
-      const eq = 'T(n) = ' + a + '·T(n/' + b + ') + ' + fnTerm + '   (f(n) = n' + (SUP[d] || '^' + d) + ')';
+    function mathThetaChoice(key, html) {
+      return { key, html };
+    }
+
+    function buildRecurrence(a, b, d, approxDigits) {
+      const fnTerm = mathFnTerm(d);
+      const eqCoreInner =
+        '<mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo>' +
+        '<mn>' + a + '</mn><mo>·</mo><mi>T</mi><mo>(</mo><mfrac><mi>n</mi><mn>' + b + '</mn></mfrac><mo>)</mo>' +
+        '<mo>+</mo>' + fnTerm;
+      const eq = MBLOCK(
+        eqCoreInner +
+        '<mspace width="1.2em"/><mo>(</mo><mi>f</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><msup><mi>n</mi><mn>' + d + '</mn></msup><mo>)</mo>'
+      );
+      const eqShort = M(eqCoreInner);
       const bd = Math.pow(b, d);
       const winCase = a < bd ? 1 : (a === bd ? 2 : 3);
 
-      const c1Theta = 'Θ(' + fnTerm + ')';
-      const c2Theta = d === 0 ? 'Θ(log n)' : (d === 1 ? 'Θ(n log n)' : 'Θ(n' + (SUP[d] || '^' + d) + ' log n)');
+      const c1 = mathThetaChoice('c1_' + d, MTHETA(fnTerm));
+      const c2Inner = d === 0 ? '<mo>log</mo><mi>n</mi>' : (d === 1 ? '<mi>n</mi><mo>log</mo><mi>n</mi>' : '<msup><mi>n</mi><mn>' + d + '</mn></msup><mo>log</mo><mi>n</mi>');
+      const c2 = mathThetaChoice('c2_' + d, MTHETA(c2Inner));
+
       const logVal = Math.log(a) / Math.log(b);
-      let c3Theta;
+      let c3;
       if (Math.abs(logVal - Math.round(logVal)) < 1e-9) {
         const k = Math.round(logVal);
-        c3Theta = k === 0 ? 'Θ(1)' : (k === 1 ? 'Θ(n)' : 'Θ(n' + (SUP[k] || '^' + k) + ')');
+        const kTerm = k === 0 ? '<mn>1</mn>' : (k === 1 ? '<mi>n</mi>' : '<msup><mi>n</mi><mn>' + k + '</mn></msup>');
+        c3 = mathThetaChoice('c1_' + k, MTHETA(kTerm));
       } else {
-        c3Theta = 'Θ(n^(log' + (SUB[b] || '_' + b) + ' ' + a + ')) ≈ Θ(n^' + logVal.toFixed(2) + ')';
+        const digits = approxDigits || 2;
+        c3 = mathThetaChoice(
+          'c3_' + a + '_' + b,
+          M(
+            '<mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mrow><msub><mo>log</mo><mn>' + b + '</mn></msub><mn>' + a + '</mn></mrow></msup><mo>)</mo>' +
+            '<mo>≈</mo><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>' + logVal.toFixed(digits) + '</mn></msup><mo>)</mo>'
+          )
+        );
       }
 
-      const theta = winCase === 1 ? c1Theta : (winCase === 2 ? c2Theta : c3Theta);
+      const thetaObj = winCase === 1 ? c1 : (winCase === 2 ? c2 : c3);
       const opts = [];
-      [c1Theta, c2Theta, c3Theta].forEach(opt => {
-        if (!opts.includes(opt)) opts.push(opt);
+      const seen = new Set();
+      [c1, c2, c3].forEach(opt => {
+        if (!seen.has(opt.key)) {
+          seen.add(opt.key);
+          opts.push(opt);
+        }
       });
-      const fallbacks = ['Θ(1)', 'Θ(log n)', 'Θ(n)', 'Θ(n log n)', 'Θ(n²)', 'Θ(n³)'];
+      const fallbacks = [
+        mathThetaChoice('c1_0', MTHETA('<mn>1</mn>')),
+        mathThetaChoice('c2_0', MTHETA('<mo>log</mo><mi>n</mi>')),
+        mathThetaChoice('c1_1', MTHETA('<mi>n</mi>')),
+        mathThetaChoice('c2_1', MTHETA('<mi>n</mi><mo>log</mo><mi>n</mi>')),
+        mathThetaChoice('c1_2', MTHETA('<msup><mi>n</mi><mn>2</mn></msup>')),
+        mathThetaChoice('c1_3', MTHETA('<msup><mi>n</mi><mn>3</mn></msup>'))
+      ];
       for (let i = 0; i < fallbacks.length && opts.length < 3; i++) {
-        if (!opts.includes(fallbacks[i])) opts.push(fallbacks[i]);
+        if (!seen.has(fallbacks[i].key)) {
+          seen.add(fallbacks[i].key);
+          opts.push(fallbacks[i]);
+        }
       }
-      return { eq, a, b, d, winCase, theta, thetaOpts: opts };
+      return { eq, eqShort, a, b, d, winCase, thetaKey: thetaObj.key, theta: thetaObj.html, thetaOpts: opts };
     }
 
     const PRESETS = {
-      bsearch: {
-        eq: 'T(n) = 1·T(n/2) + 1   (f(n) = n⁰)',
-        a: 1, b: 2, d: 0, winCase: 2,
-        theta: 'Θ(log n)',
-        thetaOpts: ['Θ(1)', 'Θ(log n)', 'Θ(n)']
-      },
-      mergesort: {
-        eq: 'T(n) = 2·T(n/2) + n   (f(n) = n¹)',
-        a: 2, b: 2, d: 1, winCase: 2,
-        theta: 'Θ(n log n)',
-        thetaOpts: ['Θ(n)', 'Θ(n log n)', 'Θ(n²)']
-      },
-      strassen: {
-        eq: 'T(n) = 7·T(n/2) + n²   (f(n) = n²)',
-        a: 7, b: 2, d: 2, winCase: 3,
-        theta: 'Θ(n^(log₂ 7)) ≈ Θ(n^2.81)',
-        thetaOpts: ['Θ(n²)', 'Θ(n² log n)', 'Θ(n^(log₂ 7)) ≈ Θ(n^2.81)']
-      },
-      karatsuba: {
-        eq: 'T(n) = 3·T(n/2) + n   (f(n) = n¹)',
-        a: 3, b: 2, d: 1, winCase: 3,
-        theta: 'Θ(n^(log₂ 3)) ≈ Θ(n^1.585)',
-        thetaOpts: ['Θ(n)', 'Θ(n log n)', 'Θ(n^(log₂ 3)) ≈ Θ(n^1.585)']
-      },
-      exam: {
-        eq: 'T(n) = 4·T(n/2) + n³   (f(n) = n³)',
-        a: 4, b: 2, d: 3, winCase: 1,
-        theta: 'Θ(n³)',
-        thetaOpts: ['Θ(n²)', 'Θ(n³)', 'Θ(n³ log n)']
-      }
+      bsearch: buildRecurrence(1, 2, 0),
+      mergesort: buildRecurrence(2, 2, 1),
+      strassen: buildRecurrence(7, 2, 2, 2),
+      karatsuba: buildRecurrence(3, 2, 1, 3),
+      exam: buildRecurrence(4, 2, 3)
     };
 
     const RAND_A = [1, 2, 3, 4, 8, 9];
@@ -515,17 +534,17 @@
       statusEl.innerHTML = t(en, ar);
     }
 
-    function cmpSymbol(a, bd) {
-      if (a < bd) return '<';
+    function cmpSymbolHtml(a, bd) {
+      if (a < bd) return '&lt;';
       if (a === bd) return '=';
-      return '>';
+      return '&gt;';
     }
 
     function render() {
       const p = currentProblem;
       const bd = Math.pow(p.b, p.d);
-      const sym = cmpSymbol(p.a, bd);
-      eqBanner.textContent = p.eq;
+      const sym = cmpSymbolHtml(p.a, bd);
+      eqBanner.innerHTML = p.eq;
 
       const isDiyInput = mode === 'diy' && step === 0;
       valA.hidden = isDiyInput; inA.hidden = !isDiyInput;
@@ -542,15 +561,19 @@
       boxCmp.classList.toggle('lit', (mode === 'demo' && step >= 2) || (mode === 'diy' && step >= 1));
 
       if (mode === 'demo') {
-        valA.textContent = step >= 1 ? String(p.a) : '?';
-        valB.textContent = step >= 1 ? String(p.b) : '?';
-        valD.textContent = step >= 1 ? String(p.d) : '?';
-        valCmp.textContent = step >= 2 ? (p.a + ' ' + sym + ' ' + p.b + '^' + p.d + ' (' + bd + ')') : '?';
+        valA.innerHTML = step >= 1 ? M('<mn>' + p.a + '</mn>') : '?';
+        valB.innerHTML = step >= 1 ? M('<mn>' + p.b + '</mn>') : '?';
+        valD.innerHTML = step >= 1 ? M('<mn>' + p.d + '</mn>') : '?';
+        valCmp.innerHTML = step >= 2
+          ? M('<mn>' + p.a + '</mn><mo>' + sym + '</mo><msup><mn>' + p.b + '</mn><mn>' + p.d + '</mn></msup><mspace width="0.25em"/><mo>(</mo><mn>' + bd + '</mn><mo>)</mo>')
+          : '?';
       } else {
-        valA.textContent = String(p.a);
-        valB.textContent = String(p.b);
-        valD.textContent = String(p.d);
-        valCmp.textContent = step >= 1 ? (p.a + ' ' + sym + ' ' + bd) : '?';
+        valA.innerHTML = M('<mn>' + p.a + '</mn>');
+        valB.innerHTML = M('<mn>' + p.b + '</mn>');
+        valD.innerHTML = M('<mn>' + p.d + '</mn>');
+        valCmp.innerHTML = step >= 1
+          ? M('<mn>' + p.a + '</mn><mo>' + sym + '</mo><mn>' + bd + '</mn>')
+          : '?';
       }
 
       caseCards.forEach(card => {
@@ -571,21 +594,21 @@
         shuffledThetaOpts.forEach(opt => {
           const btn = document.createElement('button');
           btn.className = 'diy-choice-btn';
-          btn.innerHTML = '<code>' + opt + '</code>';
+          btn.innerHTML = opt.html;
           btn.addEventListener('click', () => {
-            if (opt === p.theta) {
+            if (opt.key === p.thetaKey) {
               step = 3;
               render();
               setStatus(
-                'Solved! <code>' + p.eq.split('   ')[0] + '</code> belongs to <strong><code>' + p.theta + '</code></strong>.',
-                'عاش! حل المعادلة <code>' + p.eq.split('   ')[0] + '</code> هو <strong><code>' + p.theta + '</code></strong>.',
+                'Solved! ' + p.eqShort + ' belongs to <strong>' + p.theta + '</strong>.',
+                'عاش! حل المعادلة ' + p.eqShort + ' هو <strong>' + p.theta + '</strong>.',
                 'ok'
               );
             } else {
               btn.classList.add('is-bad');
               setStatus(
-                'Check the winning Case ' + p.winCase + ' formula above and plug in your a, b, d values!',
-                'راجع معادلة الحالة ' + p.winCase + ' الفائزة فوق وعوض بقيم a و b و d!',
+                'Check the winning Case ' + p.winCase + ' formula above and plug in your ' + M('<mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>d</mi>') + ' values!',
+                'راجع معادلة الحالة ' + p.winCase + ' الفائزة فوق وعوض بقيم ' + M('<mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>d</mi>') + '!',
                 'err'
               );
             }
@@ -601,23 +624,23 @@
       if (mode !== 'demo' || step >= 3) return;
       const p = currentProblem;
       const bd = Math.pow(p.b, p.d);
-      const sym = cmpSymbol(p.a, bd);
+      const sym = cmpSymbolHtml(p.a, bd);
       step++;
       render();
       if (step === 1) {
         setStatus(
-          'Step 1: Read parameters directly from the recurrence → <code>a = ' + p.a + '</code>, <code>b = ' + p.b + '</code>, <code>d = ' + p.d + '</code>.',
-          'الخطوة 1: استخرجنا القيم مباشرة من المعادلة ← <code>a = ' + p.a + '</code>، <code>b = ' + p.b + '</code>، <code>d = ' + p.d + '</code>.'
+          'Step 1: Read parameters directly from the recurrence → ' + M('<mi>a</mi><mo>=</mo><mn>' + p.a + '</mn>') + ', ' + M('<mi>b</mi><mo>=</mo><mn>' + p.b + '</mn>') + ', ' + M('<mi>d</mi><mo>=</mo><mn>' + p.d + '</mn>') + '.',
+          'الخطوة 1: استخرجنا القيم مباشرة من المعادلة ← ' + M('<mi>a</mi><mo>=</mo><mn>' + p.a + '</mn>') + '، ' + M('<mi>b</mi><mo>=</mo><mn>' + p.b + '</mn>') + '، ' + M('<mi>d</mi><mo>=</mo><mn>' + p.d + '</mn>') + '.'
         );
       } else if (step === 2) {
         setStatus(
-          'Step 2: Compute <code>bᵈ = ' + p.b + '^' + p.d + ' = ' + bd + '</code> and compare: <code>a (' + p.a + ') ' + sym + ' bᵈ (' + bd + ')</code>.',
-          'الخطوة 2: حسبنا <code>bᵈ = ' + p.b + '^' + p.d + ' = ' + bd + '</code> وقارنا: <code>a (' + p.a + ') ' + sym + ' bᵈ (' + bd + ')</code>.'
+          'Step 2: Compute ' + M('<msup><mi>b</mi><mi>d</mi></msup><mo>=</mo><msup><mn>' + p.b + '</mn><mn>' + p.d + '</mn></msup><mo>=</mo><mn>' + bd + '</mn>') + ' and compare: ' + M('<mi>a</mi><mspace width="0.2em"/><mo>(</mo><mn>' + p.a + '</mn><mo>)</mo><mo>' + sym + '</mo><msup><mi>b</mi><mi>d</mi></msup><mspace width="0.2em"/><mo>(</mo><mn>' + bd + '</mn><mo>)</mo>') + '.',
+          'الخطوة 2: حسبنا ' + M('<msup><mi>b</mi><mi>d</mi></msup><mo>=</mo><msup><mn>' + p.b + '</mn><mn>' + p.d + '</mn></msup><mo>=</mo><mn>' + bd + '</mn>') + ' وقارنا: ' + M('<mi>a</mi><mspace width="0.2em"/><mo>(</mo><mn>' + p.a + '</mn><mo>)</mo><mo>' + sym + '</mo><msup><mi>b</mi><mi>d</mi></msup><mspace width="0.2em"/><mo>(</mo><mn>' + bd + '</mn><mo>)</mo>') + '.'
         );
       } else if (step === 3) {
         setStatus(
-          'Step 3: <strong>Case ' + p.winCase + '</strong> wins! Final complexity: <strong><code>' + p.theta + '</code></strong>.',
-          'الخطوة 3: <strong>الحالة ' + p.winCase + '</strong> هي اللي تفوز! النتيجة النهائية: <strong><code>' + p.theta + '</code></strong>.',
+          'Step 3: <strong>Case ' + p.winCase + '</strong> wins! Final complexity: <strong>' + p.theta + '</strong>.',
+          'الخطوة 3: <strong>الحالة ' + p.winCase + '</strong> هي اللي تفوز! النتيجة النهائية: <strong>' + p.theta + '</strong>.',
           'ok'
         );
       }
@@ -632,14 +655,14 @@
         step = 1;
         render();
         setStatus(
-          'Correct! <code>a = ' + p.a + ', b = ' + p.b + ', d = ' + p.d + '</code> so <code>bᵈ = ' + Math.pow(p.b, p.d) + '</code>. Now click the winning <strong>Case 1, 2, or 3</strong> card below!',
-          'صح عليك! <code>a = ' + p.a + ', b = ' + p.b + ', d = ' + p.d + '</code> يعني <code>bᵈ = ' + Math.pow(p.b, p.d) + '</code>. الحين اضغط على بطاقة <strong>الحالة الفائزة (1 أو 2 أو 3)</strong> تحت!',
+          'Correct! ' + M('<mi>a</mi><mo>=</mo><mn>' + p.a + '</mn><mo>,</mo><mspace width="0.3em"/><mi>b</mi><mo>=</mo><mn>' + p.b + '</mn><mo>,</mo><mspace width="0.3em"/><mi>d</mi><mo>=</mo><mn>' + p.d + '</mn>') + ' so ' + M('<msup><mi>b</mi><mi>d</mi></msup><mo>=</mo><mn>' + Math.pow(p.b, p.d) + '</mn>') + '. Now click the winning <strong>Case 1, 2, or 3</strong> card below!',
+          'صح عليك! ' + M('<mi>a</mi><mo>=</mo><mn>' + p.a + '</mn><mo>,</mo><mspace width="0.3em"/><mi>b</mi><mo>=</mo><mn>' + p.b + '</mn><mo>,</mo><mspace width="0.3em"/><mi>d</mi><mo>=</mo><mn>' + p.d + '</mn>') + ' يعني ' + M('<msup><mi>b</mi><mi>d</mi></msup><mo>=</mo><mn>' + Math.pow(p.b, p.d) + '</mn>') + '. الحين اضغط على بطاقة <strong>الحالة الفائزة (1 أو 2 أو 3)</strong> تحت!',
           'ok'
         );
       } else {
         setStatus(
-          'Not quite! Look closely at <code>a·T(n/b) + nᵈ</code> in the banner above and check your numbers.',
-          'انتبه! راجع صيغة <code>a·T(n/b) + nᵈ</code> بالمعادلة فوق وتأكد من الأرقام الثلاثة.',
+          'Not quite! Look closely at ' + M('<mi>a</mi><mo>·</mo><mi>T</mi><mo>(</mo><mfrac><mi>n</mi><mi>b</mi></mfrac><mo>)</mo><mo>+</mo><msup><mi>n</mi><mi>d</mi></msup>') + ' in the banner above and check your numbers.',
+          'انتبه! راجع صيغة ' + M('<mi>a</mi><mo>·</mo><mi>T</mi><mo>(</mo><mfrac><mi>n</mi><mi>b</mi></mfrac><mo>)</mo><mo>+</mo><msup><mi>n</mi><mi>d</mi></msup>') + ' بالمعادلة فوق وتأكد من الأرقام الثلاثة.',
           'err'
         );
       }
@@ -654,15 +677,15 @@
           step = 2;
           render();
           setStatus(
-            'Right! Case ' + p.winCase + ' applies. Now pick the exact final <code>Θ(...)</code> answer below.',
-            'ممتاز! الحالة ' + p.winCase + ' هي الصح. الحين اختر النتيجة النهائية <code>Θ(...)</code> تحت.',
+            'Right! Case ' + p.winCase + ' applies. Now pick the exact final ' + M('<mi>Θ</mi><mo>(</mo><mo>…</mo><mo>)</mo>') + ' answer below.',
+            'ممتاز! الحالة ' + p.winCase + ' هي الصح. الحين اختر النتيجة النهائية ' + M('<mi>Θ</mi><mo>(</mo><mo>…</mo><mo>)</mo>') + ' تحت.',
             'ok'
           );
         } else {
           card.classList.add('is-wrong');
           setStatus(
-            'Compare <code>a = ' + p.a + '</code> vs <code>bᵈ = ' + Math.pow(p.b, p.d) + '</code> carefully and pick again!',
-            'قارن <code>a = ' + p.a + '</code> مع <code>bᵈ = ' + Math.pow(p.b, p.d) + '</code> بهدوء وجرب مرة ثانية!',
+            'Compare ' + M('<mi>a</mi><mo>=</mo><mn>' + p.a + '</mn>') + ' vs ' + M('<msup><mi>b</mi><mi>d</mi></msup><mo>=</mo><mn>' + Math.pow(p.b, p.d) + '</mn>') + ' carefully and pick again!',
+            'قارن ' + M('<mi>a</mi><mo>=</mo><mn>' + p.a + '</mn>') + ' مع ' + M('<msup><mi>b</mi><mi>d</mi></msup><mo>=</mo><mn>' + Math.pow(p.b, p.d) + '</mn>') + ' بهدوء وجرب مرة ثانية!',
             'err'
           );
         }
@@ -679,24 +702,24 @@
       if (isRandom) {
         if (mode === 'demo') {
           setStatus(
-            'Fresh random recurrence generated! Press <strong>Next Step</strong> to trace <code>a, b, d</code> and find the winning case.',
-            'ولدنا لك معادلة عشوائية جديدة! اضغط <strong>الخطوة الجاية</strong> عشان نطلع <code>a, b, d</code> ونشوف الحالة الفائزة.'
+            'Fresh random recurrence generated! Press <strong>Next Step</strong> to trace ' + M('<mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>d</mi>') + ' and find the winning case.',
+            'ولدنا لك معادلة عشوائية جديدة! اضغط <strong>الخطوة الجاية</strong> عشان نطلع ' + M('<mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>d</mi>') + ' ونشوف الحالة الفائزة.'
           );
         } else {
           setStatus(
-            'Fresh random recurrence generated! Type <code>a</code>, <code>b</code>, and <code>d</code> from the banner above, then press <strong>Check a, b, d</strong>.',
-            'ولدنا لك معادلة عشوائية جديدة! اكتب قيم <code>a</code> و <code>b</code> و <code>d</code> من المعادلة فوق واضغط <strong>تحقق من a, b, d</strong>.'
+            'Fresh random recurrence generated! Type ' + M('<mi>a</mi>') + ', ' + M('<mi>b</mi>') + ', and ' + M('<mi>d</mi>') + ' from the banner above, then press <strong>Check a, b, d</strong>.',
+            'ولدنا لك معادلة عشوائية جديدة! اكتب قيم ' + M('<mi>a</mi>') + ' و ' + M('<mi>b</mi>') + ' و ' + M('<mi>d</mi>') + ' من المعادلة فوق واضغط <strong>تحقق من ' + M('<mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>d</mi>') + '</strong>.'
           );
         }
       } else if (mode === 'demo') {
         setStatus(
-          'Watch Mode: Press <strong>Next Step</strong> to extract <code>a, b, d</code>, compare <code>a</code> vs <code>bᵈ</code>, and light up the winning Master Theorem case.',
-          'وضع العرض: اضغط <strong>الخطوة الجاية</strong> عشان نطلع <code>a, b, d</code> ونقارن <code>a</code> مع <code>bᵈ</code> ونحدد الحالة الفائزة.'
+          'Watch Mode: Press <strong>Next Step</strong> to extract ' + M('<mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>d</mi>') + ', compare ' + M('<mi>a</mi>') + ' vs ' + M('<msup><mi>b</mi><mi>d</mi></msup>') + ', and light up the winning Master Theorem case.',
+          'وضع العرض: اضغط <strong>الخطوة الجاية</strong> عشان نطلع ' + M('<mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>d</mi>') + ' ونقارن ' + M('<mi>a</mi>') + ' مع ' + M('<msup><mi>b</mi><mi>d</mi></msup>') + ' ونحدد الحالة الفائزة.'
         );
       } else {
         setStatus(
-          'Try by Hand Mode: Type <code>a</code>, <code>b</code>, and <code>d</code> from the recurrence above, then press <strong>Check a, b, d</strong>.',
-          'وضع التجربة بيدك: اكتب قيم <code>a</code> و <code>b</code> و <code>d</code> من المعادلة فوق، واضغط <strong>تحقق من a, b, d</strong>.'
+          'Try by Hand Mode: Type ' + M('<mi>a</mi>') + ', ' + M('<mi>b</mi>') + ', and ' + M('<mi>d</mi>') + ' from the recurrence above, then press <strong>Check a, b, d</strong>.',
+          'وضع التجربة بيدك: اكتب قيم ' + M('<mi>a</mi>') + ' و ' + M('<mi>b</mi>') + ' و ' + M('<mi>d</mi>') + ' من المعادلة فوق، واضغط <strong>تحقق من ' + M('<mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>d</mi>') + '</strong>.'
         );
       }
     }
@@ -742,45 +765,48 @@
       { en: 'Stage 3 · Inductive Step → Q.E.D.', ar: 'المرحلة 3 · خطوة الاستقراء ← الإثبات' }
     ];
 
+    const M = inner => '<math>' + inner + '</math>';
+    const MFRAC = (num, den) => '<mfrac><mrow>' + num + '</mrow><mrow>' + den + '</mrow></mfrac>';
+
     const PROOFS = {
       hanoi: {
         stages: [
           {
-            en: 'For <code>n = 1</code>: Given <code>T(1) = 1</code>. Formula gives <code>2¹ − 1 = 1</code>. Base case holds!',
-            ar: 'عند <code>n = 1</code>: معطى <code>T(1) = 1</code>، وبالمعادلة <code>2¹ − 1 = 1</code>. حالة الأساس صحيحة!'
+            en: 'For ' + M('<mi>n</mi><mo>=</mo><mn>1</mn>') + ': Given ' + M('<mi>T</mi><mo>(</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn>1</mn>') + '. Formula gives ' + M('<msup><mn>2</mn><mn>1</mn></msup><mo>−</mo><mn>1</mn><mo>=</mo><mn>1</mn>') + '. Base case holds!',
+            ar: 'عند ' + M('<mi>n</mi><mo>=</mo><mn>1</mn>') + ': معطى ' + M('<mi>T</mi><mo>(</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn>1</mn>') + '، وبالمعادلة ' + M('<msup><mn>2</mn><mn>1</mn></msup><mo>−</mo><mn>1</mn><mo>=</mo><mn>1</mn>') + '. حالة الأساس صحيحة!'
           },
           {
-            en: 'Assume <code>T(n − 1) = 2ⁿ⁻¹ − 1</code> holds for some integer <code>n ≥ 2</code>.',
-            ar: 'نفرض إن <code>T(n − 1) = 2ⁿ⁻¹ − 1</code> صحيحة لعدد <code>n ≥ 2</code>.'
+            en: 'Assume ' + M('<mi>T</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>=</mo><msup><mn>2</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>1</mn>') + ' holds for some integer ' + M('<mi>n</mi><mo>≥</mo><mn>2</mn>') + '.',
+            ar: 'نفرض إن ' + M('<mi>T</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>=</mo><msup><mn>2</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>1</mn>') + ' صحيحة لعدد ' + M('<mi>n</mi><mo>≥</mo><mn>2</mn>') + '.'
           },
           {
-            en: 'Substitute IH: <code>T(n) = 2(2ⁿ⁻¹ − 1) + 1 = 2ⁿ − 2 + 1 = 2ⁿ − 1</code>. Q.E.D.!',
-            ar: 'نعوض الفرضية: <code>T(n) = 2(2ⁿ⁻¹ − 1) + 1 = 2ⁿ − 2 + 1 = 2ⁿ − 1</code>. وهو المطلوب!'
+            en: 'Substitute IH: ' + M('<mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mn>2</mn><mo>(</mo><msup><mn>2</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo><mo>+</mo><mn>1</mn><mo>=</mo><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>=</mo><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>1</mn>') + '. Q.E.D.!',
+            ar: 'نعوض الفرضية: ' + M('<mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mn>2</mn><mo>(</mo><msup><mn>2</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo><mo>+</mo><mn>1</mn><mo>=</mo><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>=</mo><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>1</mn>') + '. وهو المطلوب!'
           }
         ],
         trap: {
-          en: 'Trap: Assume <code>T(n) = 2ⁿ − 1</code> directly for <code>n</code> (circular reasoning!).',
-          ar: 'فخ: نفترض إن <code>T(n) = 2ⁿ − 1</code> صح مباشرة عند <code>n</code> (هذا خطأ دائري!).'
+          en: 'Trap: Assume ' + M('<mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>1</mn>') + ' directly for ' + M('<mi>n</mi>') + ' (circular reasoning!).',
+          ar: 'فخ: نفترض إن ' + M('<mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>1</mn>') + ' صح مباشرة عند ' + M('<mi>n</mi>') + ' (هذا خطأ دائري!).'
         }
       },
       gauss: {
         stages: [
           {
-            en: 'For <code>n = 1</code>: Left side is <code>1</code>. Right side is <code>1(1 + 1) / 2 = 1</code>. Base case holds!',
-            ar: 'عند <code>n = 1</code>: الطرف الأيسر <code>1</code>، والأيمن <code>1(1 + 1) / 2 = 1</code>. حالة الأساس صحيحة!'
+            en: 'For ' + M('<mi>n</mi><mo>=</mo><mn>1</mn>') + ': Left side is ' + M('<mn>1</mn>') + '. Right side is ' + M(MFRAC('<mn>1</mn><mo>(</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>)</mo>', '<mn>2</mn>') + '<mo>=</mo><mn>1</mn>') + '. Base case holds!',
+            ar: 'عند ' + M('<mi>n</mi><mo>=</mo><mn>1</mn>') + ': الطرف الأيسر ' + M('<mn>1</mn>') + '، والأيمن ' + M(MFRAC('<mn>1</mn><mo>(</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>)</mo>', '<mn>2</mn>') + '<mo>=</mo><mn>1</mn>') + '. حالة الأساس صحيحة!'
           },
           {
-            en: 'Assume <code>1 + 2 + ... + (n − 1) = (n − 1)n / 2</code> holds for <code>n − 1</code>.',
-            ar: 'نفرض إن <code>1 + 2 + ... + (n − 1) = (n − 1)n / 2</code> صحيحة عند <code>n − 1</code>.'
+            en: 'Assume ' + M('<mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mo>…</mo><mo>+</mo><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>=</mo>' + MFRAC('<mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mi>n</mi>', '<mn>2</mn>')) + ' holds for ' + M('<mi>n</mi><mo>−</mo><mn>1</mn>') + '.',
+            ar: 'نفرض إن ' + M('<mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mo>…</mo><mo>+</mo><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>=</mo>' + MFRAC('<mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mi>n</mi>', '<mn>2</mn>')) + ' صحيحة عند ' + M('<mi>n</mi><mo>−</mo><mn>1</mn>') + '.'
           },
           {
-            en: 'Add <code>n</code> to IH: <code>(n − 1)n / 2 + n = n(n − 1 + 2) / 2 = n(n + 1) / 2</code>. Q.E.D.!',
-            ar: 'نضيف <code>n</code> للفرضية: <code>(n − 1)n / 2 + n = n(n − 1 + 2) / 2 = n(n + 1) / 2</code>. وهو المطلوب!'
+            en: 'Add ' + M('<mi>n</mi>') + ' to IH: ' + M(MFRAC('<mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mi>n</mi>', '<mn>2</mn>') + '<mo>+</mo><mi>n</mi><mo>=</mo>' + MFRAC('<mi>n</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>)</mo>', '<mn>2</mn>') + '<mo>=</mo>' + MFRAC('<mi>n</mi><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo>', '<mn>2</mn>')) + '. Q.E.D.!',
+            ar: 'نضيف ' + M('<mi>n</mi>') + ' للفرضية: ' + M(MFRAC('<mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mi>n</mi>', '<mn>2</mn>') + '<mo>+</mo><mi>n</mi><mo>=</mo>' + MFRAC('<mi>n</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>)</mo>', '<mn>2</mn>') + '<mo>=</mo>' + MFRAC('<mi>n</mi><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo>', '<mn>2</mn>')) + '. وهو المطلوب!'
           }
         ],
         trap: {
-          en: 'Trap: Plug in <code>n = 2</code> and <code>n = 3</code> and stop (examples alone never prove all <code>n</code>!).',
-          ar: 'فخ: نعوض <code>n = 2</code> و <code>n = 3</code> ونوقف (أمثلة بس ما تثبت لكل <code>n</code>!).'
+          en: 'Trap: Plug in ' + M('<mi>n</mi><mo>=</mo><mn>2</mn>') + ' and ' + M('<mi>n</mi><mo>=</mo><mn>3</mn>') + ' and stop (examples alone never prove all ' + M('<mi>n</mi>') + '!).',
+          ar: 'فخ: نعوض ' + M('<mi>n</mi><mo>=</mo><mn>2</mn>') + ' و ' + M('<mi>n</mi><mo>=</mo><mn>3</mn>') + ' ونوقف (أمثلة بس ما تثبت لكل ' + M('<mi>n</mi>') + '!).'
         }
       }
     };

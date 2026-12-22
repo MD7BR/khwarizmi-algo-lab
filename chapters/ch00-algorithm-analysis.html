@@ -80,6 +80,32 @@
     color: var(--chalk-secondary);
     margin-block-end: 6px;
   }
+  /* Native MathML typography & strict LTR isolation inside RTL Arabic */
+  math {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: math, "STIX Two Math", "Cambria Math", "Latin Modern Math", serif;
+    font-size: 1.04em;
+  }
+  .pipe-val math,
+  .diy-choice-btn math,
+  .mt-eq-banner math,
+  .mt-param-val math,
+  .mt-case-card math,
+  .proof-slot-body math,
+  .proof-card-btn math,
+  .mcq-q math,
+  .mcq-opt math,
+  .mcq-fb math,
+  .stage-status math {
+    vertical-align: middle;
+  }
+  .diy-choice-btn math {
+    font-size: 1.06rem;
+  }
+  .mt-eq-banner math {
+    font-size: 1.24rem;
+  }
   .pipe-val {
     direction: ltr;
     unicode-bidi: isolate;
@@ -88,6 +114,7 @@
     font-weight: 600;
     color: var(--chalk-primary);
     word-break: break-word;
+    overflow-x: auto;
   }
 
   .diy-choice-bar {
@@ -936,42 +963,44 @@
         </div>
       </div>
 
-      <div class="mt-eq-banner" id="mt-eq-banner">T(n) = 1·T(n/2) + 1</div>
+      <div class="mt-eq-banner" id="mt-eq-banner">
+        <math display="block"><mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>·</mo><mi>T</mi><mo>(</mo><mfrac><mi>n</mi><mn>2</mn></mfrac><mo>)</mo><mo>+</mo><mn>1</mn></math>
+      </div>
 
       <div class="mt-params-grid" id="mt-params-grid">
         <div class="mt-param-box" id="mt-box-a">
-          <label>a (<span data-en-only>subproblems</span><span data-ar-only>التفرع</span>)</label>
+          <label><math><mi>a</mi></math> (<span data-en-only>subproblems</span><span data-ar-only>التفرع</span>)</label>
           <div class="mt-param-val" id="mt-val-a">?</div>
           <input class="mt-param-input" id="mt-in-a" type="number" min="1" step="1" hidden />
         </div>
         <div class="mt-param-box" id="mt-box-b">
-          <label>b (<span data-en-only>shrink factor</span><span data-ar-only>القسمة</span>)</label>
+          <label><math><mi>b</mi></math> (<span data-en-only>shrink factor</span><span data-ar-only>القسمة</span>)</label>
           <div class="mt-param-val" id="mt-val-b">?</div>
           <input class="mt-param-input" id="mt-in-b" type="number" min="2" step="1" hidden />
         </div>
         <div class="mt-param-box" id="mt-box-d">
-          <label>d (<span data-en-only>exponent of f(n)</span><span data-ar-only>أس f(n)</span>)</label>
+          <label><math><mi>d</mi></math> (<span data-en-only>exponent of <math><mi>f</mi><mo>(</mo><mi>n</mi><mo>)</mo></math></span><span data-ar-only>أس <math><mi>f</mi><mo>(</mo><mi>n</mi><mo>)</mo></math></span>)</label>
           <div class="mt-param-val" id="mt-val-d">?</div>
           <input class="mt-param-input" id="mt-in-d" type="number" min="0" step="1" hidden />
         </div>
         <div class="mt-param-box" id="mt-box-cmp">
-          <label><span data-en-only>Compare a vs bᵈ</span><span data-ar-only>مقارنة <bdi dir="ltr">a</bdi> مع <bdi dir="ltr">bᵈ</bdi></span></label>
+          <label><span data-en-only>Compare <math><mi>a</mi></math> vs <math><msup><mi>b</mi><mi>d</mi></msup></math></span><span data-ar-only>مقارنة <math><mi>a</mi></math> مع <math><msup><mi>b</mi><mi>d</mi></msup></math></span></label>
           <div class="mt-param-val" id="mt-val-cmp">?</div>
         </div>
       </div>
 
       <div class="mt-cases-grid" id="mt-cases-grid">
         <div class="mt-case-card" data-mt-case="1">
-          <div class="mt-case-head"><span data-en-only>Case 1 · a &lt; bᵈ</span><span data-ar-only>الحالة 1 · <bdi dir="ltr">a &lt; bᵈ</bdi></span></div>
-          <div><span data-en-only>Root dominates → <code>Θ(nᵈ)</code></span><span data-ar-only>شغل الجذر أكبر ← <bdi dir="ltr">Θ(nᵈ)</bdi></span></div>
+          <div class="mt-case-head"><span data-en-only>Case 1 · <math><mi>a</mi><mo>&lt;</mo><msup><mi>b</mi><mi>d</mi></msup></math></span><span data-ar-only>الحالة 1 · <math><mi>a</mi><mo>&lt;</mo><msup><mi>b</mi><mi>d</mi></msup></math></span></div>
+          <div><span data-en-only>Root dominates → <math><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mi>d</mi></msup><mo>)</mo></math></span><span data-ar-only>شغل الجذر أكبر ← <math><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mi>d</mi></msup><mo>)</mo></math></span></div>
         </div>
         <div class="mt-case-card" data-mt-case="2">
-          <div class="mt-case-head"><span data-en-only>Case 2 · a = bᵈ</span><span data-ar-only>الحالة 2 · <bdi dir="ltr">a = bᵈ</bdi></span></div>
-          <div><span data-en-only>Balanced levels → <code>Θ(nᵈ log n)</code></span><span data-ar-only>توازن المستويات ← <bdi dir="ltr">Θ(nᵈ log n)</bdi></span></div>
+          <div class="mt-case-head"><span data-en-only>Case 2 · <math><mi>a</mi><mo>=</mo><msup><mi>b</mi><mi>d</mi></msup></math></span><span data-ar-only>الحالة 2 · <math><mi>a</mi><mo>=</mo><msup><mi>b</mi><mi>d</mi></msup></math></span></div>
+          <div><span data-en-only>Balanced levels → <math><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mi>d</mi></msup><mo>log</mo><mi>n</mi><mo>)</mo></math></span><span data-ar-only>توازن المستويات ← <math><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mi>d</mi></msup><mo>log</mo><mi>n</mi><mo>)</mo></math></span></div>
         </div>
         <div class="mt-case-card" data-mt-case="3">
-          <div class="mt-case-head"><span data-en-only>Case 3 · a &gt; bᵈ</span><span data-ar-only>الحالة 3 · <bdi dir="ltr">a &gt; bᵈ</bdi></span></div>
-          <div><span data-en-only>Leaves dominate → <code>Θ(n^(log_b a))</code></span><span data-ar-only>الأوراق أكثر ← <bdi dir="ltr">Θ(n^(log_b a))</bdi></span></div>
+          <div class="mt-case-head"><span data-en-only>Case 3 · <math><mi>a</mi><mo>&gt;</mo><msup><mi>b</mi><mi>d</mi></msup></math></span><span data-ar-only>الحالة 3 · <math><mi>a</mi><mo>&gt;</mo><msup><mi>b</mi><mi>d</mi></msup></math></span></div>
+          <div><span data-en-only>Leaves dominate → <math><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mrow><msub><mo>log</mo><mi>b</mi></msub><mi>a</mi></mrow></msup><mo>)</mo></math></span><span data-ar-only>الأوراق أكثر ← <math><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mrow><msub><mo>log</mo><mi>b</mi></msub><mi>a</mi></mrow></msup><mo>)</mo></math></span></div>
         </div>
       </div>
 
@@ -1082,68 +1111,68 @@
     <div class="mcq-card" data-ans="b">
       <div class="mcq-q">
         <span data-en-only>1. What is the exact basic-operation count and tight bound of the triangular nested loop <code>for (i = 0; i &lt; n − 1; i++) for (j = i + 1; j &lt; n; j++) count++;</code>?</span>
-        <span data-ar-only>1. كم العدد الدقيق للعملية الأساسية والحد المحكم للحلقة المثلثية <bdi dir="ltr">for (i = 0; i &lt; n − 1; i++) for (j = i + 1; j &lt; n; j++) count++;</bdi>؟</span>
+        <span data-ar-only>1. كم العدد الدقيق للعملية الأساسية والحد المحكم للحلقة المثلثية <bdi dir="ltr"><code>for (i = 0; i &lt; n − 1; i++) for (j = i + 1; j &lt; n; j++) count++;</code></bdi>؟</span>
       </div>
       <div class="mcq-opts">
-        <button class="mcq-opt" data-opt="a"><span data-en-only><code>n(n + 1) / 2 ∈ Θ(n²)</code></span><span data-ar-only><bdi dir="ltr">n(n + 1) / 2 ∈ Θ(n²)</bdi></span></button>
-        <button class="mcq-opt" data-opt="b"><span data-en-only><code>n(n − 1) / 2 ∈ Θ(n²)</code></span><span data-ar-only><bdi dir="ltr">n(n − 1) / 2 ∈ Θ(n²)</bdi></span></button>
-        <button class="mcq-opt" data-opt="c"><span data-en-only><code>n² ∈ Θ(n²)</code></span><span data-ar-only><bdi dir="ltr">n² ∈ Θ(n²)</bdi></span></button>
-        <button class="mcq-opt" data-opt="d"><span data-en-only><code>n log₂ n ∈ Θ(n log n)</code></span><span data-ar-only><bdi dir="ltr">n log₂ n ∈ Θ(n log n)</bdi></span></button>
+        <button class="mcq-opt" data-opt="a"><math><mfrac><mrow><mi>n</mi><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></mfrac><mo>∈</mo><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>)</mo></math></button>
+        <button class="mcq-opt" data-opt="b"><math><mfrac><mrow><mi>n</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></mfrac><mo>∈</mo><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>)</mo></math></button>
+        <button class="mcq-opt" data-opt="c"><math><msup><mi>n</mi><mn>2</mn></msup><mo>∈</mo><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>)</mo></math></button>
+        <button class="mcq-opt" data-opt="d"><math><mi>n</mi><msub><mo>log</mo><mn>2</mn></msub><mi>n</mi><mo>∈</mo><mi>Θ</mi><mo>(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo>)</mo></math></button>
       </div>
       <div class="mcq-fb">
-        <span data-en-only>Inner loop runs <code>(n − 1) − (i + 1) + 1 = n − 1 − i</code> times. Summing from <code>i = 0</code> to <code>n − 2</code> gives <code>(n − 1) + (n − 2) + ... + 1 = n(n − 1) / 2 ∈ Θ(n²)</code>.</span>
-        <span data-ar-only>الحلقة الداخلية تلف <bdi dir="ltr">n − 1 − i</bdi> مرة، ولما نجمعها من <bdi dir="ltr">0</bdi> إلى <bdi dir="ltr">n − 2</bdi> يطلع <bdi dir="ltr">n(n − 1) / 2 ∈ Θ(n²)</bdi>.</span>
+        <span data-en-only>Inner loop runs <math><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>−</mo><mo>(</mo><mi>i</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>+</mo><mn>1</mn><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>i</mi></math> times. Summing from <math><mi>i</mi><mo>=</mo><mn>0</mn></math> to <math><mi>n</mi><mo>−</mo><mn>2</mn></math> gives <math><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>+</mo><mo>(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mo>)</mo><mo>+</mo><mo>…</mo><mo>+</mo><mn>1</mn><mo>=</mo><mfrac><mrow><mi>n</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></mfrac><mo>∈</mo><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>)</mo></math>.</span>
+        <span data-ar-only>الحلقة الداخلية تلف <math><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>i</mi></math> مرة، ولما نجمعها من <math><mn>0</mn></math> إلى <math><mi>n</mi><mo>−</mo><mn>2</mn></math> يطلع <math><mfrac><mrow><mi>n</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></mfrac><mo>∈</mo><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>)</mo></math>.</span>
       </div>
     </div>
 
     <div class="mcq-card" data-ans="c">
       <div class="mcq-q">
-        <span data-en-only>2. Using the Limit Rule, if <code>lim(n → ∞) t(n) / g(n) = 0</code>, what is the exact asymptotic relationship?</span>
-        <span data-ar-only>2. بقاعدة النهاية (<bdi dir="ltr">Limit Rule</bdi>)، لو طلع <bdi dir="ltr">lim(n → ∞) t(n) / g(n) = 0</bdi>، وش العلاقة الصحيحة بين <bdi dir="ltr">t(n)</bdi> و <bdi dir="ltr">g(n)</bdi>؟</span>
+        <span data-en-only>2. Using the Limit Rule, if <math><munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mo>∞</mo></mrow></munder><mfrac><mrow><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mrow><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></mfrac><mo>=</mo><mn>0</mn></math>, what is the exact asymptotic relationship?</span>
+        <span data-ar-only>2. بقاعدة النهاية (<bdi dir="ltr">Limit Rule</bdi>)، لو طلع <math><munder><mo>lim</mo><mrow><mi>n</mi><mo>→</mo><mo>∞</mo></mrow></munder><mfrac><mrow><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mrow><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></mfrac><mo>=</mo><mn>0</mn></math>، وش العلاقة الصحيحة بين <math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo></math> و <math><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></math>؟</span>
       </div>
       <div class="mcq-opts">
-        <button class="mcq-opt" data-opt="a"><span data-en-only><code>t(n) ∈ Θ(g(n))</code> (same order of growth)</span><span data-ar-only><bdi dir="ltr">t(n) ∈ Θ(g(n))</bdi> (نفس سرعة النمو)</span></button>
-        <button class="mcq-opt" data-opt="b"><span data-en-only><code>t(n) ∈ Ω(g(n))</code> (<code>t(n)</code> grows faster)</span><span data-ar-only><bdi dir="ltr">t(n) ∈ Ω(g(n))</bdi> (<bdi dir="ltr">t(n)</bdi> أسرع نموا)</span></button>
-        <button class="mcq-opt" data-opt="c"><span data-en-only><code>t(n) ∈ O(g(n))</code> (<code>t(n)</code> grows strictly slower than <code>g(n)</code>)</span><span data-ar-only><bdi dir="ltr">t(n) ∈ O(g(n))</bdi> (<bdi dir="ltr">t(n)</bdi> أبطأ نموا من <bdi dir="ltr">g(n)</bdi>)</span></button>
-        <button class="mcq-opt" data-opt="d"><span data-en-only>Cannot be determined without knowing <code>n₀</code></span><span data-ar-only>ما نقدر نحدد بدون معرفة <bdi dir="ltr">n₀</bdi></span></button>
+        <button class="mcq-opt" data-opt="a"><span data-en-only><math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>∈</mo><mi>Θ</mi><mo>(</mo><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo></math> (same order of growth)</span><span data-ar-only><math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>∈</mo><mi>Θ</mi><mo>(</mo><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo></math> (نفس سرعة النمو)</span></button>
+        <button class="mcq-opt" data-opt="b"><span data-en-only><math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>∈</mo><mi>Ω</mi><mo>(</mo><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo></math> (<math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo></math> grows faster)</span><span data-ar-only><math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>∈</mo><mi>Ω</mi><mo>(</mo><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo></math> (<math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo></math> أسرع نموا)</span></button>
+        <button class="mcq-opt" data-opt="c"><span data-en-only><math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>∈</mo><mi>O</mi><mo>(</mo><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo></math> (<math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo></math> grows strictly slower than <math><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></math>)</span><span data-ar-only><math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>∈</mo><mi>O</mi><mo>(</mo><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo></math> (<math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo></math> أبطأ نموا من <math><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></math>)</span></button>
+        <button class="mcq-opt" data-opt="d"><span data-en-only>Cannot be determined without knowing <math><msub><mi>n</mi><mn>0</mn></msub></math></span><span data-ar-only>ما نقدر نحدد بدون معرفة <math><msub><mi>n</mi><mn>0</mn></msub></math></span></button>
       </div>
       <div class="mcq-fb">
-        <span data-en-only>A limit of <code>0</code> means the denominator <code>g(n)</code> outgrows <code>t(n)</code>, so <code>t(n)</code> has strictly smaller order of growth: <code>t(n) ∈ O(g(n))</code> (and not <code>Θ</code>).</span>
-        <span data-ar-only>لما النهاية تطلع <bdi dir="ltr">0</bdi> يعني المقام <bdi dir="ltr">g(n)</bdi> يكبر أسرع من البسط <bdi dir="ltr">t(n)</bdi>، بالتالي <bdi dir="ltr">t(n) ∈ O(g(n))</bdi>.</span>
+        <span data-en-only>A limit of <math><mn>0</mn></math> means the denominator <math><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></math> outgrows <math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo></math>, so <math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo></math> has strictly smaller order of growth: <math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>∈</mo><mi>O</mi><mo>(</mo><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo></math> (and not <math><mi>Θ</mi></math>).</span>
+        <span data-ar-only>لما النهاية تطلع <math><mn>0</mn></math> يعني المقام <math><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></math> يكبر أسرع من البسط <math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo></math>، بالتالي <math><mi>t</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>∈</mo><mi>O</mi><mo>(</mo><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo></math>.</span>
       </div>
     </div>
 
     <div class="mcq-card" data-ans="a">
       <div class="mcq-q">
-        <span data-en-only>3. Solve <code>T(n) = 4T(n/2) + n²</code> using the Master Theorem.</span>
-        <span data-ar-only>3. حل علاقة التكرار <bdi dir="ltr">T(n) = 4T(n/2) + n²</bdi> باستخدام <bdi dir="ltr">Master Theorem</bdi>.</span>
+        <span data-en-only>3. Solve <math><mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mn>4</mn><mi>T</mi><mo>(</mo><mfrac><mi>n</mi><mn>2</mn></mfrac><mo>)</mo><mo>+</mo><msup><mi>n</mi><mn>2</mn></msup></math> using the Master Theorem.</span>
+        <span data-ar-only>3. حل علاقة التكرار <math><mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mn>4</mn><mi>T</mi><mo>(</mo><mfrac><mi>n</mi><mn>2</mn></mfrac><mo>)</mo><mo>+</mo><msup><mi>n</mi><mn>2</mn></msup></math> باستخدام <bdi dir="ltr">Master Theorem</bdi>.</span>
       </div>
       <div class="mcq-opts">
-        <button class="mcq-opt" data-opt="a"><code>Θ(n² log n)</code></button>
-        <button class="mcq-opt" data-opt="b"><code>Θ(n²)</code></button>
-        <button class="mcq-opt" data-opt="c"><code>Θ(n⁴)</code></button>
-        <button class="mcq-opt" data-opt="d"><code>Θ(n log n)</code></button>
+        <button class="mcq-opt" data-opt="a"><math><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>log</mo><mi>n</mi><mo>)</mo></math></button>
+        <button class="mcq-opt" data-opt="b"><math><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>)</mo></math></button>
+        <button class="mcq-opt" data-opt="c"><math><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>4</mn></msup><mo>)</mo></math></button>
+        <button class="mcq-opt" data-opt="d"><math><mi>Θ</mi><mo>(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo>)</mo></math></button>
       </div>
       <div class="mcq-fb">
-        <span data-en-only>Here <code>a = 4</code>, <code>b = 2</code>, <code>d = 2</code>. Compute <code>bᵈ = 2² = 4</code>. Since <code>a = bᵈ</code> (4 = 4), Master Theorem Case 2 applies → <code>Θ(nᵈ log n) = Θ(n² log n)</code>.</span>
-        <span data-ar-only>هنا <bdi dir="ltr">a = 4</bdi> و <bdi dir="ltr">b = 2</bdi> و <bdi dir="ltr">d = 2</bdi>. نحسب <bdi dir="ltr">bᵈ = 2² = 4</bdi>. لأن <bdi dir="ltr">a = bᵈ</bdi> نطبق الحالة الثانية ← <bdi dir="ltr">Θ(n² log n)</bdi>.</span>
+        <span data-en-only>Here <math><mi>a</mi><mo>=</mo><mn>4</mn></math>, <math><mi>b</mi><mo>=</mo><mn>2</mn></math>, <math><mi>d</mi><mo>=</mo><mn>2</mn></math>. Compute <math><msup><mi>b</mi><mi>d</mi></msup><mo>=</mo><msup><mn>2</mn><mn>2</mn></msup><mo>=</mo><mn>4</mn></math>. Since <math><mi>a</mi><mo>=</mo><msup><mi>b</mi><mi>d</mi></msup></math> (<math><mn>4</mn><mo>=</mo><mn>4</mn></math>), Master Theorem Case 2 applies → <math><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mi>d</mi></msup><mo>log</mo><mi>n</mi><mo>)</mo><mo>=</mo><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>log</mo><mi>n</mi><mo>)</mo></math>.</span>
+        <span data-ar-only>هنا <math><mi>a</mi><mo>=</mo><mn>4</mn></math> و <math><mi>b</mi><mo>=</mo><mn>2</mn></math> و <math><mi>d</mi><mo>=</mo><mn>2</mn></math>. نحسب <math><msup><mi>b</mi><mi>d</mi></msup><mo>=</mo><msup><mn>2</mn><mn>2</mn></msup><mo>=</mo><mn>4</mn></math>. لأن <math><mi>a</mi><mo>=</mo><msup><mi>b</mi><mi>d</mi></msup></math> نطبق الحالة الثانية ← <math><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>log</mo><mi>n</mi><mo>)</mo></math>.</span>
       </div>
     </div>
 
     <div class="mcq-card" data-ans="d">
       <div class="mcq-q">
-        <span data-en-only>4. What is the closed-form solution of <code>T(n) = 2T(n − 1) + 1</code> with <code>T(1) = 1</code>?</span>
-        <span data-ar-only>4. وش الحل المغلق (<bdi dir="ltr">Closed Form</bdi>) لعلاقة التكرار <bdi dir="ltr">T(n) = 2T(n − 1) + 1</bdi> مع <bdi dir="ltr">T(1) = 1</bdi>؟</span>
+        <span data-en-only>4. What is the closed-form solution of <math><mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mn>2</mn><mi>T</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>+</mo><mn>1</mn></math> with <math><mi>T</mi><mo>(</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn>1</mn></math>?</span>
+        <span data-ar-only>4. وش الحل المغلق (<bdi dir="ltr">Closed Form</bdi>) لعلاقة التكرار <math><mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mn>2</mn><mi>T</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>+</mo><mn>1</mn></math> مع <math><mi>T</mi><mo>(</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn>1</mn></math>؟</span>
       </div>
       <div class="mcq-opts">
-        <button class="mcq-opt" data-opt="a"><code>T(n) = n² − 1 ∈ Θ(n²)</code></button>
-        <button class="mcq-opt" data-opt="b"><code>T(n) = 2n − 1 ∈ Θ(n)</code></button>
-        <button class="mcq-opt" data-opt="c"><code>T(n) = n log₂ n ∈ Θ(n log n)</code></button>
-        <button class="mcq-opt" data-opt="d"><code>T(n) = 2ⁿ − 1 ∈ Θ(2ⁿ)</code></button>
+        <button class="mcq-opt" data-opt="a"><math><mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><msup><mi>n</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn><mo>∈</mo><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>2</mn></msup><mo>)</mo></math></button>
+        <button class="mcq-opt" data-opt="b"><math><mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mn>2</mn><mi>n</mi><mo>−</mo><mn>1</mn><mo>∈</mo><mi>Θ</mi><mo>(</mo><mi>n</mi><mo>)</mo></math></button>
+        <button class="mcq-opt" data-opt="c"><math><mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mi>n</mi><msub><mo>log</mo><mn>2</mn></msub><mi>n</mi><mo>∈</mo><mi>Θ</mi><mo>(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo>)</mo></math></button>
+        <button class="mcq-opt" data-opt="d"><math><mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>1</mn><mo>∈</mo><mi>Θ</mi><mo>(</mo><msup><mn>2</mn><mi>n</mi></msup><mo>)</mo></math></button>
       </div>
       <div class="mcq-fb">
-        <span data-en-only>Unrolling gives <code>2ᵏT(n−k) + (2ᵏ − 1)</code>. Setting <code>k = n − 1</code> with <code>T(1) = 1</code> yields <code>2ⁿ⁻¹ + 2ⁿ⁻¹ − 1 = 2ⁿ − 1 ∈ Θ(2ⁿ)</code> (Tower of Hanoi).</span>
-        <span data-ar-only>التعويض الخلفي يعطينا <bdi dir="ltr">2ᵏT(n−k) + (2ᵏ − 1)</bdi>، ولما نعوض <bdi dir="ltr">k = n − 1</bdi> يطلع <bdi dir="ltr">2ⁿ − 1 ∈ Θ(2ⁿ)</bdi> (نفس برج هانوي).</span>
+        <span data-en-only>Unrolling gives <math><msup><mn>2</mn><mi>k</mi></msup><mi>T</mi><mo>(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo>)</mo><mo>+</mo><mo>(</mo><msup><mn>2</mn><mi>k</mi></msup><mo>−</mo><mn>1</mn><mo>)</mo></math>. Setting <math><mi>k</mi><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></math> with <math><mi>T</mi><mo>(</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn>1</mn></math> yields <math><msup><mn>2</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>+</mo><msup><mn>2</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>1</mn><mo>=</mo><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>1</mn><mo>∈</mo><mi>Θ</mi><mo>(</mo><msup><mn>2</mn><mi>n</mi></msup><mo>)</mo></math> (Tower of Hanoi).</span>
+        <span data-ar-only>التعويض الخلفي يعطينا <math><msup><mn>2</mn><mi>k</mi></msup><mi>T</mi><mo>(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo>)</mo><mo>+</mo><mo>(</mo><msup><mn>2</mn><mi>k</mi></msup><mo>−</mo><mn>1</mn><mo>)</mo></math>، ولما نعوض <math><mi>k</mi><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></math> يطلع <math><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>1</mn><mo>∈</mo><mi>Θ</mi><mo>(</mo><msup><mn>2</mn><mi>n</mi></msup><mo>)</mo></math> (نفس برج هانوي).</span>
       </div>
     </div>
   </article>
