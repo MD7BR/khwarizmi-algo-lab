@@ -660,6 +660,448 @@
     reset();
   })();
 
+  /* ==================== 1b. MAXIMUM BIPARTITE MATCHING SIMULATOR (Deck 23) ==================== */
+  (function initBipartiteMatchingStage() {
+    const svg = document.getElementById('bm-svg');
+    const sizeVal = document.getElementById('bm-size-val');
+    const pathVal = document.getElementById('bm-path-val');
+    const edgesVal = document.getElementById('bm-edges-val');
+    const statusEl = document.getElementById('bm-status');
+    const btnStep = document.getElementById('bm-btn-step');
+    const btnFlip = document.getElementById('bm-btn-flip');
+    const btnClear = document.getElementById('bm-btn-clear');
+    const btnReset = document.getElementById('bm-btn-reset');
+    const btnRand = document.getElementById('bm-btn-rand');
+    const modeBtns = document.querySelectorAll('[data-bm-mode]');
+
+    if (!svg) return;
+
+    const V_NODES = [1, 2, 3, 4, 5];
+    const U_NODES = [6, 7, 8, 9, 10];
+    const POS = {
+      1: { x: 130, y: 42 },  6: { x: 510, y: 42 },
+      2: { x: 130, y: 102 }, 7: { x: 510, y: 102 },
+      3: { x: 130, y: 162 }, 8: { x: 510, y: 162 },
+      4: { x: 130, y: 222 }, 9: { x: 510, y: 222 },
+      5: { x: 130, y: 282 }, 10: { x: 510, y: 282 }
+    };
+
+    const DEFAULT_EDGES = [
+      [1, 6], [1, 7], [2, 6], [3, 6], [3, 8],
+      [4, 8], [4, 9], [5, 9], [5, 10]
+    ];
+    const DEFAULT_INIT_MATCH = ['4-8', '5-9'];
+
+    let allEdges = DEFAULT_EDGES.map(e => e.slice());
+    let initMatch = DEFAULT_INIT_MATCH.slice();
+    let matched = new Set(initMatch);
+    let mode = 'demo';
+    let demoPhase = 'find'; // 'find' | 'flip' | 'done'
+    let activePathNodes = []; // e.g., [2, 6, 1, 7]
+    let diyNodes = [];
+    let diyReadyToFlip = false;
+
+    const edgeKey = (a, b) => (a < b ? a + '-' + b : b + '-' + a);
+    const hasEdge = (a, b) => allEdges.some(e => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a));
+    const isMatchedVertex = v => {
+      for (const k of matched) {
+        const [a, b] = k.split('-').map(Number);
+        if (a === v || b === v) return true;
+      }
+      return false;
+    };
+    const mateOf = v => {
+      for (const k of matched) {
+        const [a, b] = k.split('-').map(Number);
+        if (a === v) return b;
+        if (b === v) return a;
+      }
+      return null;
+    };
+
+    function setStatus(en, ar, cls) {
+      statusEl.className = 'stage-status' + (cls ? ' ' + cls : '');
+      statusEl.dataset.en = en;
+      statusEl.dataset.ar = ar;
+      statusEl.innerHTML = t(en, ar);
+    }
+    window.addEventListener('workshop:lang', () => {
+      if (statusEl.dataset.en) statusEl.innerHTML = t(statusEl.dataset.en, statusEl.dataset.ar);
+    });
+
+    // Real BFS Shortest Augmenting Path Finder (works on Deck 23 AND any random graph!)
+    function findAugmentingPathBFS() {
+      const q = [];
+      const parent = {};
+      const visited = new Set();
+      for (const v of V_NODES) {
+        if (!isMatchedVertex(v)) {
+          q.push(v);
+          visited.add(v);
+        }
+      }
+      while (q.length) {
+        const cur = q.shift();
+        if (cur <= 5) {
+          // From V -> explore unmatched edges to U
+          const nbrs = allEdges.filter(e => e[0] === cur).map(e => e[1]).sort((a, b) => a - b);
+          for (const u of nbrs) {
+            if (visited.has(u) || matched.has(edgeKey(cur, u))) continue;
+            parent[u] = cur;
+            if (!isMatchedVertex(u)) {
+              // Found free vertex in U! Reconstruct path
+              const path = [];
+              let x = u;
+              while (x !== undefined) {
+                path.unshift(x);
+                x = parent[x];
+              }
+              return path;
+            }
+            visited.add(u);
+            q.push(u);
+          }
+        } else {
+          // From matched U -> MUST follow its single matched edge back to V
+          const mv = mateOf(cur);
+          if (mv !== null && !visited.has(mv)) {
+            parent[mv] = cur;
+            visited.add(mv);
+            q.push(mv);
+          }
+        }
+      }
+      return null;
+    }
+
+    function formatPathStr(nodes) {
+      if (!nodes.length) return '—';
+      let out = String(nodes[0]);
+      for (let i = 0; i < nodes.length - 1; i++) {
+        const k = edgeKey(nodes[i], nodes[i + 1]);
+        out += (matched.has(k) ? ' = ' : ' − ') + nodes[i + 1];
+      }
+      return out;
+    }
+
+    function flipPath(nodes) {
+      for (let i = 0; i < nodes.length - 1; i++) {
+        const k = edgeKey(nodes[i], nodes[i + 1]);
+        if (matched.has(k)) matched.delete(k);
+        else matched.add(k);
+      }
+    }
+
+    function render() {
+      sizeVal.textContent = String(matched.size);
+      const curNodes = mode === 'demo' ? activePathNodes : diyNodes;
+      pathVal.textContent = formatPathStr(curNodes);
+      const sortedM = Array.from(matched).sort((a, b) => Number(a.split('-')[0]) - Number(b.split('-')[0]));
+      edgesVal.textContent = sortedM.length ? '{' + sortedM.map(k => '(' + k.replace('-', ',') + ')').join(', ') + '}' : '∅';
+
+      const activeEdgeSet = new Set();
+      for (let i = 0; i < curNodes.length - 1; i++) {
+        activeEdgeSet.add(edgeKey(curNodes[i], curNodes[i + 1]));
+      }
+
+      let html = '';
+      // Column headers
+      html += '<text x="130" y="16" text-anchor="middle" fill="#d8a642" font-size="13" font-weight="700" font-family="ui-monospace, monospace">V (Left)</text>';
+      html += '<text x="510" y="16" text-anchor="middle" fill="#5b9bd5" font-size="13" font-weight="700" font-family="ui-monospace, monospace">U (Right)</text>';
+
+      // Draw edges
+      allEdges.forEach(([v, u]) => {
+        const k = edgeKey(v, u);
+        const isM = matched.has(k);
+        const isAct = activeEdgeSet.has(k);
+        const p1 = POS[v], p2 = POS[u];
+        let stroke = isM ? '#49b388' : 'rgba(244,239,230,0.28)';
+        let sw = isM ? 4.2 : 1.8;
+        let dash = isM ? '' : 'stroke-dasharray="6,5"';
+        if (isAct) {
+          stroke = isM ? '#e06353' : '#5b9bd5';
+          sw = 4.8;
+          dash = isM ? 'stroke-dasharray="4,3"' : '';
+        }
+        html += '<line x1="' + p1.x + '" y1="' + p1.y + '" x2="' + p2.x + '" y2="' + p2.y + '" stroke="' + stroke + '" stroke-width="' + sw + '" ' + dash + ' stroke-linecap="round" />';
+      });
+
+      // Draw vertices
+      V_NODES.concat(U_NODES).forEach(node => {
+        const p = POS[node];
+        const isM = isMatchedVertex(node);
+        const inPath = curNodes.includes(node);
+        const isLast = curNodes.length > 0 && curNodes[curNodes.length - 1] === node;
+        const fill = isLast ? '#245580' : (isM ? '#16382b' : '#25201c');
+        const stroke = inPath ? '#5b9bd5' : (isM ? '#49b388' : '#d8a642');
+        const sw = isLast ? 3.5 : (inPath ? 3 : 2.2);
+        const cursor = mode === 'diy' ? ' style="cursor:pointer;"' : '';
+        html += '<g class="bm-node" data-v="' + node + '"' + cursor + '>';
+        html += '<circle cx="' + p.x + '" cy="' + p.y + '" r="20" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '" />';
+        html += '<text x="' + p.x + '" y="' + (p.y + 5) + '" text-anchor="middle" fill="#f4efe6" font-size="14" font-weight="700" font-family="ui-monospace, monospace" pointer-events="none">' + node + '</text>';
+        if (!isM) {
+          const lx = node <= 5 ? p.x - 38 : p.x + 38;
+          html += '<text x="' + lx + '" y="' + (p.y + 4) + '" text-anchor="middle" fill="#d8a642" font-size="10" font-family="ui-monospace, monospace" pointer-events="none">free</text>';
+        }
+        html += '</g>';
+      });
+
+      svg.innerHTML = html;
+
+      if (mode === 'diy') {
+        svg.querySelectorAll('.bm-node').forEach(g => {
+          g.addEventListener('click', () => handleDIYClick(Number(g.dataset.v)));
+        });
+      }
+    }
+
+    function handleDIYClick(v) {
+      if (diyReadyToFlip) return;
+      if (diyNodes.length === 0) {
+        if (v > 5) {
+          setStatus(
+            'Start from a <strong>free vertex in V (left: 1–5)</strong>!',
+            'ابدأ من <strong>عقدة فاضية بـ V (اليسار: 1–5)</strong>!',
+            'err'
+          );
+          return;
+        }
+        if (isMatchedVertex(v)) {
+          setStatus(
+            'Vertex <code>' + v + '</code> is already matched! Pick a <strong>free (gold-ringed) vertex</strong> in <code>V</code>.',
+            'العقدة <code>' + v + '</code> مرتبطة أصلا! اختر <strong>عقدة فاضية (إطار ذهبي)</strong> من <code>V</code>.',
+            'err'
+          );
+          return;
+        }
+        diyNodes = [v];
+        render();
+        setStatus(
+          'Started at free vertex <code>' + v + '</code>! Now click a neighbor in <code>U</code> along a dashed <strong>unmatched edge (E − M)</strong>.',
+          'بدأت من العقدة الفاضية <code>' + v + '</code>! الحين اضغط على جارتها بـ <code>U</code> عبر حافة <strong>غير مطابقة (متقطعة)</strong>.'
+        );
+        return;
+      }
+
+      const last = diyNodes[diyNodes.length - 1];
+      if (diyNodes.includes(v)) {
+        setStatus(
+          'Vertex <code>' + v + '</code> is already in your path — no cycles allowed!',
+          'العقدة <code>' + v + '</code> موجودة بالمسار أصلا — ما ينفع نرجع لها!',
+          'err'
+        );
+        return;
+      }
+      if (!hasEdge(last, v)) {
+        setStatus(
+          'No edge connects <code>' + last + '</code> and <code>' + v + '</code>!',
+          'ما في حافة تربط بين <code>' + last + '</code> و <code>' + v + '</code>!',
+          'err'
+        );
+        return;
+      }
+
+      const k = edgeKey(last, v);
+      const isM = matched.has(k);
+      if (last <= 5) {
+        // Must take an UNMATCHED edge from V -> U
+        if (isM) {
+          setStatus(
+            'From <code>V</code> you MUST take an <strong>unmatched edge (E − M)</strong>! Edge <code>(' + last + ',' + v + ')</code> is already in <code>M</code>.',
+            'من <code>V</code> لازم تمشي على حافة <strong>غير مطابقة (متقطعة)</strong>! الحافة <code>(' + last + ',' + v + ')</code> أصلا داخل <code>M</code>.',
+            'err'
+          );
+          return;
+        }
+        diyNodes.push(v);
+        if (!isMatchedVertex(v)) {
+          diyReadyToFlip = true;
+          btnFlip.hidden = false;
+          render();
+          setStatus(
+            'Augmenting path complete: <code>' + formatPathStr(diyNodes) + '</code> (odd length ' + (diyNodes.length - 1) + ')! Click <strong>Flip Augmenting Path (+1)</strong> to invert matched ↔ unmatched edges!',
+            'اكتمل المسار التعزيزي: <code>' + formatPathStr(diyNodes) + '</code> (طوله الفردي ' + (diyNodes.length - 1) + ')! اضغط <strong>اعكس المسار (+1)</strong> عشان نقلب الحواف ونزيد المطابقة!',
+            'ok'
+          );
+        } else {
+          render();
+          setStatus(
+            'Reached matched vertex <code>' + v + '</code> in <code>U</code>! Now you MUST follow its green <strong>matched edge (∈ M)</strong> back to <code>V</code> (vertex <code>' + mateOf(v) + '</code>).',
+            'وصلنا لعقدة مرتبطة <code>' + v + '</code> بـ <code>U</code>! الحين لازم ترجع عبر حافتها الخضراء <strong>المطابقة (∈ M)</strong> لـ <code>V</code> (عقدة <code>' + mateOf(v) + '</code>).'
+          );
+        }
+      } else {
+        // Must take the MATCHED edge from U -> V
+        if (!isM) {
+          setStatus(
+            'From a matched vertex in <code>U</code>, you MUST follow its green <strong>matched edge (∈ M)</strong> back to <code>V</code> (vertex <code>' + mateOf(last) + '</code>)!',
+            'من عقدة مرتبطة بـ <code>U</code> لازم تمشي على حافتها الخضراء <strong>المطابقة</strong> وترجع لـ <code>' + mateOf(last) + '</code>!',
+            'err'
+          );
+          return;
+        }
+        diyNodes.push(v);
+        render();
+        setStatus(
+          'Returned to <code>' + v + '</code> in <code>V</code>! Now pick an <strong>unmatched edge (E − M)</strong> to <code>U</code>.',
+          'رجعنا لـ <code>' + v + '</code> بـ <code>V</code>! الحين اختر حافة <strong>غير مطابقة (متقطعة)</strong> إلى <code>U</code>.'
+        );
+      }
+    }
+
+    function demoStep() {
+      if (demoPhase === 'done') return;
+      if (demoPhase === 'find') {
+        const p = findAugmentingPathBFS();
+        if (!p) {
+          demoPhase = 'done';
+          activePathNodes = [];
+          render();
+          setStatus(
+            'BFS found NO augmenting path from any free vertex in <code>V</code> → <strong>Maximum Matching reached! |M| = ' + matched.size + '</strong>.',
+            'البحث <bdi dir="ltr">BFS</bdi> ما لقى أي مسار تعزيزي جديد → <strong>وصلنا للمطابقة القصوى! |M| = ' + matched.size + '</strong>.',
+            'ok'
+          );
+          return;
+        }
+        activePathNodes = p;
+        demoPhase = 'flip';
+        render();
+        const edgesCount = p.length - 1;
+        setStatus(
+          'Found alternating augmenting path <code>' + formatPathStr(p) + '</code> (length ' + edgesCount + ': ' + ((edgesCount + 1) / 2) + ' unmatched, ' + ((edgesCount - 1) / 2) + ' matched). Press <strong>Next Step</strong> to flip edges (+1)!',
+          'لقينا مسار تعزيزي متناوب <code>' + formatPathStr(p) + '</code> (طوله ' + edgesCount + '). اضغط <strong>الخطوة الجاية</strong> عشان نعكس الحواف ونزيد <bdi dir="ltr">|M|</bdi> بـ 1!'
+        );
+      } else if (demoPhase === 'flip') {
+        const pStr = formatPathStr(activePathNodes);
+        flipPath(activePathNodes);
+        activePathNodes = [];
+        const more = findAugmentingPathBFS();
+        if (!more) {
+          demoPhase = 'done';
+          render();
+          setStatus(
+            'Flipped <code>' + pStr + '</code> → <strong>|M| = ' + matched.size + ' (Maximum Matching Reached!)</strong> No free augmenting path remains.',
+            'عكسنا <code>' + pStr + '</code> → <strong>|M| = ' + matched.size + ' (وصلنا للمطابقة القصوى!)</strong> ما عاد في أي مسار تعزيزي.',
+            'ok'
+          );
+        } else {
+          demoPhase = 'find';
+          render();
+          setStatus(
+            'Flipped <code>' + pStr + '</code>! Matching grew to <strong>|M| = ' + matched.size + '</strong>. Press <strong>Next Step</strong> to search for the next augmenting path.',
+            'عكسنا <code>' + pStr + '</code>! حجم المطابقة زاد وصار <strong>|M| = ' + matched.size + '</strong>. اضغط <strong>الخطوة الجاية</strong> عشان نبحث عن المسار الجاي.',
+            'ok'
+          );
+        }
+      }
+    }
+
+    function randomizeGraph() {
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const edges = [];
+        const seen = new Set();
+        // Ensure every vertex has at least 1 edge
+        for (let v = 1; v <= 5; v++) {
+          const deg = 1 + Math.floor(Math.random() * 2); // 1 or 2 edges
+          for (let d = 0; d < deg; d++) {
+            const u = 6 + Math.floor(Math.random() * 5);
+            const k = v + '-' + u;
+            if (!seen.has(k)) { seen.add(k); edges.push([v, u]); }
+          }
+        }
+        // Add 2 extra cross edges for interesting alternating flips
+        for (let extra = 0; extra < 3; extra++) {
+          const v = 1 + Math.floor(Math.random() * 5);
+          const u = 6 + Math.floor(Math.random() * 5);
+          const k = v + '-' + u;
+          if (!seen.has(k)) { seen.add(k); edges.push([v, u]); }
+        }
+        // Pick 2 disjoint initial matched edges
+        const usedV = new Set(), usedU = new Set(), initM = [];
+        for (const [v, u] of edges) {
+          if (!usedV.has(v) && !usedU.has(u) && initM.length < 2) {
+            usedV.add(v); usedU.add(u); initM.push(v + '-' + u);
+          }
+        }
+        if (initM.length === 2 && edges.length >= 8) {
+          allEdges = edges;
+          initMatch = initM;
+          reset();
+          return;
+        }
+      }
+    }
+
+    function reset() {
+      matched = new Set(initMatch);
+      activePathNodes = [];
+      diyNodes = [];
+      diyReadyToFlip = false;
+      demoPhase = 'find';
+      btnStep.hidden = mode === 'diy';
+      btnClear.hidden = mode === 'demo';
+      btnFlip.hidden = true;
+      render();
+      if (mode === 'demo') {
+        setStatus(
+          'Watch Mode: Starting matching <code>|M| = ' + matched.size + '</code>. Press <strong>Next Step</strong> to find the shortest alternating augmenting path and flip it!',
+          'وضع العرض: نبدأ بمطابقة <code>|M| = ' + matched.size + '</code>. اضغط <strong>الخطوة الجاية</strong> عشان نطلع أقصر مسار تعزيزي متناوب ونعكسه!'
+        );
+      } else {
+        setStatus(
+          'DIY Mode: Click a <strong>free vertex in V (gold ring, 1–5)</strong>, then alternate <em>unmatched (dashed) → matched (green) → unmatched</em> until you reach a free vertex in <code>U</code>!',
+          'وضع التجربة بيدك: اضغط على <strong>عقدة فاضية بـ V (إطار ذهبي 1–5)</strong>، وبعدها تناوب: حافة متقطعة ← حافة خضراء ← متقطعة لين توصل لعقدة فاضية بـ <code>U</code>!'
+        );
+      }
+    }
+
+    btnFlip.addEventListener('click', () => {
+      if (!diyReadyToFlip) return;
+      const pStr = formatPathStr(diyNodes);
+      flipPath(diyNodes);
+      diyNodes = [];
+      diyReadyToFlip = false;
+      btnFlip.hidden = true;
+      render();
+      const more = findAugmentingPathBFS();
+      if (!more) {
+        setStatus(
+          'Flipped <code>' + pStr + '</code> → <strong>Maximum Matching Reached! |M| = ' + matched.size + '</strong>. No more augmenting paths exist!',
+          'عكست <code>' + pStr + '</code> → <strong>مبروك! وصلت للمطابقة القصوى |M| = ' + matched.size + '</strong> وما عاد في أي مسار تعزيزي!',
+          'ok'
+        );
+      } else {
+        setStatus(
+          'Flipped <code>' + pStr + '</code> → <strong>|M| = ' + matched.size + '</strong>! Pick another free vertex in <code>V</code> to grow the matching again.',
+          'عكست <code>' + pStr + '</code> → <strong>|M| = ' + matched.size + '</strong>! اختر عقدة فاضية ثانية من <code>V</code> عشان تكمل وتوصل للأقصى.',
+          'ok'
+        );
+      }
+    });
+
+    btnClear.addEventListener('click', () => {
+      diyNodes = [];
+      diyReadyToFlip = false;
+      btnFlip.hidden = true;
+      render();
+      setStatus(
+        'Path cleared. Click any free vertex in <code>V</code> (1–5) to start a new augmenting path.',
+        'مسحنا المسار. اضغط على أي عقدة فاضية من <code>V</code> (1–5) عشان تبدأ مسار جديد.'
+      );
+    });
+
+    modeBtns.forEach(b => b.addEventListener('click', () => {
+      mode = b.dataset.bmMode;
+      modeBtns.forEach(x => x.classList.toggle('active', x === b));
+      reset();
+    }));
+    btnStep.addEventListener('click', demoStep);
+    btnReset.addEventListener('click', reset);
+    if (btnRand) btnRand.addEventListener('click', randomizeGraph);
+    reset();
+  })();
+
   /* ==================== 2. BILINGUAL INSTANT-GRADED MCQs ==================== */
   document.querySelectorAll('.mcq-card').forEach(card => {
     const ans = card.dataset.ans;

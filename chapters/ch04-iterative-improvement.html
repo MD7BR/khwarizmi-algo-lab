@@ -261,6 +261,7 @@
         </ul>
       </div>
     </div>
+
   </article>
 
   <!-- ==================== SECTION 02: MAXIMUM FLOW (DECK 22) ==================== -->
@@ -425,6 +426,48 @@
         </ul>
       </div>
     </div>
+
+    <!-- KINETIC STAGE 2: MAXIMUM BIPARTITE MATCHING (DECK 23 SLIDES 10-19) -->
+    <section class="kinetic-stage" aria-label="Maximum Bipartite Matching Interactive Stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus · Maximum Bipartite Matching (Deck 23: V = {1..5}, U = {6..10})</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل · المطابقة الثنائية القصوى <bdi dir="ltr">Bipartite Matching</bdi> (مثال السلايدات)</div>
+          <div class="stage-subtitle" data-en-only>Watch alternating augmenting paths highlight and flip (+1 edge each step), or trace and flip augmenting paths yourself!</div>
+          <div class="stage-subtitle" data-ar-only>شوف المسارات التعزيزية المتناوبة تنعكس وتزيد <bdi dir="ltr">|M|</bdi> واحد كل خطوة، أو تتبع المسار واعكسه بيدك!</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-bm-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
+          <button class="mode-btn" data-bm-mode="diy"><span data-en-only>Run Yourself (Click)</span><span data-ar-only>جرّب بيدك (اضغط)</span></button>
+        </div>
+      </div>
+
+      <div class="stage-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>Matched edge (∈ M) / Matched vertex</span><span data-ar-only>حافة مطابقة (<bdi dir="ltr">∈ M</bdi>) / عقدة مرتبطة</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--brass-bright);"></span><span data-en-only>Free vertex (start/end of augmenting path)</span><span data-ar-only>عقدة فاضية (<bdi dir="ltr">Free</bdi> — بداية/نهاية المسار)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--lapis-bright);"></span><span data-en-only>Active augmenting path (about to flip!)</span><span data-ar-only>مسار تعزيزي نشط (جاهز للعكس!)</span></span>
+      </div>
+
+      <div class="track-viewport" style="padding:16px;">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; font-family:var(--font-mono); font-size:0.84rem;">
+          <span class="ctrl-btn" style="cursor:default;"><span data-en-only>Matching |M|:</span><span data-ar-only>حجم المطابقة |M|:</span> <strong id="bm-size-val" style="color:var(--verdigris-bright);">2</strong></span>
+          <span class="ctrl-btn" style="cursor:default;"><span data-en-only>Active Path:</span><span data-ar-only>المسار النشط:</span> <strong id="bm-path-val" style="color:var(--brass-bright);">—</strong></span>
+          <span class="ctrl-btn" style="cursor:default;"><span data-en-only>Edges in M:</span><span data-ar-only>حواف M:</span> <strong id="bm-edges-val" style="color:var(--chalk-primary);">{(4,8), (5,9)}</strong></span>
+        </div>
+        <svg id="bm-svg" viewBox="0 0 640 310" style="width:100%; max-width:640px; display:block; margin:0 auto; overflow:visible;"></svg>
+      </div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="bm-btn-step"><span data-en-only>Next Step</span><span data-ar-only>الخطوة الجاية</span></button>
+          <button class="ctrl-btn primary" id="bm-btn-flip" hidden><span data-en-only>Flip Augmenting Path (+1)</span><span data-ar-only>اعكس المسار (+1)</span></button>
+          <button class="ctrl-btn" id="bm-btn-clear" hidden><span data-en-only>Clear Path</span><span data-ar-only>مسح المسار</span></button>
+          <button class="ctrl-btn" id="bm-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة من الأول</span></button>
+          <button class="ctrl-btn" id="bm-btn-rand"><span data-en-only>🎲 Random Bipartite Graph</span><span data-ar-only>🎲 رسم ثنائي عشوائي</span></button>
+        </div>
+      </div>
+      <div class="stage-status" id="bm-status"></div>
+    </section>
   </article>
 
   <!-- ==================== SECTION 04: EXAM PRACTICE ==================== -->
@@ -485,6 +528,7 @@
         <span data-ar-only>عند التوقف، <bdi dir="ltr">S</bdi> هي كل العقد اللي نقدر نوصل لها من المصدر عبر الشبكة المتبقية، وكل حافة طالعة من <bdi dir="ltr">S</bdi> إلى <bdi dir="ltr">T</bdi> تكون ممتلئة بالكامل، ومجموع سعاتها يساوي أقصى تدفق!</span>
       </div>
     </div>
+
   </article>
 
 </main>
