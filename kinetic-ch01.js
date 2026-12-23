@@ -105,14 +105,17 @@
     let PAT = 'BARBER';
     let M = PAT.length;
     let SHIFT = {};
+    let PREFIX_CHARS = []; // Unique chars in P[0..m-2] in first-appearance order (no order spoiler!)
     const CELL_STEP = 40; // 36px width + 4px gap
 
     const textRow = document.getElementById('hp-text-row');
     const patStrip = document.getElementById('hp-pat-strip');
     const caliper = document.getElementById('hp-caliper');
     const shiftLiveEl = document.getElementById('hp-shift-live');
+    const phasePills = document.querySelectorAll('[data-hp-pill]');
     const statusEl = document.getElementById('hp-status');
     const btnStep = document.getElementById('hp-btn-step');
+    const btnSkip = document.getElementById('hp-btn-skip');
     const btnPlay = document.getElementById('hp-btn-play');
     const btnRand = document.getElementById('hp-btn-rand');
     const btnReset = document.getElementById('hp-btn-reset');
@@ -132,17 +135,121 @@
       return tbl;
     }
 
+    function getUniquePrefixChars(pat) {
+      const seen = new Set();
+      const out = [];
+      for (let j = 0; j < pat.length - 1; j++) {
+        if (!seen.has(pat[j])) {
+          seen.add(pat[j]);
+          out.push(pat[j]);
+        }
+      }
+      return out;
+    }
+
     const shiftOf = ch => (SHIFT[ch] !== undefined ? SHIFT[ch] : M);
+
+    let mode = 'demo'; // 'demo' | 'diy'
+    let phase = 'table'; // 'table' | 'slide'
+    let tableStep = 0; // 0..M in demo Phase 1
+    let builtShift = {}; // Partial shift table during demo Phase 1
+    let otherBuilt = false;
+    let activeBuildChar = null;
+    let alignPos = 0;  // left index of pattern
+    let cmpOffset = M - 1; // comparing index inside pattern (right-to-left)
+    let awaitingShift = false;
+    let done = false;
+    let playTimer = null;
+
+    function updatePhasePills() {
+      phasePills.forEach(pill => {
+        const p = pill.dataset.hpPill;
+        pill.classList.remove('is-active', 'is-done');
+        if (phase === 'table') {
+          if (p === 'table') pill.classList.add('is-active');
+        } else {
+          if (p === 'table') pill.classList.add('is-done');
+          if (p === 'slide') pill.classList.add('is-active');
+        }
+      });
+    }
 
     function renderShiftBar() {
       if (!shiftLiveEl) return;
+      shiftLiveEl.innerHTML = '';
+
+      const head = document.createElement('span');
+      head.style.cssText = 'color:var(--brass-bright);font-weight:600;margin-inline-end:4px;';
+      head.textContent = 'P = ' + PAT + ' (m=' + M + ')';
+      shiftLiveEl.appendChild(head);
+
+      if (mode === 'diy' && phase === 'table') {
+        PREFIX_CHARS.forEach(ch => {
+          const pill = document.createElement('span');
+          pill.className = 'hp-shift-pill';
+          const lbl = document.createElement('span');
+          lbl.textContent = 't(' + ch + ') =';
+          const inp = document.createElement('input');
+          inp.type = 'number';
+          inp.min = '1';
+          inp.max = String(M);
+          inp.placeholder = '?';
+          inp.className = 'hp-shift-input';
+          inp.dataset.key = ch;
+          inp.setAttribute('aria-label', 'Shift for ' + ch);
+          inp.addEventListener('keydown', e => { if (e.key === 'Enter') checkShiftInputs(); });
+          pill.appendChild(lbl);
+          pill.appendChild(inp);
+          shiftLiveEl.appendChild(pill);
+        });
+
+        const otherPill = document.createElement('span');
+        otherPill.className = 'hp-shift-pill';
+        const otherLbl = document.createElement('span');
+        otherLbl.textContent = 'Other =';
+        const otherInp = document.createElement('input');
+        otherInp.type = 'number';
+        otherInp.min = '1';
+        otherInp.max = String(M);
+        otherInp.placeholder = '?';
+        otherInp.className = 'hp-shift-input';
+        otherInp.dataset.key = '__OTHER__';
+        otherInp.setAttribute('aria-label', 'Shift for Other characters');
+        otherInp.addEventListener('keydown', e => { if (e.key === 'Enter') checkShiftInputs(); });
+        otherPill.appendChild(otherLbl);
+        otherPill.appendChild(otherInp);
+        shiftLiveEl.appendChild(otherPill);
+        return;
+      }
+
+      if (mode === 'demo' && phase === 'table') {
+        PREFIX_CHARS.forEach(ch => {
+          const pill = document.createElement('span');
+          const isCur = activeBuildChar === ch;
+          pill.className = 'hp-shift-pill' + (isCur ? ' is-building' : '');
+          const val = builtShift[ch] !== undefined ? builtShift[ch] : '?';
+          pill.innerHTML = 't(' + ch + ') = <strong>' + val + '</strong>';
+          shiftLiveEl.appendChild(pill);
+        });
+        const otherPill = document.createElement('span');
+        otherPill.className = 'hp-shift-pill' + (activeBuildChar === '__OTHER__' ? ' is-building' : '');
+        otherPill.innerHTML = 'Other = <strong>' + (otherBuilt ? M : '?') + '</strong>';
+        shiftLiveEl.appendChild(otherPill);
+        return;
+      }
+
+      // Completed Shift Table (Phase 2 in both modes)
       const entries = Object.keys(SHIFT).sort((a, b) => SHIFT[a] - SHIFT[b]);
-      let html = '<span style="color:var(--brass-bright);font-weight:600;">P = ' + PAT + ' (m=' + M + ')</span>';
       entries.forEach(ch => {
-        html += '<span class="hp-shift-pill">t(' + ch + ') = <strong>' + SHIFT[ch] + '</strong></span>';
+        const pill = document.createElement('span');
+        pill.className = 'hp-shift-pill';
+        pill.innerHTML = 't(' + ch + ') = <strong>' + SHIFT[ch] + '</strong>';
+        shiftLiveEl.appendChild(pill);
       });
-      html += '<span class="hp-shift-pill">other = <strong>' + M + '</strong></span>';
-      shiftLiveEl.innerHTML = html;
+      const otherPill = document.createElement('span');
+      otherPill.className = 'hp-shift-pill';
+      otherPill.innerHTML = 'Other = <strong>' + M + '</strong>';
+      shiftLiveEl.appendChild(otherPill);
     }
 
     let textCells = [];
@@ -151,7 +258,7 @@
     function rebuildTrack() {
       M = PAT.length;
       SHIFT = buildShiftTable(PAT);
-      renderShiftBar();
+      PREFIX_CHARS = getUniquePrefixChars(PAT);
 
       textRow.innerHTML = '';
       textCells = [];
@@ -168,7 +275,7 @@
       for (let j = 0; j < M; j++) {
         const p = document.createElement('div');
         p.className = 'hp-pcell';
-        p.textContent = PAT[j];
+        p.innerHTML = '<span>' + PAT[j] + '</span><span class="pidx">' + j + '</span>';
         patStrip.appendChild(p);
         patCells.push(p);
       }
@@ -209,14 +316,12 @@
       for (let attempt = 0; attempt < 200; attempt++) {
         const pat = candidates[Math.floor(Math.random() * candidates.length)];
         const m = pat.length;
-        // Build a prefix of 11..18 chars with distractors that trigger partial shifts
         const parts = [];
         let len = 0;
         const targetPrefix = 11 + Math.floor(Math.random() * 8);
         while (len < targetPrefix) {
           let w;
           if (Math.random() < 0.35) {
-            // Near-miss distractor sharing a character from pat
             const ch = pat[Math.floor(Math.random() * (m - 1))];
             const last = pat[m - 1];
             w = (Math.random() < 0.5 ? ch + 'X' + last : 'A' + ch + pat[0]);
@@ -238,23 +343,19 @@
       return { text: 'FIND_THE_FAST_SEARCH_PATH', pat: 'SEARCH' };
     }
 
-    let mode = 'demo'; // 'demo' | 'diy'
-    let alignPos = 0;  // left index of pattern
-    let cmpOffset = M - 1; // comparing index inside pattern (right-to-left)
-    let awaitingShift = false;
-    let done = false;
-    let playTimer = null;
-
     function clearHighlights() {
       textCells.forEach(c => c.classList.remove('is-match', 'is-mismatch', 'is-pivot'));
-      patCells.forEach(p => p.classList.remove('is-match', 'is-mismatch'));
+      patCells.forEach(p => p.classList.remove('is-match', 'is-mismatch', 'is-scan', 'is-ignored'));
     }
 
     function positionEntities() {
       patStrip.style.transform = 'translateX(' + (alignPos * CELL_STEP) + 'px)';
       const pointerIdx = Math.max(0, Math.min(TEXT.length - 1, alignPos + cmpOffset));
       caliper.style.transform = 'translateX(' + (pointerIdx * CELL_STEP) + 'px)';
-      textCells[alignPos + M - 1]?.classList.add('is-pivot');
+      caliper.style.opacity = phase === 'slide' ? '1' : '0.3';
+      if (phase === 'slide') {
+        textCells[alignPos + M - 1]?.classList.add('is-pivot');
+      }
     }
 
     function setStatus(en, ar, cls) {
@@ -269,12 +370,44 @@
     }
     window.addEventListener('workshop:lang', refreshStatusLang);
 
-    function setupDiyAlignment(isInitial) {
+    function syncControls() {
+      updatePhasePills();
+      patStrip.classList.toggle('draggable', mode === 'diy' && phase === 'slide' && !done);
+      if (mode === 'demo') {
+        btnStep.disabled = done;
+        btnStep.innerHTML = '<span data-en-only>Next Step</span><span data-ar-only>الخطوة الجاية</span>';
+        btnPlay.disabled = done;
+        if (btnSkip) {
+          btnSkip.disabled = phase === 'slide';
+          btnSkip.innerHTML = '<span data-en-only>Skip to Sliding</span><span data-ar-only>تخطي للبحث</span>';
+        }
+      } else {
+        btnPlay.disabled = true;
+        if (phase === 'table') {
+          btnStep.disabled = false;
+          btnStep.innerHTML = '<span data-en-only>Check Shift Table</span><span data-ar-only>تحقق من جدول الإزاحة</span>';
+          if (btnSkip) {
+            btnSkip.disabled = false;
+            btnSkip.innerHTML = '<span data-en-only>Skip to Drag</span><span data-ar-only>تخطي للسحب</span>';
+          }
+        } else {
+          btnStep.disabled = true;
+          btnStep.innerHTML = '<span data-en-only>Next Step</span><span data-ar-only>الخطوة الجاية</span>';
+          if (btnSkip) {
+            btnSkip.disabled = true;
+            btnSkip.innerHTML = '<span data-en-only>Skip to Drag</span><span data-ar-only>تخطي للسحب</span>';
+          }
+        }
+      }
+    }
+
+    function setupDiyAlignment(isInitial, prefixMsg) {
       clearHighlights();
       if (TEXT.slice(alignPos, alignPos + M) === PAT) {
         done = true;
         cmpOffset = 0;
         positionEntities();
+        syncControls();
         for (let j = 0; j < M; j++) {
           textCells[alignPos + j].classList.add('is-match');
           patCells[j].classList.add('is-match');
@@ -300,6 +433,7 @@
       awaitingShift = true;
       if (alignPos + s + M > TEXT.length) {
         done = true;
+        syncControls();
         setStatus(
           'Mismatch! Rightmost pivot is <code>' + pivotChar + '</code> with <code>t(' + pivotChar + ') = ' + s + '</code>, which slides past the end of the text → <code>' + PAT + '</code> is not in the text.',
           'اختلاف! آخر حرف مقابل <code>' + pivotChar + '</code> وإزاحته <code>t(' + pivotChar + ') = ' + s + '</code> تطلع برا نهاية النص → النمط <code>' + PAT + '</code> مو موجود بالنص.',
@@ -307,10 +441,14 @@
         );
         return;
       }
+      syncControls();
       if (isInitial) {
+        const enLead = prefixMsg ? prefixMsg.en + ' ' : '';
+        const arLead = prefixMsg ? prefixMsg.ar + ' ' : '';
         setStatus(
-          'Do It Yourself Mode: Rightmost aligned text char is <code>' + pivotChar + '</code>. Check the Shift Table <code>t(' + pivotChar + ') = ' + s + '</code> and <strong>drag the ' + PAT + ' strip</strong> right by that exact shift!',
-          'وضع التجربة بيدك: آخر حرف مقابل للنمط هو <code>' + pivotChar + '</code>. شوف جدول الإزاحة <code>t(' + pivotChar + ') = ' + s + '</code> و<strong>اسحب شريط ' + PAT + ' لليمين</strong> بنفس عدد الخانات!'
+          enLead + '<strong>Phase 2 (Slide &amp; Match):</strong> Rightmost aligned text char is <code>' + pivotChar + '</code>. Check your Shift Table <code>t(' + pivotChar + ') = ' + s + '</code> and <strong>drag the ' + PAT + ' strip</strong> right by that exact shift!',
+          arLead + '<strong>المرحلة 2 (السحب والمطابقة):</strong> آخر حرف مقابل للنمط هو <code>' + pivotChar + '</code>. شوف جدول الإزاحة <code>t(' + pivotChar + ') = ' + s + '</code> و<strong>اسحب شريط ' + PAT + ' لليمين</strong> بنفس عدد الخانات!',
+          prefixMsg ? 'ok' : ''
         );
       } else {
         setStatus(
@@ -321,35 +459,148 @@
       }
     }
 
-    function reset() {
-      clearInterval(playTimer); playTimer = null;
+    function enterSlidePhase(prefixMsg) {
+      phase = 'slide';
+      tableStep = M;
+      builtShift = Object.assign({}, SHIFT);
+      otherBuilt = true;
+      activeBuildChar = null;
       alignPos = 0;
       cmpOffset = M - 1;
       awaitingShift = false;
       done = false;
       clearHighlights();
+      renderShiftBar();
       positionEntities();
-      patStrip.classList.toggle('draggable', mode === 'diy');
+      syncControls();
       if (mode === 'demo') {
         setStatus(
-          'Watch Mode: Press <strong>Next Step</strong> or <strong>Auto-Play</strong>. Watch the brass caliper glide right-to-left and the pattern strip slide smoothly by <code>t(c)</code>.',
-          'وضع العرض: اضغط <strong>الخطوة الجاية</strong> أو <strong>تشغيل تلقائي</strong> وشوف المؤشر النحاسي يتحرك من اليمين لليسار والنمط ينزلق بسلاسة حسب <code>t(c)</code>.'
+          '<strong>Phase 2 (Sliding Window):</strong> Shift Table ready! Press <strong>Next Step</strong> or <strong>Auto-Play</strong> to watch the brass caliper glide right-to-left and slide by <code>t(c)</code>.',
+          '<strong>المرحلة 2 (البحث والإزاحة):</strong> جدول الإزاحة جاهز! اضغط <strong>الخطوة الجاية</strong> أو <strong>تشغيل تلقائي</strong> وشوف المؤشر النحاسي يقارن من اليمين لليسار ويقفز بمقدار <code>t(c)</code>.',
+          'ok'
         );
       } else {
-        setupDiyAlignment(true);
+        setupDiyAlignment(true, prefixMsg);
       }
-      btnStep.disabled = mode === 'diy';
-      btnPlay.disabled = mode === 'diy';
+    }
+
+    function checkShiftInputs() {
+      const inputs = Array.from(shiftLiveEl.querySelectorAll('.hp-shift-input'));
+      let allOk = true;
+      inputs.forEach(inp => {
+        const key = inp.dataset.key;
+        const expected = key === '__OTHER__' ? M : SHIFT[key];
+        const raw = inp.value.trim();
+        const ok = raw !== '' && Number(raw) === expected;
+        inp.classList.toggle('is-ok', ok);
+        inp.classList.toggle('is-bad', !ok);
+        if (!ok) allOk = false;
+      });
+      if (!allOk) {
+        setStatus(
+          'Check the red boxes! Use <code>t(c) = m − 1 − j</code> for the rightmost <code>j ∈ [0 .. ' + (M - 2) + ']</code> (ignore last char <code>P[' + (M - 1) + ']</code>!), and <code>Other = m = ' + M + '</code>.',
+          'شيك على الخانات الحمراء! استخدم <code>t(c) = m − 1 − j</code> لآخر ظهور للحرف داخل <code>j ∈ [0 .. ' + (M - 2) + ']</code> (تجاهل آخر حرف <code>P[' + (M - 1) + ']</code>!)، و<code>Other = m = ' + M + '</code>.',
+          'err'
+        );
+        return;
+      }
+      enterSlidePhase({
+        en: 'Shift Table 100% correct!',
+        ar: 'جدول الإزاحة صح 100%!'
+      });
+    }
+
+    function reset() {
+      clearInterval(playTimer); playTimer = null;
+      phase = 'table';
+      tableStep = 0;
+      builtShift = {};
+      otherBuilt = false;
+      activeBuildChar = null;
+      alignPos = 0;
+      cmpOffset = M - 1;
+      awaitingShift = false;
+      done = false;
+      clearHighlights();
+      renderShiftBar();
+      positionEntities();
+      syncControls();
+      if (mode === 'demo') {
+        setStatus(
+          'Watch Mode — <strong>Phase 1 of 2 (Build Shift Table <code>t(c)</code>)</strong>: Press <strong>Next Step</strong> or <strong>Auto-Play</strong> to compute <code>t(c) = m − 1 − j</code> for <code>P[0 .. ' + (M - 2) + ']</code> and see why <code>P[' + (M - 1) + ']</code> is ignored.',
+          'وضع العرض — <strong>المرحلة 1 من 2 (بناء جدول الإزاحة <code>t(c)</code>)</strong>: اضغط <strong>الخطوة الجاية</strong> أو <strong>تشغيل تلقائي</strong> وشوف كيف نحسب <code>t(c) = m − 1 − j</code> للحروف <code>P[0 .. ' + (M - 2) + ']</code> وليش نتجاهل آخر حرف <code>P[' + (M - 1) + ']</code>.'
+        );
+      } else {
+        setStatus(
+          'DIY Mode — <strong>Phase 1 of 2 (Build Shift Table <code>t(c)</code>)</strong>: Fill <code>t(c) = m − 1 − j</code> for each character in <code>P[0 .. ' + (M - 2) + ']</code> (ignore last char <code>P[' + (M - 1) + '] = ' + PAT[M - 1] + '</code>!) plus <code>Other</code>, then click <strong>Check Shift Table</strong>.',
+          'وضع التجربة — <strong>المرحلة 1 من 2 (بناء جدول الإزاحة <code>t(c)</code>)</strong>: عبّ قيم <code>t(c) = m − 1 − j</code> لكل حرف في <code>P[0 .. ' + (M - 2) + ']</code> (انتبه تتجاهل آخر حرف <code>P[' + (M - 1) + '] = ' + PAT[M - 1] + '</code>!) مع <code>Other</code>، واضغط <strong>تحقق من جدول الإزاحة</strong>.'
+        );
+      }
     }
 
     function demoStep() {
+      if (mode === 'diy' && phase === 'table') {
+        checkShiftInputs();
+        return;
+      }
       if (done) return;
+
+      // Phase 1: Step-by-step Shift Table construction
+      if (phase === 'table') {
+        if (tableStep < M - 1) {
+          const j = tableStep;
+          const ch = PAT[j];
+          const val = M - 1 - j;
+          const prev = builtShift[ch];
+          builtShift[ch] = val;
+          activeBuildChar = ch;
+          clearHighlights();
+          patCells[j].classList.add('is-scan');
+          renderShiftBar();
+          if (prev !== undefined) {
+            setStatus(
+              '<strong>Phase 1 (Shift Table):</strong> <code>j = ' + j + '</code>, <code>P[' + j + '] = \'' + ch + '\'</code> → <code>t(\'' + ch + '\') = ' + M + ' − 1 − ' + j + ' = ' + val + '</code> (overwrites older <code>' + prev + '</code> — rightmost index wins!).',
+              '<strong>المرحلة 1 (جدول الإزاحة):</strong> <code>j = ' + j + '</code>، الحرف <code>P[' + j + '] = \'' + ch + '\'</code> ← <code>t(\'' + ch + '\') = ' + M + ' − 1 − ' + j + ' = ' + val + '</code> (يحدث القيمة القديمة <code>' + prev + '</code> لأن آخر ظهور من اليمين هو المعتمد!).'
+            );
+          } else {
+            setStatus(
+              '<strong>Phase 1 (Shift Table):</strong> <code>j = ' + j + '</code>, <code>P[' + j + '] = \'' + ch + '\'</code> → <code>t(\'' + ch + '\') = ' + M + ' − 1 − ' + j + ' = ' + val + '</code>.',
+              '<strong>المرحلة 1 (جدول الإزاحة):</strong> <code>j = ' + j + '</code>، الحرف <code>P[' + j + '] = \'' + ch + '\'</code> ← <code>t(\'' + ch + '\') = ' + M + ' − 1 − ' + j + ' = ' + val + '</code>.'
+            );
+          }
+          tableStep++;
+          return;
+        }
+        if (tableStep === M - 1) {
+          otherBuilt = true;
+          activeBuildChar = '__OTHER__';
+          clearHighlights();
+          patCells[M - 1].classList.add('is-ignored');
+          renderShiftBar();
+          setStatus(
+            '<strong>Phase 1 Complete:</strong> <code>P[' + (M - 1) + '] = \'' + PAT[M - 1] + '\'</code> is the <strong>LAST char</strong> — <strong>IGNORE it</strong> so shift is never <code>0</code>! All other chars get <code>Other = m = ' + M + '</code>. Next step starts <strong>Phase 2 (Sliding Window)</strong>!',
+            '<strong>خلصنا المرحلة 1:</strong> الحرف <code>P[' + (M - 1) + '] = \'' + PAT[M - 1] + '\'</code> هو <strong>آخر حرف بالنمط</strong> — <strong>نتجاهله</strong> عشان الإزاحة ما تصير <code>0</code>! وباقي الحروف تاخذ <code>Other = m = ' + M + '</code>. الخطوة الجاية تبدأ <strong>المرحلة 2 (البحث والإزاحة)</strong>!',
+            'ok'
+          );
+          tableStep++;
+          return;
+        }
+        // Automatically transition into Phase 2 and execute first comparison
+        phase = 'slide';
+        activeBuildChar = null;
+        clearHighlights();
+        renderShiftBar();
+        syncControls();
+      }
+
+      // Phase 2: Sliding Window & Right-to-Left Caliper
       if (awaitingShift) {
         const pivotChar = TEXT[alignPos + M - 1];
         const s = shiftOf(pivotChar);
         if (alignPos + s + M > TEXT.length) {
           done = true;
           clearInterval(playTimer); playTimer = null;
+          syncControls();
           setStatus(
             'Shifting right by <code>t(' + pivotChar + ') = ' + s + '</code> passes the end of the text → Pattern <code>' + PAT + '</code> not found.',
             'الإزاحة بمقدار <code>t(' + pivotChar + ') = ' + s + '</code> تتعدى نهاية النص → النمط <code>' + PAT + '</code> مو موجود بالنص.',
@@ -380,6 +631,7 @@
         if (cmpOffset === 0) {
           done = true;
           clearInterval(playTimer); playTimer = null;
+          syncControls();
           setStatus(
             'Match found at index <code>' + alignPos + '</code>! Every character of <code>' + PAT + '</code> matched smoothly from right to left.',
             'لقينا التطابق عند خانة <code>' + alignPos + '</code>! كل حروف <code>' + PAT + '</code> تطابقت من اليمين لليسار.',
@@ -407,10 +659,10 @@
       }
     }
 
-    // Direct Manipulation Drag-and-Drop in DIY Mode
+    // Direct Manipulation Drag-and-Drop in DIY Mode (Phase 2 only)
     let dragging = false, startX = 0, startPosPx = 0;
     patStrip.addEventListener('pointerdown', e => {
-      if (mode !== 'diy' || done) return;
+      if (mode !== 'diy' || phase !== 'slide' || done) return;
       dragging = true;
       startX = e.clientX;
       startPosPx = alignPos * CELL_STEP;
@@ -440,6 +692,7 @@
           done = true;
           cmpOffset = 0;
           positionEntities();
+          syncControls();
           for (let j = 0; j < M; j++) {
             textCells[alignPos + j].classList.add('is-match');
             patCells[j].classList.add('is-match');
@@ -453,7 +706,6 @@
           setupDiyAlignment(false);
         }
       } else {
-        // Spring back smoothly!
         positionEntities();
         setStatus(
           'Not quite — you shifted by <code>' + (droppedPos - alignPos) + '</code>. Look at the rightmost aligned text char <code>' + pivotChar + '</code>: the Shift Table gives <code>t(' + pivotChar + ') = ' + expectedShift + '</code>. Drag to index <code>' + expectedPos + '</code>!',
@@ -510,7 +762,15 @@
       reset();
     }));
     btnStep.addEventListener('click', demoStep);
+    if (btnSkip) {
+      btnSkip.addEventListener('click', () => {
+        if (phase === 'slide') return;
+        clearInterval(playTimer); playTimer = null;
+        enterSlidePhase();
+      });
+    }
     btnPlay.addEventListener('click', () => {
+      if (mode !== 'demo' || done) return;
       if (playTimer) { clearInterval(playTimer); playTimer = null; return; }
       playTimer = setInterval(demoStep, 950);
     });
@@ -537,15 +797,23 @@
     let A = [13, 11, 12, 13, 12, 12];
     let L = 11;
     let U = 13;
+    let FREQ = [1, 3, 2];
     let INIT_D = [1, 4, 6]; // Cumulative D for values 11, 12, 13
 
     const aWrap = document.getElementById('cs-a-row');
     const dWrap = document.getElementById('cs-d-row');
     const sWrap = document.getElementById('cs-s-row');
+    const freqRefWrap = document.getElementById('cs-freq-ref-wrap');
+    const freqRefRow = document.getElementById('cs-freq-ref');
+    const aLabel = document.getElementById('cs-a-label');
+    const dPhaseLabel = document.getElementById('cs-d-phase-label');
+    const dHint = document.getElementById('cs-d-hint');
     const rangeLabel = document.getElementById('cs-range-label');
     const sRangeLabel = document.getElementById('cs-s-range-label');
+    const phasePills = document.querySelectorAll('[data-cs-pill]');
     const statusEl = document.getElementById('cs-status');
     const btnStep = document.getElementById('cs-btn-step');
+    const btnSkip = document.getElementById('cs-btn-skip');
     const btnRand = document.getElementById('cs-btn-rand');
     const btnReset = document.getElementById('cs-btn-reset');
     const customIn = document.getElementById('cs-custom-in');
@@ -557,10 +825,11 @@
     function computeDistribution(arr) {
       const l = Math.min(...arr);
       const u = Math.max(...arr);
-      const counts = new Array(u - l + 1).fill(0);
-      arr.forEach(v => { counts[v - l]++; });
-      for (let j = 1; j < counts.length; j++) counts[j] += counts[j - 1];
-      return { l, u, initD: counts };
+      const freq = new Array(u - l + 1).fill(0);
+      arr.forEach(v => { freq[v - l]++; });
+      const initD = freq.slice();
+      for (let j = 1; j < initD.length; j++) initD[j] += initD[j - 1];
+      return { l, u, freq, initD };
     }
 
     function generateRandomArray() {
@@ -586,14 +855,21 @@
       const dist = computeDistribution(A);
       L = dist.l;
       U = dist.u;
+      FREQ = dist.freq;
       INIT_D = dist.initD;
       reset();
     }
 
     let mode = 'demo';
-    let curIdx = A.length - 1; // Scan right-to-left!
-    let D = INIT_D.slice();
+    let phase = 'freq'; // 'freq' | 'cum' | 'place'
+    let scanIdx = 0;       // Phase 1 demo scan pointer (0 .. A.length)
+    let lastScanIdx = -1;  // Last scanned index in A during Phase 1 demo
+    let cumIdx = 1;        // Phase 2 demo cumulative pointer (1 .. D.length)
+    let lastCumIdx = -1;   // Last updated index in D during Phase 2 demo
+    let curIdx = A.length - 1; // Phase 3 right-to-left pointer
+    let D = new Array(U - L + 1).fill(0);
     let S = new Array(A.length).fill(null);
+    let isFlying = false;
 
     function setStatus(en, ar, cls) {
       statusEl.className = 'stage-status' + (cls ? ' ' + cls : '');
@@ -605,7 +881,77 @@
       if (statusEl.dataset.en) statusEl.innerHTML = t(statusEl.dataset.en, statusEl.dataset.ar);
     });
 
+    function updatePhasePills() {
+      const order = { freq: 0, cum: 1, place: 2 };
+      const curOrd = order[phase];
+      phasePills.forEach(pill => {
+        const p = pill.dataset.csPill;
+        const ord = order[p];
+        pill.classList.remove('is-active', 'is-done');
+        if (ord < curOrd) pill.classList.add('is-done');
+        else if (ord === curOrd) pill.classList.add('is-active');
+      });
+    }
+
+    function updateRowLabels() {
+      if (aLabel) {
+        if (phase === 'freq') {
+          aLabel.innerHTML = '<span data-en-only>Input Array A[] (Phase 1: scan left → right)</span><span data-ar-only>مصفوفة الإدخال <bdi dir="ltr">A[]</bdi> (مرحلة 1: المسح من اليسار لليمين)</span>';
+        } else if (phase === 'cum') {
+          aLabel.innerHTML = '<span data-en-only>Input Array A[]</span><span data-ar-only>مصفوفة الإدخال <bdi dir="ltr">A[]</bdi></span>';
+        } else {
+          aLabel.innerHTML = '<span data-en-only>Input Array A[] (Phase 3: scan right → left)</span><span data-ar-only>مصفوفة الإدخال <bdi dir="ltr">A[]</bdi> (مرحلة 3: المسح من اليمين لليسار)</span>';
+        }
+      }
+      if (dPhaseLabel) {
+        if (phase === 'freq') {
+          dPhaseLabel.innerHTML = '<span data-en-only>Phase 1 · Frequency Array Freq[] (stored in D[])</span><span data-ar-only>المرحلة 1 · مصفوفة التكرار <bdi dir="ltr">Freq[]</bdi> (داخل <bdi dir="ltr">D[]</bdi>)</span>';
+        } else if (phase === 'cum') {
+          dPhaseLabel.innerHTML = '<span data-en-only>Phase 2 · Cumulative Array D[j] = D[j−1] + D[j]</span><span data-ar-only>المرحلة 2 · المصفوفة التراكمية <bdi dir="ltr">D[j] = D[j−1] + D[j]</bdi></span>';
+        } else {
+          dPhaseLabel.innerHTML = '<span data-en-only>Phase 3 · Distribution Array D[] (1-based last slot)</span><span data-ar-only>المرحلة 3 · مصفوفة التوزيع <bdi dir="ltr">D[]</bdi> (آخر خانة للرقم)</span>';
+        }
+      }
+      if (dHint) {
+        if (phase === 'freq') {
+          dHint.innerHTML = '<span data-en-only>counts occurrences of each key</span><span data-ar-only>تحسب تكرار كل رقم</span>';
+        } else if (phase === 'cum') {
+          dHint.innerHTML = '<span data-en-only>running prefix sum</span><span data-ar-only>جمع تراكمي</span>';
+        } else {
+          dHint.innerHTML = '<span data-en-only>decrements after each drop</span><span data-ar-only>ينقص 1 بعد كل عنصر</span>';
+        }
+      }
+    }
+
+    function syncControls() {
+      updatePhasePills();
+      updateRowLabels();
+      if (btnSkip) {
+        btnSkip.disabled = phase === 'place';
+      }
+      if (mode === 'demo') {
+        btnStep.disabled = phase === 'place' && curIdx < 0;
+        if (phase === 'place') {
+          btnStep.innerHTML = '<span data-en-only>Place Next Tile</span><span data-ar-only>انقل العنصر الجاي</span>';
+        } else {
+          btnStep.innerHTML = '<span data-en-only>Next Step</span><span data-ar-only>الخطوة الجاية</span>';
+        }
+      } else {
+        if (phase === 'freq') {
+          btnStep.disabled = false;
+          btnStep.innerHTML = '<span data-en-only>Check Frequency Freq[]</span><span data-ar-only>تحقق من التكرار Freq[]</span>';
+        } else if (phase === 'cum') {
+          btnStep.disabled = false;
+          btnStep.innerHTML = '<span data-en-only>Check Cumulative D[]</span><span data-ar-only>تحقق من التراكمي D[]</span>';
+        } else {
+          btnStep.disabled = true;
+          btnStep.innerHTML = '<span data-en-only>Place Next Tile</span><span data-ar-only>انقل العنصر الجاي</span>';
+        }
+      }
+    }
+
     function animateFlight(fromEl, toEl, val, onArrive) {
+      isFlying = true;
       const fr = fromEl.getBoundingClientRect();
       const tr = toEl.getBoundingClientRect();
       const ghost = document.createElement('div');
@@ -624,6 +970,7 @@
       ], { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
       anim.onfinish = () => {
         ghost.remove();
+        isFlying = false;
         onArrive();
       };
     }
@@ -635,30 +982,84 @@
       aWrap.innerHTML = '';
       A.forEach((val, idx) => {
         const el = document.createElement('div');
-        el.className = 'cs-tile' + (idx === curIdx ? ' active-src' : '') + (idx > curIdx ? ' done-src' : '');
+        let cls = 'cs-tile';
+        if (phase === 'freq' && mode === 'demo') {
+          if (idx === lastScanIdx) cls += ' active-src';
+          else if (idx < lastScanIdx) cls += ' done-src';
+        } else if (phase === 'place') {
+          if (idx === curIdx) cls += ' active-src';
+          else if (idx > curIdx) cls += ' done-src';
+        }
+        el.className = cls;
         el.innerHTML = '<span>' + val + '</span><span class="sub">A[' + idx + ']</span>';
         el.dataset.idx = idx;
-        if (mode === 'diy' && idx === curIdx) {
+        if (mode === 'diy' && phase === 'place' && idx === curIdx) {
           el.setAttribute('draggable', 'true');
           el.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', String(idx)));
         }
         aWrap.appendChild(el);
       });
 
+      // Reference Freq[] strip shown in DIY Phase 2 (Cumulative)
+      if (freqRefWrap && freqRefRow) {
+        const showRef = mode === 'diy' && phase === 'cum';
+        freqRefWrap.hidden = !showRef;
+        if (showRef) {
+          freqRefRow.innerHTML = '';
+          FREQ.forEach((cnt, j) => {
+            const el = document.createElement('div');
+            el.className = 'cs-tile ref-tile';
+            el.innerHTML = '<span>' + cnt + '</span><span class="sub">val ' + (L + j) + '</span>';
+            freqRefRow.appendChild(el);
+          });
+        }
+      }
+
       dWrap.innerHTML = '';
-      D.forEach((cnt, j) => {
-        const el = document.createElement('div');
-        el.className = 'cs-tile' + (curIdx >= 0 && A[curIdx] - L === j ? ' d-pulse' : '');
-        el.innerHTML = '<span>' + cnt + '</span><span class="sub">val ' + (L + j) + '</span>';
-        dWrap.appendChild(el);
-      });
+      if (mode === 'diy' && (phase === 'freq' || phase === 'cum')) {
+        const expected = phase === 'freq' ? FREQ : INIT_D;
+        expected.forEach((_, j) => {
+          const el = document.createElement('div');
+          el.className = 'cs-tile d-pulse';
+          const inp = document.createElement('input');
+          inp.type = 'number';
+          inp.min = '0';
+          inp.max = String(A.length);
+          inp.placeholder = '?';
+          inp.dataset.j = String(j);
+          inp.style.cssText = 'width:40px; text-align:center; background:#14110f; color:#f4efe6; border:1px solid #d8a642; border-radius:4px; font-family:var(--font-mono); font-size:0.9rem; font-weight:700; padding:2px;';
+          inp.addEventListener('keydown', e => { if (e.key === 'Enter') checkPhaseInputs(); });
+          el.appendChild(inp);
+          const sub = document.createElement('span');
+          sub.className = 'sub';
+          sub.textContent = 'val ' + (L + j);
+          el.appendChild(sub);
+          dWrap.appendChild(el);
+        });
+      } else {
+        D.forEach((cnt, j) => {
+          const el = document.createElement('div');
+          let cls = 'cs-tile';
+          if (phase === 'freq' && mode === 'demo' && lastScanIdx >= 0 && A[lastScanIdx] - L === j) {
+            cls += ' d-pulse';
+          } else if (phase === 'cum' && mode === 'demo' && lastCumIdx > 0) {
+            if (j === lastCumIdx) cls += ' d-pulse';
+            else if (j === lastCumIdx - 1) cls += ' d-prev';
+          } else if (phase === 'place' && curIdx >= 0 && A[curIdx] - L === j) {
+            cls += ' d-pulse';
+          }
+          el.className = cls;
+          el.innerHTML = '<span>' + cnt + '</span><span class="sub">val ' + (L + j) + '</span>';
+          dWrap.appendChild(el);
+        });
+      }
 
       sWrap.innerHTML = '';
       S.forEach((val, idx) => {
         const el = document.createElement('div');
         el.className = 'cs-tile ' + (val === null ? 'drop-slot' : 'filled-slot');
         el.innerHTML = '<span>' + (val === null ? '·' : val) + '</span><span class="sub">S[' + idx + ']</span>';
-        if (mode === 'diy' && val === null && curIdx >= 0) {
+        if (mode === 'diy' && phase === 'place' && val === null && curIdx >= 0) {
           el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('drop-hover'); });
           el.addEventListener('dragleave', () => el.classList.remove('drop-hover'));
           el.addEventListener('drop', e => {
@@ -670,10 +1071,12 @@
         }
         sWrap.appendChild(el);
       });
+
+      syncControls();
     }
 
     function checkDrop(targetSlot) {
-      if (curIdx < 0) return;
+      if (isFlying || curIdx < 0) return;
       const val = A[curIdx];
       const j = val - L;
       const expectedSlot = D[j] - 1;
@@ -693,11 +1096,19 @@
             );
           } else {
             const nv = A[curIdx];
-            setStatus(
-              'Placed <code>' + val + '</code> into <code>S[' + targetSlot + ']</code> and decremented <code>D</code>! Next: drag <code>A[' + curIdx + '] = ' + nv + '</code> to its slot using <code>D[val ' + nv + '] − 1</code>.',
-              'حطينا <code>' + val + '</code> داخل <code>S[' + targetSlot + ']</code> ونقصنا <code>D</code> واحد! الحين اسحب <code>A[' + curIdx + '] = ' + nv + '</code> لمكانه باستخدام <code>D[val ' + nv + '] − 1</code>.',
-              'ok'
-            );
+            if (mode === 'diy') {
+              setStatus(
+                'Placed <code>' + val + '</code> into <code>S[' + targetSlot + ']</code> and decremented <code>D</code>! Next: drag <code>A[' + curIdx + '] = ' + nv + '</code> to its slot using <code>D[val ' + nv + '] − 1</code>.',
+                'حطينا <code>' + val + '</code> داخل <code>S[' + targetSlot + ']</code> ونقصنا <code>D</code> واحد! الحين اسحب <code>A[' + curIdx + '] = ' + nv + '</code> لمكانه باستخدام <code>D[val ' + nv + '] − 1</code>.',
+                'ok'
+              );
+            } else {
+              setStatus(
+                'Placed <code>A[' + (curIdx + 1) + '] = ' + val + '</code> into <code>S[' + targetSlot + ']</code> and decremented <code>D[val ' + val + ']</code> → <code>' + D[j] + '</code>. Next: <code>A[' + curIdx + '] = ' + nv + '</code>.',
+                'حطينا <code>A[' + (curIdx + 1) + '] = ' + val + '</code> داخل <code>S[' + targetSlot + ']</code> ونقصنا <code>D[val ' + val + ']</code> ← <code>' + D[j] + '</code>. الجاي: <code>A[' + curIdx + '] = ' + nv + '</code>.',
+                'ok'
+              );
+            }
           }
         });
       } else {
@@ -709,7 +1120,167 @@
       }
     }
 
+    function checkPhaseInputs() {
+      const expected = phase === 'freq' ? FREQ : INIT_D;
+      const inputs = Array.from(dWrap.querySelectorAll('input'));
+      let allOk = true;
+      inputs.forEach((inp, j) => {
+        const v = Number(inp.value.trim());
+        const ok = inp.value.trim() !== '' && v === expected[j];
+        inp.style.borderColor = ok ? '#49b388' : '#e06353';
+        inp.style.background = ok ? 'rgba(73,179,136,0.2)' : 'rgba(224,99,83,0.22)';
+        if (!ok) allOk = false;
+      });
+      if (!allOk) {
+        setStatus(
+          phase === 'freq'
+            ? 'Check the red cells! Count how many times each value appears in <code>A[]</code>.'
+            : 'Check the red cells! Each cumulative entry is <code>D[j] = D[j−1] + Freq[j]</code>.',
+          phase === 'freq'
+            ? 'شيك على الخانات الحمراء! عد كم مرة يتكرر كل رقم داخل <code>A[]</code>.'
+            : 'شيك على الخانات الحمراء! كل خانة تراكمية = <code>D[j−1] + Freq[j]</code>.',
+          'err'
+        );
+        return;
+      }
+      if (phase === 'freq') {
+        phase = 'cum';
+        render();
+        setStatus(
+          'Phase 1 correct! Now <strong>Phase 2 of 3 (Cumulative Sum)</strong>: use the <code>Freq[]</code> reference row above to fill <code>D[j] = D[j−1] + Freq[j]</code>.',
+          'المرحلة 1 صح! الحين <strong>المرحلة 2 من 3 (الجمع التراكمي)</strong>: استخدم صف مرجع <code>Freq[]</code> اللي فوق واحسب <code>D[j] = D[j−1] + Freq[j]</code>.',
+          'ok'
+        );
+      } else {
+        phase = 'place';
+        D = INIT_D.slice();
+        curIdx = A.length - 1;
+        render();
+        const firstVal = A[curIdx];
+        const firstD = D[firstVal - L];
+        setStatus(
+          'Phase 2 correct! Now <strong>Phase 3 of 3 (Place Right → Left)</strong>: drag (or tap) <code>A[' + curIdx + '] = ' + firstVal + '</code> into <code>S[' + (firstD - 1) + ']</code> (since <code>D[val ' + firstVal + '] = ' + firstD + '</code>).',
+          'المرحلة 2 صح! الحين <strong>المرحلة 3 من 3 (التوزيع من اليمين لليسار)</strong>: اسحب (أو اضغط) <code>A[' + curIdx + '] = ' + firstVal + '</code> لخانة <code>S[' + (firstD - 1) + ']</code>!',
+          'ok'
+        );
+      }
+    }
+
+    function fastForwardPhase() {
+      if (isFlying || phase === 'place') return;
+      if (phase === 'freq') {
+        phase = 'cum';
+        D = FREQ.slice();
+        scanIdx = A.length;
+        lastScanIdx = -1;
+        cumIdx = 1;
+        lastCumIdx = -1;
+        render();
+        if (mode === 'demo') {
+          setStatus(
+            'Jumped to <strong>Phase 2 of 3 (Cumulative Sum)</strong>: <code>Freq[] = [' + FREQ.join(', ') + ']</code>. Press <strong>Next Step</strong> to compute <code>D[j] = D[j−1] + D[j]</code>.',
+            'انتقلنا إلى <strong>المرحلة 2 من 3 (الجمع التراكمي)</strong>: التكرارات <code>[' + FREQ.join(', ') + ']</code>. اضغط <strong>الخطوة الجاية</strong> لحساب <code>D[j] = D[j−1] + D[j]</code>.'
+          );
+        } else {
+          setStatus(
+            'Jumped to <strong>Phase 2 of 3 (Cumulative Sum)</strong>: use the <code>Freq[]</code> reference row above to fill <code>D[j] = D[j−1] + Freq[j]</code>, then tap <strong>Check Cumulative</strong>.',
+            'انتقلنا إلى <strong>المرحلة 2 من 3 (الجمع التراكمي)</strong>: استخدم مرجع <code>Freq[]</code> اللي فوق وعبّ <code>D[j] = D[j−1] + Freq[j]</code>، بعدين اضغط <strong>تحقق من التراكمي</strong>.'
+          );
+        }
+      } else if (phase === 'cum') {
+        phase = 'place';
+        D = INIT_D.slice();
+        cumIdx = D.length;
+        lastCumIdx = -1;
+        curIdx = A.length - 1;
+        render();
+        const firstVal = A[curIdx];
+        const firstD = D[firstVal - L];
+        if (mode === 'demo') {
+          setStatus(
+            'Jumped to <strong>Phase 3 of 3 (Place S[])</strong>: Cumulative <code>D[] = [' + INIT_D.join(', ') + ']</code> is ready! Press <strong>Place Next Tile</strong> to arc elements from right to left.',
+            'انتقلنا إلى <strong>المرحلة 3 من 3 (التوزيع في S[])</strong>: المصفوفة التراكمية <code>D[] = [' + INIT_D.join(', ') + ']</code> جاهزة! اضغط <strong>انقل العنصر الجاي</strong> وشوف التوزيع من اليمين لليسار.'
+          );
+        } else {
+          setStatus(
+            'Jumped to <strong>Phase 3 of 3 (Place Right → Left)</strong>: drag (or tap) <code>A[' + curIdx + '] = ' + firstVal + '</code> into <code>S[' + (firstD - 1) + ']</code> (since <code>D[val ' + firstVal + '] = ' + firstD + '</code>).',
+            'انتقلنا إلى <strong>المرحلة 3 من 3 (التوزيع من اليمين لليسار)</strong>: اسحب (أو اضغط) <code>A[' + curIdx + '] = ' + firstVal + '</code> لخانة <code>S[' + (firstD - 1) + ']</code>!'
+          );
+        }
+      }
+    }
+
     function demoStep() {
+      if (isFlying) return;
+      if (mode === 'diy' && (phase === 'freq' || phase === 'cum')) {
+        checkPhaseInputs();
+        return;
+      }
+
+      // Watch Demo — Phase 1: Frequency Count (left → right)
+      if (phase === 'freq') {
+        if (scanIdx < A.length) {
+          const i = scanIdx;
+          const val = A[i];
+          const j = val - L;
+          const prev = D[j];
+          D[j] = prev + 1;
+          lastScanIdx = i;
+          scanIdx++;
+          render();
+          if (scanIdx === A.length) {
+            setStatus(
+              '<code>A[' + i + '] = ' + val + '</code> → <code>Freq[' + val + '] = ' + prev + ' + 1 = ' + D[j] + '</code>. <strong>Phase 1 complete!</strong> Next step starts <strong>Phase 2 (Cumulative D[])</strong>.',
+              '<code>A[' + i + '] = ' + val + '</code> ← <code>Freq[' + val + '] = ' + prev + ' + 1 = ' + D[j] + '</code>. <strong>خلصنا المرحلة 1!</strong> الخطوة الجاية تبدأ <strong>المرحلة 2 (التراكمي D[])</strong>.',
+              'ok'
+            );
+          } else {
+            setStatus(
+              '<code>A[' + i + '] = ' + val + '</code> → <code>Freq[' + val + '] = ' + prev + ' + 1 = ' + D[j] + '</code>.',
+              '<code>A[' + i + '] = ' + val + '</code> ← <code>Freq[' + val + '] = ' + prev + ' + 1 = ' + D[j] + '</code>.'
+            );
+          }
+          return;
+        }
+        // Transition to Phase 2
+        phase = 'cum';
+        lastScanIdx = -1;
+        cumIdx = 1;
+        lastCumIdx = -1;
+      }
+
+      // Watch Demo — Phase 2: Cumulative Sum D[j] = D[j-1] + D[j]
+      if (phase === 'cum') {
+        if (cumIdx < D.length) {
+          const j = cumIdx;
+          const prevVal = D[j - 1];
+          const curVal = D[j];
+          D[j] = prevVal + curVal;
+          lastCumIdx = j;
+          cumIdx++;
+          render();
+          if (cumIdx === D.length) {
+            setStatus(
+              '<code>D[' + j + ']</code> (val <code>' + (L + j) + '</code>) = <code>' + prevVal + ' + ' + curVal + ' = ' + D[j] + '</code>. <strong>Phase 2 complete!</strong> Next step starts <strong>Phase 3 (Place S[] right → left)</strong>.',
+              '<code>D[' + j + ']</code> (للقيمة <code>' + (L + j) + '</code>) = <code>' + prevVal + ' + ' + curVal + ' = ' + D[j] + '</code>. <strong>خلصنا المرحلة 2!</strong> الخطوة الجاية تبدأ <strong>المرحلة 3 (التوزيع من اليمين لليسار)</strong>.',
+              'ok'
+            );
+          } else {
+            setStatus(
+              '<code>D[' + j + ']</code> (val <code>' + (L + j) + '</code>) = <code>' + prevVal + ' + ' + curVal + ' = ' + D[j] + '</code>.',
+              '<code>D[' + j + ']</code> (للقيمة <code>' + (L + j) + '</code>) = <code>' + prevVal + ' + ' + curVal + ' = ' + D[j] + '</code>.'
+            );
+          }
+          return;
+        }
+        // Transition to Phase 3 and immediately place first element
+        phase = 'place';
+        lastCumIdx = -1;
+        curIdx = A.length - 1;
+        render();
+      }
+
+      // Watch Demo — Phase 3: Place S[] right → left
       if (curIdx < 0) return;
       const val = A[curIdx];
       const targetSlot = D[val - L] - 1;
@@ -717,22 +1288,25 @@
     }
 
     function reset() {
+      isFlying = false;
+      phase = 'freq';
+      scanIdx = 0;
+      lastScanIdx = -1;
+      cumIdx = 1;
+      lastCumIdx = -1;
       curIdx = A.length - 1;
-      D = INIT_D.slice();
+      D = new Array(U - L + 1).fill(0);
       S = new Array(A.length).fill(null);
       render();
-      btnStep.disabled = mode === 'diy';
       if (mode === 'demo') {
         setStatus(
-          'Watch Mode: Press <strong>Place Next Tile</strong> to watch each element arc from <code>A</code> (right-to-left) into <code>S[D[v−' + L + '] − 1]</code>.',
-          'وضع العرض: اضغط <strong>انقل العنصر الجاي</strong> وشوف كل رقم يطير بقوس من <code>A</code> (من اليمين لليسار) لمكانه الصح بـ <code>S</code>.'
+          'Watch Mode — <strong>Phase 1 of 3 (Frequency Count)</strong>: <code>D[]</code> starts at all <code>0</code>s. Press <strong>Next Step</strong> to scan <code>A[0] → A[' + (A.length - 1) + ']</code> left-to-right and tally each value.',
+          'وضع العرض — <strong>المرحلة 1 من 3 (حساب التكرار)</strong>: مصفوفة <code>D[]</code> تبدأ كلها أصفار. اضغط <strong>الخطوة الجاية</strong> عشان نمسح <code>A[0] ← A[' + (A.length - 1) + ']</code> من اليسار لليمين ونعد تكرار كل رقم.'
         );
       } else {
-        const firstVal = A[curIdx];
-        const firstD = D[firstVal - L];
         setStatus(
-          'Do It Yourself Mode: <strong>Drag</strong> (or click the target slot in <code>S</code> for) the highlighted tile <code>A[' + curIdx + '] = ' + firstVal + '</code>. Check <code>D[val ' + firstVal + '] = ' + firstD + '</code> → slot <code>' + firstD + ' − 1 = ' + (firstD - 1) + '</code>!',
-          'وضع التجربة بيدك: <strong>اسحب</strong> الرقم المحدد <code>A[' + curIdx + '] = ' + firstVal + '</code> (أو اضغط على خانته بـ <code>S</code>). شوف <code>D[val ' + firstVal + '] = ' + firstD + '</code> → يعني خانة <code>' + firstD + ' − 1 = ' + (firstD - 1) + '</code>!'
+          'DIY Mode — <strong>Phase 1 of 3 (Frequency Count)</strong>: Count how many times each value appears in <code>A[]</code>, type it in the <code>D[]</code> boxes, then tap <strong>Check Frequency</strong>!',
+          'وضع التجربة — <strong>المرحلة 1 من 3 (حساب التكرار)</strong>: عد كم مرة ظهر كل رقم في <code>A[]</code>، اكتبه داخل خانات <code>D[]</code> واضغط <strong>تحقق من التكرار</strong>!'
         );
       }
     }
@@ -776,6 +1350,7 @@
       reset();
     }));
     btnStep.addEventListener('click', demoStep);
+    if (btnSkip) btnSkip.addEventListener('click', fastForwardPhase);
     if (btnRand) btnRand.addEventListener('click', () => loadArray(generateRandomArray()));
     if (btnApply) btnApply.addEventListener('click', applyCustomArray);
     if (customIn) customIn.addEventListener('keydown', e => { if (e.key === 'Enter') applyCustomArray(); });

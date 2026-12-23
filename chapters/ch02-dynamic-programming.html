@@ -105,11 +105,103 @@
   border-color: var(--vermilion-bright);
   background: rgba(224, 99, 83, 0.26);
 }
+.dp-cell.clickable {
+  cursor: pointer;
+}
+.dp-cell.clickable:hover {
+  border-color: var(--brass-bright);
+  transform: translateY(-2px);
+}
+.dp-cell.is-tb-user {
+  border-color: var(--lapis-bright);
+  background: rgba(91, 155, 213, 0.3);
+  color: #fff;
+  box-shadow: 0 0 0 2px rgba(91, 155, 213, 0.28);
+}
+.dp-formula-bar,
+.warshall-formula-bar {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r-ctrl);
+  background: rgba(244, 239, 230, 0.04);
+  border: 1px solid var(--walnut-line);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--chalk-primary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  line-height: 1.5;
+}
+.warshall-formula-bar {
+  margin-top: 0;
+  margin-bottom: 14px;
+  justify-content: space-between;
+}
+.w-trick-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+.w-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.w-badge.col-k {
+  background: rgba(216, 166, 66, 0.16);
+  border: 1px solid rgba(216, 166, 66, 0.55);
+  color: var(--brass-bright);
+}
+.w-badge.row-k {
+  background: rgba(91, 155, 213, 0.16);
+  border: 1px solid rgba(91, 155, 213, 0.55);
+  color: var(--lapis-bright);
+}
+.w-badge.pairs-k {
+  background: rgba(73, 179, 136, 0.16);
+  border: 1px solid rgba(73, 179, 136, 0.55);
+  color: var(--verdigris-bright);
+}
 .dp-diy-choices {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
   margin-top: 12px;
+}
+.dp-diy-input {
+  width: 82px;
+  padding: 8px 10px;
+  border-radius: var(--r-ctrl);
+  background: var(--walnut-900, #14110f);
+  border: 1.5px solid var(--brass-bright);
+  color: var(--chalk-primary);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.dp-diy-input:focus {
+  box-shadow: 0 0 0 3px rgba(216, 166, 66, 0.25);
+}
+.dp-diy-input.is-err {
+  border-color: var(--vermilion-bright);
+  box-shadow: 0 0 0 3px rgba(224, 99, 83, 0.25);
+}
+.dp-diy-input.is-ok {
+  border-color: var(--verdigris-bright);
+  box-shadow: 0 0 0 3px rgba(73, 179, 136, 0.25);
 }
 .dp-choice-btn {
   cursor: pointer;
@@ -122,6 +214,16 @@
   font-size: 0.85rem;
   font-weight: 600;
   transition: border-color 160ms ease, background-color 160ms ease, transform 120ms ease;
+}
+.dp-choice-btn.is-active {
+  border-color: var(--lapis-bright);
+  background: rgba(91, 155, 213, 0.22);
+  color: #fff;
+}
+.dp-choice-btn.is-primary {
+  border-color: var(--brass-bright);
+  background: rgba(216, 166, 66, 0.18);
+  color: var(--brass-bright);
 }
 .dp-choice-btn:hover:not(:disabled) {
   border-color: var(--brass-bright);
@@ -383,6 +485,7 @@
           <div class="dp-row" id="cr-coins-row"></div>
           <div class="dp-row" id="cr-dp-row"></div>
         </div>
+        <div class="dp-formula-bar" id="cr-formula-bar"></div>
         <div class="dp-diy-choices" id="cr-diy-choices" hidden></div>
       </div>
 
@@ -473,6 +576,7 @@
       </div>
 
       <div class="track-viewport">
+        <div class="warshall-formula-bar" id="w-formula-bar"></div>
         <div class="warshall-layout">
           <div>
             <div class="cs-row-label" style="justify-content:center; gap:12px;"><span id="w-matrix-label"><span data-en-only>Matrix R⁽⁰⁾ (Adjacency Matrix)</span><span data-ar-only>مصفوفة <bdi dir="ltr">R⁽⁰⁾</bdi> (مصفوفة التجاور)</span></span></div>

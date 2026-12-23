@@ -90,6 +90,122 @@
   transition: transform 420ms var(--ease-kinetic), opacity 220ms ease;
   pointer-events: none;
 }
+.dijk-sets-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.dijk-set-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.dijk-set-badge.vt {
+  background: rgba(73, 179, 136, 0.16);
+  border: 1px solid rgba(73, 179, 136, 0.55);
+  color: var(--verdigris-bright);
+}
+.dijk-set-badge.q {
+  background: rgba(216, 166, 66, 0.16);
+  border: 1px solid rgba(216, 166, 66, 0.55);
+  color: var(--brass-bright);
+}
+.dijk-relax-log {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--r-ctrl);
+  background: rgba(244, 239, 230, 0.04);
+  border: 1px solid var(--walnut-line);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--chalk-secondary);
+  line-height: 1.55;
+}
+.dijk-diy-relax,
+.huff-diy-exam {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-ctrl);
+  background: rgba(216, 166, 66, 0.08);
+  border: 1.5px solid rgba(216, 166, 66, 0.45);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--chalk-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.diy-inline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.diy-num-input {
+  width: 96px;
+  padding: 7px 10px;
+  border-radius: var(--r-ctrl);
+  background: var(--walnut-900, #14110f);
+  border: 1.5px solid var(--brass-bright);
+  color: var(--chalk-primary);
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-align: center;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.diy-num-input:focus {
+  box-shadow: 0 0 0 3px rgba(216, 166, 66, 0.25);
+}
+.diy-num-input.is-ok {
+  border-color: var(--verdigris-bright);
+  background: rgba(73, 179, 136, 0.16);
+}
+.diy-num-input.is-err {
+  border-color: var(--vermilion-bright);
+  box-shadow: 0 0 0 3px rgba(224, 99, 83, 0.25);
+}
+.diy-check-btn {
+  cursor: pointer;
+  padding: 7px 13px;
+  border-radius: var(--r-ctrl);
+  border: 1.5px solid var(--brass-bright);
+  background: rgba(216, 166, 66, 0.18);
+  color: var(--brass-bright);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+.diy-check-btn:hover { background: rgba(216, 166, 66, 0.28); }
+.diy-check-btn:active { transform: scale(0.98); }
+.diy-check-btn.is-ghost {
+  border-color: var(--walnut-line);
+  background: var(--walnut-800);
+  color: var(--chalk-secondary);
+}
+.dijk-paths-box {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.dijk-path-pill {
+  padding: 4px 9px;
+  border-radius: var(--r-tile);
+  background: rgba(73, 179, 136, 0.16);
+  border: 1px solid var(--verdigris-bright);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #fff;
+}
 
 /* Huffman Forest & Tree */
 .huff-forest {
@@ -445,10 +561,14 @@
           </div>
           <div>
             <div class="cs-row-label"><span><span data-en-only>Distance Table (s = a)</span><span data-ar-only>جدول المسافات (<bdi dir="ltr">s = a</bdi>)</span></span><span id="dj-vt-lbl">V_T = {}</span></div>
+            <div class="dijk-sets-bar" id="dj-sets-bar"></div>
             <table class="dijk-table">
               <thead><tr><th><span data-en-only>Vertex</span><span data-ar-only>الرأس</span></th><th>d[v]</th><th><span data-en-only>Parent</span><span data-ar-only>الأب</span></th><th><span data-en-only>State</span><span data-ar-only>الحالة</span></th></tr></thead>
               <tbody id="dj-tbody"></tbody>
             </table>
+            <div class="dijk-relax-log" id="dj-relax-log" hidden></div>
+            <div class="dijk-diy-relax" id="dj-diy-relax" hidden></div>
+            <div class="dijk-paths-box" id="dj-paths-box" hidden></div>
           </div>
         </div>
       </div>
@@ -536,6 +656,7 @@
         <div class="svg-arena">
           <svg id="hf-svg" viewBox="0 0 560 250" aria-label="Huffman Binary Tree"></svg>
         </div>
+        <div class="huff-diy-exam" id="hf-diy-exam" hidden></div>
         <div class="huff-codes-strip" id="hf-codes"></div>
       </div>
 

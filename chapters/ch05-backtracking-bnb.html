@@ -105,6 +105,101 @@
   .bnb-node { cursor: default; }
   .bnb-node.clickable { cursor: pointer; }
   .bnb-node.clickable:hover rect { stroke: var(--brass-bright); stroke-width: 2.6; }
+
+  /* Scope Badge & B&B 0/1 Knapsack Stage */
+  .scope-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    margin-bottom: 16px;
+    border-radius: 999px;
+    background: rgba(28, 107, 78, 0.18);
+    border: 1.5px solid var(--verdigris-bright);
+    color: var(--verdigris-bright);
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+  .scope-badge .scope-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--verdigris-bright);
+    flex-shrink: 0;
+  }
+  .kb-layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .kb-layout { grid-template-columns: 1fr; }
+  }
+  .kb-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .kb-pill {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    padding: 6px 10px;
+    border-radius: var(--r-tile);
+    background: var(--walnut-800);
+    border: 1px solid var(--walnut-line);
+    color: var(--chalk-primary);
+    text-align: center;
+  }
+  .kb-pill strong { color: var(--brass-bright); }
+  .kb-pill.ok strong { color: var(--verdigris-bright); }
+  .kb-table tr.item-taken td,
+  .kb-table tr.item-taken th {
+    background: rgba(73, 179, 136, 0.22);
+    color: #fff;
+  }
+  .kb-table tr.item-next td,
+  .kb-table tr.item-next th {
+    background: rgba(216, 166, 66, 0.18);
+    color: var(--brass-bright);
+  }
+  .inline-prompt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: var(--r-ctrl);
+    background: rgba(216, 166, 66, 0.12);
+    border: 1.5px solid var(--brass-bright);
+    color: var(--chalk-primary);
+    font-size: 0.9rem;
+  }
+  .inline-prompt[hidden] { display: none !important; }
+  .inline-prompt label {
+    font-weight: 600;
+    color: var(--chalk-primary);
+  }
+  .inline-prompt input[type="number"] {
+    width: 88px;
+    padding: 7px 10px;
+    border-radius: var(--r-tile);
+    border: 1.5px solid var(--brass-bright);
+    background: var(--walnut-900);
+    color: var(--chalk-primary);
+    font-family: var(--font-mono);
+    font-size: 0.96rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .inline-prompt input[type="number"]:focus {
+    outline: none;
+    border-color: var(--verdigris-bright);
+    box-shadow: 0 0 0 2px rgba(73, 179, 136, 0.28);
+  }
 </style>
 </head>
 <body>
@@ -457,6 +552,12 @@
       <span class="sheet-tag"><span data-en-only>Deck 26 · Slides 58–98</span><span data-ar-only>ملف 26 · سلايدات 58–98</span></span>
     </div>
 
+    <div class="scope-badge" role="status">
+      <span class="scope-dot" aria-hidden="true"></span>
+      <span data-en-only>Included in Final — Branch &amp; Bound 0/1 Knapsack ONLY (DP Knapsack Excluded)</span>
+      <span data-ar-only>داخل بالفاينل — طريقة <bdi dir="ltr">Branch &amp; Bound</bdi> فقط (حقيبة <bdi dir="ltr">DP</bdi> محذوفة)</span>
+    </div>
+
     <div class="formula-sheet">
       <div class="formula-title" data-en-only>Knapsack Upper Bound (ub) &amp; TSP Lower Bound (lb) — Hover any symbol</div>
       <div class="formula-title" data-ar-only>معادلة الحد الأعلى للحقيبة والحد الأدنى لـ <bdi dir="ltr">TSP</bdi> — مرّر الماوس على أي رمز</div>
@@ -481,38 +582,77 @@
       </div>
     </div>
 
-    <div class="split-grid">
-      <div class="sub-card">
-        <h3 data-en-only>Exact Deck 26 Knapsack Example (Slides 66–98, W = 10)</h3>
-        <h3 data-ar-only>مثال الحقيبة بسلايدات 66–98 (<bdi dir="ltr">W = 10</bdi>)</h3>
-        <table class="data-table">
-          <thead><tr><th><span data-en-only>Item</span><span data-ar-only>الغرض</span></th><th><span data-en-only>Weight <code>wᵢ</code></span><span data-ar-only>الوزن <bdi dir="ltr"><code>wᵢ</code></bdi></span></th><th><span data-en-only>Value <code>vᵢ</code></span><span data-ar-only>القيمة <bdi dir="ltr"><code>vᵢ</code></bdi></span></th><th><span data-en-only>Ratio <code>vᵢ / wᵢ</code></span><span data-ar-only>النسبة <bdi dir="ltr"><code>vᵢ / wᵢ</code></bdi></span></th></tr></thead>
-          <tbody>
-            <tr><td><strong>1</strong></td><td>4</td><td>$40</td><td><strong>10</strong></td></tr>
-            <tr><td><strong>2</strong></td><td>7</td><td>$42</td><td><strong>6</strong></td></tr>
-            <tr><td><strong>3</strong></td><td>5</td><td>$25</td><td><strong>5</strong></td></tr>
-            <tr><td><strong>4</strong></td><td>3</td><td>$12</td><td><strong>4</strong></td></tr>
-          </tbody>
-        </table>
+    <!-- KINETIC STAGE 3: BRANCH & BOUND 0/1 KNAPSACK SIMULATOR -->
+    <section class="kinetic-stage" aria-label="Branch and Bound 0/1 Knapsack Interactive Stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-en-only>Interactive Apparatus · Best-First Branch &amp; Bound 0/1 Knapsack (Deck 26, Slides 66–98)</div>
+          <div class="stage-title" data-ar-only>جهاز التفاعل · شجرة <bdi dir="ltr">Branch &amp; Bound</bdi> لحقيبة <bdi dir="ltr">0/1 Knapsack</bdi> (سلايدات 66–98)</div>
+          <div class="stage-subtitle" data-en-only>Watch Best-First expand the highest-ub node with exact ub math, or pick the next live node and calculate ub yourself!</div>
+          <div class="stage-subtitle" data-ar-only>شوف كيف يفتح العقدة بأعلى <bdi dir="ltr">ub</bdi> مع المعادلة كاملة، أو اختر العقدة الحية واحسب <bdi dir="ltr">ub</bdi> بيدك!</div>
+        </div>
+        <div class="mode-chooser">
+          <button class="mode-btn active" data-kb-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
+          <button class="mode-btn" data-kb-mode="diy"><span data-en-only>Run Yourself</span><span data-ar-only>جرّب بيدك</span></button>
+        </div>
       </div>
 
-      <div class="sub-card">
-        <h3 data-en-only>Key Trace Milestones (Deck 26, Slides 71–98)</h3>
-        <h3 data-ar-only>أهم خطوات التتبع (سلايدات 71–98)</h3>
-        <ul data-en-only>
-          <li><strong>Root:</strong> <code>w=0, v=0, ub = 0 + (10−0)×10 = 100</code>.</li>
-          <li><strong>With Item 1:</strong> <code>w=4, v=40, ub = 40 + (10−4)×6 = 76</code> (vs. Without 1: <code>ub = 60</code>).</li>
-          <li><strong>With 1 &amp; 2:</strong> <code>w = 11 &gt; 10</code> → <strong>Not Feasible</strong> (pruned!).</li>
-          <li><strong>With 1, Without 2:</strong> <code>w=4, v=40, ub = 40 + 6×5 = 70</code> → branch to <strong>With 3</strong> (<code>w=9, v=65, ub=69</code>) → <strong>Without 4</strong> gives optimal <strong>Subset {1, 3}, Value = 65</strong> (beats live nodes <code>ub=60, 64</code>!).</li>
-        </ul>
-        <ul data-ar-only>
-          <li><strong>الجذر:</strong> <bdi dir="ltr">ub = 0 + (10−0)×10 = 100</bdi>.</li>
-          <li><strong>مع الغرض 1:</strong> <bdi dir="ltr">w=4, v=40, ub = 40 + 6×6 = 76</bdi> (وبدون 1: <bdi dir="ltr">ub = 60</bdi>).</li>
-          <li><strong>مع 1 و 2:</strong> الوزن <bdi dir="ltr">11 &gt; 10</bdi> → <strong>غير مقبول (<bdi dir="ltr">Not Feasible</bdi>)</strong> وينقص!</li>
-          <li><strong>مع 1 وبدون 2 ومع 3 وبدون 4:</strong> يعطينا الحل الأمثل <strong><bdi dir="ltr">{1, 3}</bdi> بقيمة 65</strong> ووزن 9 (أعلى من كل العقد الحية 60 و 64!).</li>
-        </ul>
+      <div class="stage-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:var(--brass-bright);"></span><span data-en-only>Live promising node (pick highest ub!)</span><span data-ar-only>عقدة حية واعدة (اختر أعلى <bdi dir="ltr">ub</bdi>!)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>Optimal leaf (max value v*)</span><span data-ar-only>الحل الأمثل (<bdi dir="ltr">v*</bdi>)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--vermilion-bright);"></span><span data-en-only>Infeasible (w &gt; W) or Pruned (ub ≤ best)</span><span data-ar-only>غير مقبول (<bdi dir="ltr">w &gt; W</bdi>) أو مقصوص (<bdi dir="ltr">ub ≤ best</bdi>)</span></span>
       </div>
-    </div>
+
+      <div class="track-viewport">
+        <div class="kb-layout">
+          <div>
+            <table class="bnb-mat kb-table" id="kb-items-table"></table>
+            <div class="kb-metrics">
+              <div class="kb-pill" id="kb-cap-pill"></div>
+              <div class="kb-pill ok" id="kb-best-pill"></div>
+              <div class="kb-pill" id="kb-subset-pill"></div>
+            </div>
+          </div>
+          <svg id="kb-tree" class="bnb-tree-svg" viewBox="0 0 560 360" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="inline-prompt" id="kb-ub-prompt" hidden>
+          <label for="kb-ub-input" id="kb-ub-label"></label>
+          <input type="number" id="kb-ub-input" min="0" step="1" placeholder="?" inputmode="numeric" />
+          <button type="button" class="ctrl-btn primary" id="kb-ub-submit">
+            <span data-en-only>Check ub</span>
+            <span data-ar-only>تحقق من <bdi dir="ltr">ub</bdi></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="kb-btn-step"><span data-en-only>Expand Highest ub</span><span data-ar-only>افتح أعلى <bdi dir="ltr">ub</bdi></span></button>
+          <button class="ctrl-btn" id="kb-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة من الأول</span></button>
+          <button class="ctrl-btn" id="kb-btn-rand"><span data-en-only>🎲 Random Items</span><span data-ar-only>🎲 أغراض عشوائية</span></button>
+        </div>
+      </div>
+      <div class="stage-status" id="kb-status"></div>
+    </section>
+
+    <details class="derive-box">
+      <summary>
+        <span data-en-only>Key Trace Milestones — Exact Deck 26 Example (Slides 71–98, W = 10)</span>
+        <span data-ar-only>أهم خطوات التتبع — مثال السلايدات 71–98 بالضبط (<bdi dir="ltr">W = 10</bdi>)</span>
+      </summary>
+      <ul data-en-only style="margin-block:8px 0;">
+        <li><strong>Root:</strong> <code>w=0, v=0, ub = 0 + (10−0)×10 = 100</code>.</li>
+        <li><strong>With Item 1:</strong> <code>w=4, v=40, ub = 40 + (10−4)×6 = 76</code> (vs. Without 1: <code>ub = 60</code>).</li>
+        <li><strong>With 1 &amp; 2:</strong> <code>w = 11 &gt; 10</code> → <strong>Not Feasible</strong> (pruned!).</li>
+        <li><strong>With 1, Without 2:</strong> <code>w=4, v=40, ub = 40 + 6×5 = 70</code> → branch to <strong>With 3</strong> (<code>w=9, v=65, ub=69</code>) → <strong>Without 4</strong> gives optimal <strong>Subset {1, 3}, Value v* = 65</strong> (beats live nodes <code>ub=60, 64</code>!).</li>
+      </ul>
+      <ul data-ar-only style="margin-block:8px 0;">
+        <li><strong>الجذر:</strong> <bdi dir="ltr">ub = 0 + (10−0)×10 = 100</bdi>.</li>
+        <li><strong>مع الغرض 1:</strong> <bdi dir="ltr">w=4, v=40, ub = 40 + 6×6 = 76</bdi> (وبدون 1: <bdi dir="ltr">ub = 60</bdi>).</li>
+        <li><strong>مع 1 و 2:</strong> الوزن <bdi dir="ltr">11 &gt; 10</bdi> → <strong>غير مقبول (<bdi dir="ltr">Not Feasible</bdi>)</strong> وينقص!</li>
+        <li><strong>مع 1 وبدون 2 ومع 3 وبدون 4:</strong> يعطينا الحل الأمثل <strong><bdi dir="ltr">{1, 3}</bdi> بقيمة <bdi dir="ltr">v* = 65</bdi></strong> ووزن 9 (أعلى من كل العقد الحية 60 و 64!).</li>
+      </ul>
+    </details>
   </article>
 
   <!-- ==================== SECTION 05: EXAM PRACTICE ==================== -->

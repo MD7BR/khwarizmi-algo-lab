@@ -58,6 +58,113 @@
   .hp-shift-pill strong {
     color: var(--brass-bright);
   }
+  .hp-shift-pill.is-building {
+    border-color: var(--brass-bright);
+    background: rgba(216, 166, 66, 0.22);
+    color: #fff;
+  }
+  .hp-shift-pill.is-ignored {
+    border-style: dashed;
+    border-color: var(--vermilion-bright);
+    background: rgba(224, 99, 83, 0.14);
+    color: var(--chalk-secondary);
+  }
+  .hp-shift-input {
+    width: 42px;
+    text-align: center;
+    background: var(--walnut-950);
+    color: var(--chalk-primary);
+    border: 1px solid var(--brass-bright);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-weight: 700;
+    padding: 2px 4px;
+  }
+  .hp-shift-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(216, 166, 66, 0.35);
+  }
+  .hp-shift-input.is-ok {
+    border-color: var(--verdigris-bright);
+    background: rgba(73, 179, 136, 0.22);
+  }
+  .hp-shift-input.is-bad {
+    border-color: var(--vermilion-bright);
+    background: rgba(224, 99, 83, 0.24);
+  }
+  .phase-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-block-end: 12px;
+  }
+  .phase-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: var(--walnut-950);
+    border: 1px solid var(--walnut-line);
+    color: var(--chalk-muted);
+    transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+  }
+  .phase-pill.is-active {
+    border-color: var(--brass-bright);
+    background: rgba(216, 166, 66, 0.16);
+    color: var(--brass-bright);
+  }
+  .phase-pill.is-done {
+    border-color: var(--verdigris-bright);
+    background: rgba(73, 179, 136, 0.14);
+    color: var(--verdigris-bright);
+  }
+  .phase-arrow {
+    color: var(--chalk-muted);
+    font-size: 0.8rem;
+    user-select: none;
+  }
+  html[dir="rtl"] .phase-arrow {
+    display: inline-block;
+    transform: scaleX(-1);
+  }
+  .cs-tile.d-prev {
+    border-color: var(--brass-bright);
+    background: rgba(216, 166, 66, 0.18);
+  }
+  .cs-tile.ref-tile {
+    height: 38px;
+    background: rgba(244, 239, 230, 0.04);
+    border-color: var(--walnut-line);
+    color: var(--chalk-secondary);
+    font-size: 0.86rem;
+  }
+  .hp-pcell {
+    position: relative;
+  }
+  .hp-pcell .pidx {
+    position: absolute;
+    top: 1px;
+    right: 3px;
+    font-size: 0.56rem;
+    color: var(--chalk-muted);
+    font-weight: 400;
+  }
+  .hp-pcell.is-scan {
+    border-color: var(--brass-bright);
+    background: rgba(216, 166, 66, 0.28);
+    color: #fff;
+  }
+  .hp-pcell.is-ignored {
+    border-style: dashed;
+    border-color: var(--vermilion-bright);
+    background: rgba(224, 99, 83, 0.2);
+    color: var(--chalk-secondary);
+  }
 </style>
 </head>
 <body>
@@ -286,12 +393,25 @@
         <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>Locked sorted slot in S</span><span data-ar-only>الخانة المرتبة بـ <bdi dir="ltr">S</bdi></span></span>
       </div>
 
+      <div class="phase-bar" id="cs-phase-bar" aria-label="Counting Sort Phases">
+        <span class="phase-pill is-active" data-cs-pill="freq"><span data-en-only>1. Freq[]</span><span data-ar-only>1. التكرار <bdi dir="ltr">Freq[]</bdi></span></span>
+        <span class="phase-arrow" aria-hidden="true">→</span>
+        <span class="phase-pill" data-cs-pill="cum"><span data-en-only>2. Cumulative D[]</span><span data-ar-only>2. التراكمي <bdi dir="ltr">D[]</bdi></span></span>
+        <span class="phase-arrow" aria-hidden="true">→</span>
+        <span class="phase-pill" data-cs-pill="place"><span data-en-only>3. Place S[]</span><span data-ar-only>3. التوزيع <bdi dir="ltr">S[]</bdi></span></span>
+      </div>
+
       <div class="track-viewport">
         <div class="cs-stage-inner">
-          <div class="cs-row-label"><span><span data-en-only>Input Array A[] (scan right → left)</span><span data-ar-only>مصفوفة الإدخال <bdi dir="ltr">A[]</bdi> (المسح من اليمين لليسار)</span></span><span id="cs-range-label"><bdi dir="ltr">l = 11, u = 13</bdi></span></div>
+          <div class="cs-row-label"><span id="cs-a-label"><span data-en-only>Input Array A[]</span><span data-ar-only>مصفوفة الإدخال <bdi dir="ltr">A[]</bdi></span></span><span id="cs-range-label"><bdi dir="ltr">l = 11, u = 13</bdi></span></div>
           <div class="cs-boxes" id="cs-a-row"></div>
 
-          <div class="cs-row-label"><span><span data-en-only>Cumulative Distribution D[] (target index = D[val] − 1)</span><span data-ar-only>التوزيع التراكمي <bdi dir="ltr">D[]</bdi> (الموقع = <bdi dir="ltr">D[val] − 1</bdi>)</span></span><span><span data-en-only>decrements after each drop</span><span data-ar-only>ينقص 1 بعد كل عنصر</span></span></div>
+          <div id="cs-freq-ref-wrap" hidden>
+            <div class="cs-row-label"><span><span data-en-only>Reference: Freq[] (from Phase 1)</span><span data-ar-only>مرجع: مصفوفة التكرار <bdi dir="ltr">Freq[]</bdi> (من المرحلة 1)</span></span><span><span data-en-only>use D[j] = D[j−1] + Freq[j]</span><span data-ar-only>احسب <bdi dir="ltr">D[j] = D[j−1] + Freq[j]</bdi></span></span></div>
+            <div class="cs-boxes" id="cs-freq-ref" style="margin-bottom:10px;"></div>
+          </div>
+
+          <div class="cs-row-label"><span id="cs-d-phase-label"><span data-en-only>Distribution Array D[]</span><span data-ar-only>مصفوفة التوزيع <bdi dir="ltr">D[]</bdi></span></span><span id="cs-d-hint"><span data-en-only>starts at 0</span><span data-ar-only>تبدأ من 0</span></span></div>
           <div class="cs-boxes" id="cs-d-row"></div>
 
           <div class="cs-row-label"><span><span data-en-only>Sorted Output S[] (drop tiles here in DIY mode)</span><span data-ar-only>المصفوفة المرتبة <bdi dir="ltr">S[]</bdi> (اسحب العناصر هنا بوضع التجربة)</span></span><span id="cs-s-range-label"><bdi dir="ltr">0 .. 5</bdi></span></div>
@@ -301,7 +421,8 @@
 
       <div class="stage-controls">
         <div class="ctrl-group">
-          <button class="ctrl-btn primary" id="cs-btn-step"><span data-en-only>Place Next Tile</span><span data-ar-only>انقل العنصر الجاي</span></button>
+          <button class="ctrl-btn primary" id="cs-btn-step"><span data-en-only>Next Step</span><span data-ar-only>الخطوة الجاية</span></button>
+          <button class="ctrl-btn" id="cs-btn-skip"><span data-en-only>Fast-Forward Phase</span><span data-ar-only>تخطي للمرحلة الجاية</span></button>
           <button class="ctrl-btn" id="cs-btn-rand"><span data-en-only>🎲 Random Array</span><span data-ar-only>🎲 أرقام عشوائية</span></button>
           <button class="ctrl-btn" id="cs-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة من الأول</span></button>
         </div>
@@ -389,6 +510,12 @@
         <span class="leg-item"><span class="leg-dot" style="background:var(--vermilion-bright);"></span><span data-en-only>Mismatch (triggers shift t(c))</span><span data-ar-only>اختلاف (يحرك النمط <bdi dir="ltr">t(c)</bdi>)</span></span>
       </div>
 
+      <div class="phase-bar" id="hp-phase-bar" aria-label="Horspool Phases">
+        <span class="phase-pill is-active" data-hp-pill="table"><span data-en-only>1. Shift Table t(c)</span><span data-ar-only>1. جدول الإزاحة <bdi dir="ltr">t(c)</bdi></span></span>
+        <span class="phase-arrow" aria-hidden="true">→</span>
+        <span class="phase-pill" data-hp-pill="slide"><span data-en-only>2. Slide &amp; Match</span><span data-ar-only>2. البحث والإزاحة</span></span>
+      </div>
+
       <div class="hp-shift-live" id="hp-shift-live" aria-label="Active Horspool Shift Table"></div>
 
       <div class="track-viewport">
@@ -405,6 +532,7 @@
       <div class="stage-controls">
         <div class="ctrl-group">
           <button class="ctrl-btn primary" id="hp-btn-step"><span data-en-only>Next Step</span><span data-ar-only>الخطوة الجاية</span></button>
+          <button class="ctrl-btn" id="hp-btn-skip"><span data-en-only>Skip to Sliding</span><span data-ar-only>تخطي للبحث</span></button>
           <button class="ctrl-btn" id="hp-btn-play"><span data-en-only>Auto-Play / Pause</span><span data-ar-only>تشغيل / إيقاف</span></button>
           <button class="ctrl-btn" id="hp-btn-rand"><span data-en-only>🎲 Random Example</span><span data-ar-only>🎲 نص ونمط عشوائي</span></button>
           <button class="ctrl-btn" id="hp-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة</span></button>

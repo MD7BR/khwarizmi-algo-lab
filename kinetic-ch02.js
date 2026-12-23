@@ -83,6 +83,7 @@
     const dpRow = document.getElementById('cr-dp-row');
     const caliper = document.getElementById('cr-caliper');
     const caliperLbl = document.getElementById('cr-caliper-lbl');
+    const formulaBar = document.getElementById('cr-formula-bar');
     const diyChoices = document.getElementById('cr-diy-choices');
     const statusEl = document.getElementById('cr-status');
     const btnStep = document.getElementById('cr-btn-step');
@@ -96,8 +97,19 @@
     let mode = 'demo';
     let curI = 2;
     let F = [0, COINS[1], null, null, null, null, null];
-    let done = false;
+    let phase = 'fill'; // 'fill' | 'traceback' | 'done'
     let playTimer = null;
+    let tbTimer = null;
+    let tbCursor = N;
+    let demoPicked = new Set();
+    let userPicked = new Set();
+    let diyBranchChoice = null; // null | 'take' | 'skip'
+    let lastDemoCalc = null;
+
+    function clearTimers() {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; }
+      if (tbTimer) { clearTimeout(tbTimer); tbTimer = null; }
+    }
 
     function setStatus(en, ar, cls) {
       statusEl.className = 'stage-status' + (cls ? ' ' + cls : '');
@@ -107,6 +119,7 @@
     }
     window.addEventListener('workshop:lang', () => {
       if (statusEl.dataset.en) statusEl.innerHTML = t(statusEl.dataset.en, statusEl.dataset.ar);
+      renderFormulaBar();
       renderDIYChoices();
     });
 
@@ -125,53 +138,206 @@
       return picked;
     }
 
-    function positionCaliper(idx) {
+    function positionCaliper(idx, customLbl) {
       const x = ROW_TAG_W + idx * CELL_PITCH;
       caliper.style.transform = 'translateX(' + x + 'px)';
-      caliperLbl.textContent = idx <= N ? ('i = ' + idx) : 'done';
+      caliperLbl.textContent = customLbl || (idx <= N ? ('i = ' + idx) : 'done');
     }
 
-    function renderDIYChoices() {
-      if (mode !== 'diy' || done) {
+    function renderFormulaBar() {
+      if (!formulaBar) return;
+      if (phase === 'fill') {
+        if (mode === 'demo') {
+          if (lastDemoCalc) {
+            const c = lastDemoCalc;
+            formulaBar.innerHTML =
+              '<span style="color:var(--brass-bright);font-weight:700;">F[' + c.i + '] = max(C[' + c.i + '] + F[' + (c.i - 2) + '], F[' + (c.i - 1) + '])</span>' +
+              '<span>= max(' + c.ci + ' + ' + c.fi2 + ', ' + c.fi1 + ') = max(' + c.take + ', ' + c.skip + ') = <strong style="color:var(--verdigris-bright);">' + c.best + '</strong></span>';
+          } else {
+            const takeVal = COINS[curI] + F[curI - 2];
+            const skipVal = F[curI - 1];
+            formulaBar.innerHTML =
+              '<span style="color:var(--brass-bright);font-weight:700;">' + t('Next:', 'الخطوة الجاية:') + ' F[' + curI + '] = max(C[' + curI + '] + F[' + (curI - 2) + '], F[' + (curI - 1) + '])</span>' +
+              '<span>= max(' + COINS[curI] + ' + ' + F[curI - 2] + ', ' + skipVal + ') = max(' + takeVal + ', ' + skipVal + ')</span>';
+          }
+        } else {
+          formulaBar.innerHTML =
+            '<span style="color:var(--brass-bright);font-weight:700;">F[' + curI + '] = max(C[' + curI + '] + F[' + (curI - 2) + '], F[' + (curI - 1) + '])</span>' +
+            '<span style="color:var(--chalk-secondary);">' + t('Compute F[' + curI + '] from the highlighted cells above.', 'احسب F[' + curI + '] من الخانات المظللة فوق.') + '</span>';
+        }
+      } else if (phase === 'traceback') {
+        if (mode === 'demo') {
+          const pickedArr = Array.from(demoPicked).sort((a, b) => a - b);
+          const listStr = pickedArr.length ? pickedArr.map(idx => 'C[' + idx + ']=' + COINS[idx]).join(' + ') : '…';
+          formulaBar.innerHTML =
+            '<span style="color:var(--verdigris-bright);font-weight:700;">' + t('Traceback (i = ' + tbCursor + '):', 'التتبع العكسي (i = ' + tbCursor + '):') + '</span>' +
+            '<span>' + t('Picked so far:', 'المختارة للآن:') + ' <strong>' + listStr + '</strong></span>';
+        } else {
+          const arr = Array.from(userPicked).sort((a, b) => a - b);
+          const sum = arr.reduce((acc, idx) => acc + COINS[idx], 0);
+          const listStr = arr.length ? arr.map(idx => 'C[' + idx + '](' + COINS[idx] + ')').join(' + ') : t('none', 'ولا عملة');
+          formulaBar.innerHTML =
+            '<span style="color:var(--brass-bright);font-weight:700;">' + t('Traceback Phase:', 'مرحلة استخراج العملات (Traceback):') + '</span>' +
+            '<span>' + t('Selected:', 'المختارة:') + ' <strong>' + listStr + '</strong> · ' + t('Sum =', 'المجموع =') + ' <strong>' + sum + '</strong> / ' + F[N] + '</span>';
+        }
+      } else {
+        const pickedSet = mode === 'diy' ? userPicked : demoPicked;
+        const pickedArr = Array.from(pickedSet).sort((a, b) => a - b);
+        const expr = pickedArr.map(idx => 'C[' + idx + ']').join(' + ');
+        const nums = pickedArr.map(idx => COINS[idx]).join(' + ');
+        formulaBar.innerHTML =
+          '<span style="color:var(--verdigris-bright);font-weight:700;">' + t('Optimal Subset:', 'المجموعة المثلى:') + '</span>' +
+          '<span>' + expr + ' = ' + nums + ' = <strong style="color:var(--verdigris-bright);">' + F[N] + '</strong> = F[' + N + '] ✓</span>';
+      }
+    }
+
+    function renderDIYChoices(preserveFocus) {
+      if (mode !== 'diy' || phase === 'done') {
         diyChoices.hidden = true;
         diyChoices.innerHTML = '';
         return;
       }
       diyChoices.hidden = false;
-      const takeVal = F[curI - 2] + COINS[curI];
-      const skipVal = F[curI - 1];
       diyChoices.innerHTML = '';
 
-      const bTake = document.createElement('button');
-      bTake.className = 'dp-choice-btn';
-      bTake.innerHTML = t(
-        'Take coin ' + curI + ': F[' + (curI - 2) + '] + C[' + curI + '] = ' + F[curI - 2] + ' + ' + COINS[curI] + ' = ' + takeVal,
-        'خذ عملة ' + curI + ': F[' + (curI - 2) + '] + C[' + curI + '] = ' + F[curI - 2] + ' + ' + COINS[curI] + ' = ' + takeVal
-      );
-      bTake.addEventListener('click', () => handleDIY('take'));
+      if (phase === 'fill') {
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', 'cr-diy-input');
+        lbl.style.fontFamily = 'var(--font-mono)';
+        lbl.style.fontWeight = '700';
+        lbl.style.color = 'var(--brass-bright)';
+        lbl.textContent = 'F[' + curI + '] =';
 
-      const bSkip = document.createElement('button');
-      bSkip.className = 'dp-choice-btn';
-      bSkip.innerHTML = t(
-        'Skip coin ' + curI + ': F[' + (curI - 1) + '] = ' + skipVal,
-        'اترك عملة ' + curI + ': F[' + (curI - 1) + '] = ' + skipVal
-      );
-      bSkip.addEventListener('click', () => handleDIY('skip'));
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.id = 'cr-diy-input';
+        inp.className = 'dp-diy-input';
+        inp.placeholder = '?';
+        inp.setAttribute('inputmode', 'numeric');
+        inp.setAttribute('autocomplete', 'off');
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            submitDIYValue(inp);
+          }
+        });
 
-      diyChoices.appendChild(bTake);
-      diyChoices.appendChild(bSkip);
+        const bTake = document.createElement('button');
+        bTake.type = 'button';
+        bTake.className = 'dp-choice-btn' + (diyBranchChoice === 'take' ? ' is-active' : '');
+        bTake.textContent = t('Take C[' + curI + ']', 'خذ C[' + curI + ']');
+        bTake.addEventListener('click', () => {
+          diyBranchChoice = diyBranchChoice === 'take' ? null : 'take';
+          bTake.classList.toggle('is-active', diyBranchChoice === 'take');
+          bSkip.classList.remove('is-active');
+        });
+
+        const bSkip = document.createElement('button');
+        bSkip.type = 'button';
+        bSkip.className = 'dp-choice-btn' + (diyBranchChoice === 'skip' ? ' is-active' : '');
+        bSkip.textContent = t('Skip C[' + curI + ']', 'اترك C[' + curI + ']');
+        bSkip.addEventListener('click', () => {
+          diyBranchChoice = diyBranchChoice === 'skip' ? null : 'skip';
+          bSkip.classList.toggle('is-active', diyBranchChoice === 'skip');
+          bTake.classList.remove('is-active');
+        });
+
+        const bCheck = document.createElement('button');
+        bCheck.type = 'button';
+        bCheck.className = 'dp-choice-btn is-primary';
+        bCheck.textContent = t('Check F[' + curI + ']', 'تحقق من F[' + curI + ']');
+        bCheck.addEventListener('click', () => submitDIYValue(inp));
+
+        diyChoices.appendChild(lbl);
+        diyChoices.appendChild(inp);
+        diyChoices.appendChild(bTake);
+        diyChoices.appendChild(bSkip);
+        diyChoices.appendChild(bCheck);
+
+        if (preserveFocus) {
+          setTimeout(() => { inp.focus(); }, 0);
+        }
+      } else if (phase === 'traceback') {
+        const bVerify = document.createElement('button');
+        bVerify.type = 'button';
+        bVerify.className = 'dp-choice-btn is-primary';
+        bVerify.textContent = t('Verify Selected Coins', 'تحقق من العملات المختارة');
+        bVerify.addEventListener('click', verifyDIYTraceback);
+
+        const bClear = document.createElement('button');
+        bClear.type = 'button';
+        bClear.className = 'dp-choice-btn';
+        bClear.textContent = t('Clear Selection', 'مسح الاختيار');
+        bClear.addEventListener('click', () => {
+          userPicked.clear();
+          render();
+        });
+
+        diyChoices.appendChild(bVerify);
+        diyChoices.appendChild(bClear);
+      }
     }
 
-    function render() {
-      const picked = done ? getOptimalCoinIndices() : new Set();
+    function toggleDIYCoin(idx) {
+      if (mode !== 'diy' || phase !== 'traceback' || idx < 1 || idx > N) return;
+      if (userPicked.has(idx)) userPicked.delete(idx);
+      else userPicked.add(idx);
+      render();
+    }
 
+    function verifyDIYTraceback() {
+      const arr = Array.from(userPicked).sort((a, b) => a - b);
+      if (arr.length === 0) {
+        setStatus(
+          'Click the coins in row <code>C[i]</code> above that form the optimal subset summing to <code>' + F[N] + '</code>!',
+          'اضغط على العملات بصف <code>C[i]</code> فوق عشان تختار المجموعة اللي مجموعها <code>' + F[N] + '</code>!',
+          'err'
+        );
+        return;
+      }
+      for (let k = 1; k < arr.length; k++) {
+        if (arr[k] - arr[k - 1] === 1) {
+          setStatus(
+            'Adjacent coins forbidden! You selected both <code>C[' + arr[k - 1] + ']</code> and <code>C[' + arr[k] + ']</code>. Remove one of them!',
+            'ممنوع تاخذ عملتين جنب بعض! إنت اخترت <code>C[' + arr[k - 1] + ']</code> و <code>C[' + arr[k] + ']</code>. شيل وحدة منهم!',
+            'err'
+          );
+          return;
+        }
+      }
+      const sum = arr.reduce((acc, idx) => acc + COINS[idx], 0);
+      if (sum !== F[N]) {
+        setStatus(
+          'Your selected coins sum to <code>' + sum + '</code>, but the optimal total is <code>F[' + N + '] = ' + F[N] + '</code>. Trace backwards from <code>F[' + N + ']</code>!',
+          'مجموع عملاتك طلع <code>' + sum + '</code>، بس الحل الأمثل هو <code>F[' + N + '] = ' + F[N] + '</code>. ارجع بالعكس من <code>F[' + N + ']</code>!',
+          'err'
+        );
+        return;
+      }
+      phase = 'done';
+      render();
+      const expr = arr.map(idx => '<code>C[' + idx + ']=' + COINS[idx] + '</code>').join(' + ');
+      setStatus(
+        'Spot on! Optimal non-adjacent subset verified: ' + expr + ' = <strong>' + F[N] + '</strong>.',
+        'كفو عليك! استخرجت العملات الصح بدون تجاور: ' + expr + ' = <strong>' + F[N] + '</strong>.',
+        'ok'
+      );
+    }
+
+    function render(focusDIY) {
       coinsRow.innerHTML = '<div class="dp-row-tag">C[i]</div>';
       for (let i = 0; i <= N; i++) {
         const el = document.createElement('div');
         let cls = 'dp-cell';
         if (i === 0) cls += ' is-base';
-        if (!done && i === curI) cls += ' is-src-take';
-        if (done && picked.has(i)) cls += ' is-picked';
+        if (phase === 'fill' && i === curI) cls += ' is-src-take';
+        if (mode === 'demo' && (phase === 'traceback' || phase === 'done') && demoPicked.has(i)) cls += ' is-picked';
+        if (mode === 'diy' && phase === 'traceback' && i >= 1) {
+          cls += ' clickable';
+          if (userPicked.has(i)) cls += ' is-tb-user';
+          el.addEventListener('click', () => toggleDIYCoin(i));
+        }
+        if (mode === 'diy' && phase === 'done' && userPicked.has(i)) cls += ' is-picked';
         el.className = cls;
         el.innerHTML = '<span>' + (i === 0 ? '—' : COINS[i]) + '</span><span class="sub">c' + i + '</span>';
         coinsRow.appendChild(el);
@@ -181,85 +347,188 @@
       for (let i = 0; i <= N; i++) {
         const el = document.createElement('div');
         let cls = 'dp-cell';
-        if (!done && i === curI) cls += ' is-target';
-        else if (!done && i === curI - 2) cls += ' is-src-take';
-        else if (!done && i === curI - 1) cls += ' is-src-skip';
+        if (phase === 'fill' && i === curI) cls += ' is-target';
+        else if (phase === 'fill' && i === curI - 2) cls += ' is-src-take';
+        else if (phase === 'fill' && i === curI - 1) cls += ' is-src-skip';
         else if (F[i] !== null) cls += ' is-filled';
-        if (done && i === N) cls += ' is-picked';
+        if (phase === 'traceback' && mode === 'demo' && i === tbCursor) cls += ' is-target';
+        if (phase === 'done' && i === N) cls += ' is-picked';
         el.className = cls;
         el.innerHTML = '<span>' + (F[i] === null ? '?' : F[i]) + '</span><span class="sub">F[' + i + ']</span>';
         dpRow.appendChild(el);
       }
 
-      positionCaliper(done ? N : curI);
-      renderDIYChoices();
+      if (phase === 'fill') positionCaliper(curI, 'i = ' + curI);
+      else if (phase === 'traceback' && mode === 'demo') positionCaliper(Math.max(1, tbCursor), 'tb = ' + tbCursor);
+      else positionCaliper(N, phase === 'done' ? 'done ✓' : 'pick C[]');
+
+      renderFormulaBar();
+      renderDIYChoices(Boolean(focusDIY));
     }
 
-    function commitStep() {
+    function runDemoTracebackStep() {
+      if (mode !== 'demo' || phase !== 'traceback') return;
+      if (tbCursor < 1) {
+        phase = 'done';
+        render();
+        const pickedArr = Array.from(demoPicked).sort((a, b) => a - b);
+        const enList = pickedArr.map(idx => '<code>C[' + idx + ']=' + COINS[idx] + '</code>').join(', ');
+        const arSum = pickedArr.map(idx => 'C[' + idx + '](' + COINS[idx] + ')').join(' + ') + ' = ' + F[N];
+        setStatus(
+          'Traceback complete! <code>F[' + N + '] = ' + F[N] + '</code>. Selected coins: ' + enList + ' (sum = <strong>' + F[N] + '</strong>).',
+          'خلصنا التتبع العكسي! أكبر مجموع <code>F[' + N + '] = ' + F[N] + '</code>. العملات المختارة: <code>' + arSum + '</code>.',
+          'ok'
+        );
+        return;
+      }
+
+      const i = tbCursor;
+      if (i === 1) {
+        demoPicked.add(1);
+        tbCursor = 0;
+        render();
+        setStatus(
+          'Traceback at <code>i = 1</code>: reached base coin <code>C[1] = ' + COINS[1] + '</code> → <strong>Pick C[1]</strong>!',
+          'التتبع عند <code>i = 1</code>: وصلنا للعملة الأولى <code>C[1] = ' + COINS[1] + '</code> ← <strong>نختار C[1]</strong>!',
+          'ok'
+        );
+      } else if (F[i] === COINS[i] + F[i - 2]) {
+        demoPicked.add(i);
+        tbCursor = i - 2;
+        render();
+        setStatus(
+          'Traceback at <code>i = ' + i + '</code>: <code>F[' + i + '] = C[' + i + '] + F[' + (i - 2) + ']</code> (' + COINS[i] + ' + ' + F[i - 2] + ' = ' + F[i] + ') → <strong>Pick C[' + i + ']</strong> and jump to <code>i − 2 = ' + tbCursor + '</code>.',
+          'التتبع عند <code>i = ' + i + '</code>: <code>F[' + i + '] = C[' + i + '] + F[' + (i - 2) + ']</code> ← <strong>نختار C[' + i + ']</strong> ونقفز إلى <code>i − 2 = ' + tbCursor + '</code>.',
+          'ok'
+        );
+      } else {
+        tbCursor = i - 1;
+        render();
+        setStatus(
+          'Traceback at <code>i = ' + i + '</code>: <code>F[' + i + '] = F[' + (i - 1) + ']</code> (' + F[i] + ') → <strong>Skip C[' + i + ']</strong> and step to <code>i − 1 = ' + tbCursor + '</code>.',
+          'التتبع عند <code>i = ' + i + '</code>: <code>F[' + i + '] = F[' + (i - 1) + ']</code> ← <strong>نترك C[' + i + ']</strong> ونمشي إلى <code>i − 1 = ' + tbCursor + '</code>.',
+          'ok'
+        );
+      }
+
+      tbTimer = setTimeout(runDemoTracebackStep, 750);
+    }
+
+    function commitStep(fromDIY) {
       const takeVal = F[curI - 2] + COINS[curI];
       const skipVal = F[curI - 1];
       const best = Math.max(takeVal, skipVal);
       const took = takeVal >= skipVal;
+      lastDemoCalc = { i: curI, ci: COINS[curI], fi2: F[curI - 2], fi1: skipVal, take: takeVal, skip: skipVal, best };
       F[curI] = best;
 
       const prevI = curI;
       curI++;
+      diyBranchChoice = null;
+
       if (curI > N) {
-        done = true;
-        clearInterval(playTimer); playTimer = null;
+        clearTimers();
+        phase = 'traceback';
+        tbCursor = N;
+        demoPicked.clear();
+        userPicked.clear();
         render();
-        const pickedArr = Array.from(getOptimalCoinIndices()).sort((a, b) => a - b);
-        const enList = pickedArr.map(idx => '<code>c' + idx + '=' + COINS[idx] + '</code>').join(', ');
-        const arSum = pickedArr.map(idx => COINS[idx]).join(' + ') + ' = ' + F[N];
-        setStatus(
-          'Done! <code>F[' + N + '] = ' + F[N] + '</code>. Backtracking selects non-adjacent coins ' + enList + ' (highlighted in green).',
-          'خلصنا! أكبر مجموع <code>F[' + N + '] = ' + F[N] + '</code>. العملات المختارة بدون تجاور هي <code>' + arSum + '</code> (مظللة بالأخضر).',
-          'ok'
-        );
+        if (mode === 'demo' && !fromDIY) {
+          setStatus(
+            'Table complete: <code>F[' + N + '] = ' + F[N] + '</code>! Now animating <strong>Traceback</strong> from <code>i = ' + N + '</code> down to <code>1</code>…',
+            'اكتمل الجدول: <code>F[' + N + '] = ' + F[N] + '</code>! الحين نبدأ <strong>التتبع العكسي (Traceback)</strong> من <code>i = ' + N + '</code> لتحت…',
+            'ok'
+          );
+          tbTimer = setTimeout(runDemoTracebackStep, 650);
+        } else {
+          setStatus(
+            'Table complete! <code>F[' + N + '] = ' + F[N] + '</code>. <strong>Traceback Phase:</strong> Click the exact non-adjacent coins in row <code>C[i]</code> that sum to <code>' + F[N] + '</code>, then press <strong>Verify Selected Coins</strong>!',
+            'كفو! اكتمل الجدول <code>F[' + N + '] = ' + F[N] + '</code>. <strong>مرحلة التتبع (Traceback):</strong> اضغط على العملات غير المتجاورة بصف <code>C[i]</code> اللي مجموعها <code>' + F[N] + '</code>، وبعدها اضغط <strong>تحقق من العملات</strong>!',
+            'ok'
+          );
+        }
       } else {
-        render();
+        render(Boolean(fromDIY));
         setStatus(
-          'At <code>i = ' + prevI + '</code>: <code>max(F[' + (prevI - 2) + ']+C[' + prevI + '] = ' + takeVal + ', F[' + (prevI - 1) + '] = ' + skipVal + ') = ' + best + '</code> (' + (took ? 'took coin' : 'skipped coin') + '). Ready for <code>i = ' + curI + '</code>.',
+          'At <code>i = ' + prevI + '</code>: <code>max(C[' + prevI + ']+F[' + (prevI - 2) + '] = ' + takeVal + ', F[' + (prevI - 1) + '] = ' + skipVal + ') = ' + best + '</code> (' + (took ? 'took coin' : 'skipped coin') + '). Ready for <code>i = ' + curI + '</code>.',
           'عند <code>i = ' + prevI + '</code>: <code>max(' + takeVal + ', ' + skipVal + ') = ' + best + '</code> (' + (took ? 'أخذنا العملة' : 'تركنا العملة') + '). الحين جاهزين لـ <code>i = ' + curI + '</code>.',
           'ok'
         );
       }
     }
 
-    function handleDIY(choice) {
-      if (done) return;
+    function submitDIYValue(inputEl) {
+      if (phase !== 'fill') return;
+      const raw = inputEl.value.trim();
+      if (raw === '' || isNaN(Number(raw))) {
+        inputEl.classList.add('is-err');
+        setTimeout(() => inputEl.classList.remove('is-err'), 420);
+        setStatus(
+          'Enter a number for <code>F[' + curI + ']</code> first!',
+          'اكتب رقم لقيمة <code>F[' + curI + ']</code> أول!',
+          'err'
+        );
+        return;
+      }
+      const val = Number(raw);
       const takeVal = F[curI - 2] + COINS[curI];
       const skipVal = F[curI - 1];
       const best = Math.max(takeVal, skipVal);
-      const chosenVal = choice === 'take' ? takeVal : skipVal;
-      if (chosenVal === best) {
-        commitStep();
-      } else {
+
+      if (val !== best) {
+        inputEl.classList.add('is-err');
+        setTimeout(() => inputEl.classList.remove('is-err'), 450);
         setStatus(
-          'Not the maximum! Compare <code>Take = ' + takeVal + '</code> vs <code>Skip = ' + skipVal + '</code>. Pick the larger branch (<code>' + best + '</code>).',
-          'مو الأكبر! قارن بين الأخذ <code>' + takeVal + '</code> والترك <code>' + skipVal + '</code>، واختار القيمة الأكبر (<code>' + best + '</code>).',
+          'Not quite! Compute <code>max(C[' + curI + '] + F[' + (curI - 2) + '], F[' + (curI - 1) + '])</code> = <code>max(' + COINS[curI] + ' + ' + F[curI - 2] + ', ' + skipVal + ')</code>.',
+          'جرب مرة ثانية! احسب <code>max(C[' + curI + '] + F[' + (curI - 2) + '], F[' + (curI - 1) + '])</code> = <code>max(' + COINS[curI] + ' + ' + F[curI - 2] + ', ' + skipVal + ')</code>.',
           'err'
         );
+        return;
       }
+
+      // If student also toggled Take/Skip, validate their branch choice (allow either on ties)
+      if (diyBranchChoice === 'take' && takeVal < skipVal) {
+        setStatus(
+          'Your value <code>' + best + '</code> is right, but it comes from <strong>Skip</strong> (<code>F[' + (curI - 1) + '] = ' + skipVal + '</code>), not Take!',
+          'الرقم <code>' + best + '</code> صح، بس جاي من <strong>الترك (Skip)</strong> مو الأخذ!',
+          'err'
+        );
+        return;
+      }
+      if (diyBranchChoice === 'skip' && skipVal < takeVal) {
+        setStatus(
+          'Your value <code>' + best + '</code> is right, but it comes from <strong>Take</strong> (<code>C[' + curI + '] + F[' + (curI - 2) + '] = ' + takeVal + '</code>), not Skip!',
+          'الرقم <code>' + best + '</code> صح، بس جاي من <strong>الأخذ (Take)</strong> مو الترك!',
+          'err'
+        );
+        return;
+      }
+
+      commitStep(true);
     }
 
     function reset() {
-      clearInterval(playTimer); playTimer = null;
+      clearTimers();
       curI = 2;
       F = [0, COINS[1], null, null, null, null, null];
-      done = false;
-      render();
+      phase = 'fill';
+      tbCursor = N;
+      demoPicked.clear();
+      userPicked.clear();
+      diyBranchChoice = null;
+      lastDemoCalc = null;
+      render(mode === 'diy');
       btnStep.disabled = mode === 'diy';
       btnPlay.disabled = mode === 'diy';
       if (mode === 'demo') {
         setStatus(
-          'Watch Mode: Base cases <code>F[0] = 0</code> and <code>F[1] = ' + COINS[1] + '</code> are set. Press <strong>Compute Next F[i]</strong> to glide across the coins.',
-          'وضع العرض: حالات البداية <code>F[0] = 0</code> و <code>F[1] = ' + COINS[1] + '</code> جاهزة. اضغط <strong>احسب F[i] الجاي</strong> وشوف المؤشر يمشي عليها.'
+          'Watch Mode: Base cases <code>F[0] = 0</code> and <code>F[1] = ' + COINS[1] + '</code> are set. Press <strong>Compute Next F[i]</strong> to glide across the coins and animate Traceback.',
+          'وضع العرض: حالات البداية <code>F[0] = 0</code> و <code>F[1] = ' + COINS[1] + '</code> جاهزة. اضغط <strong>احسب F[i] الجاي</strong> وشوف المؤشر والتتبع العكسي.'
         );
       } else {
         setStatus(
-          'Do It Yourself Mode: For <code>i = 2</code>, click the winning branch below to fill <code>F[2]</code>!',
-          'وضع التجربة بيدك: عند <code>i = 2</code>، اضغط على الخيار الأكبر تحت عشان تعبّي <code>F[2]</code>!'
+          'Do It Yourself Mode: Type the exact value of <code>F[2]</code> below (and press Enter or Check), then trace back the optimal coins!',
+          'وضع التجربة بيدك: اكتب قيمة <code>F[2]</code> بالضبط تحت (واضغط Enter أو تحقق)، وبعد ما يكتمل الجدول استخرج العملات المختارة!'
         );
       }
     }
@@ -282,12 +551,14 @@
       modeBtns.forEach(x => x.classList.toggle('active', x === b));
       reset();
     }));
-    btnStep.addEventListener('click', () => { if (!done) commitStep(); });
+    btnStep.addEventListener('click', () => {
+      if (phase === 'fill') commitStep(false);
+    });
     btnPlay.addEventListener('click', () => {
       if (playTimer) { clearInterval(playTimer); playTimer = null; return; }
       playTimer = setInterval(() => {
-        if (done) { clearInterval(playTimer); playTimer = null; return; }
-        commitStep();
+        if (phase !== 'fill') { clearInterval(playTimer); playTimer = null; return; }
+        commitStep(false);
       }, 950);
     });
     btnReset.addEventListener('click', reset);
@@ -314,6 +585,7 @@
 
     const matEl = document.getElementById('w-matrix');
     const lblEl = document.getElementById('w-matrix-label');
+    const formulaBar = document.getElementById('w-formula-bar');
     const svgEl = document.getElementById('w-svg');
     const capEl = document.getElementById('w-graph-caption');
     const statusEl = document.getElementById('w-status');
@@ -341,7 +613,52 @@
     }
     window.addEventListener('workshop:lang', () => {
       if (statusEl.dataset.en) statusEl.innerHTML = t(statusEl.dataset.en, statusEl.dataset.ar);
+      renderWarshallFormula();
     });
+
+    function renderWarshallFormula() {
+      if (!formulaBar) return;
+      const activePivot = (mode === 'diy' && kStep < 4) ? kStep : (kStep > 0 ? kStep - 1 : -1);
+      const kNum = activePivot >= 0 ? (activePivot + 1) : 'k';
+      const kPrev = activePivot >= 0 ? activePivot : 'k−1';
+      const formulaHtml =
+        '<div style="font-weight:700; color:var(--chalk-primary);">' +
+        'r[i,j]<sup>(' + kNum + ')</sup> = r[i,j]<sup>(' + kPrev + ')</sup> ∨ (r[i,' + kNum + ']<sup>(' + kPrev + ')</sup> ∧ r[' + kNum + ',j]<sup>(' + kPrev + ')</sup>)' +
+        '</div>';
+
+      if (activePivot < 0) {
+        formulaBar.innerHTML = formulaHtml +
+          '<div class="w-trick-row"><span class="w-badge col-k">' + t('Paper Trick: Rows with 1 in Col k × Cols with 1 in Row k', 'حيلة الورقة: الصفوف اللي فيها 1 بعمود k × الأعمدة اللي فيها 1 بصف k') + '</span></div>';
+        return;
+      }
+
+      const p = activePivot;
+      const pName = LABELS[p];
+      const rowsInColK = [];
+      const colsInRowK = [];
+      for (let i = 0; i < 4; i++) {
+        if (mat[i][p] === 1) rowsInColK.push(LABELS[i]);
+        if (mat[p][i] === 1) colsInRowK.push(LABELS[i]);
+      }
+      const rowsStr = rowsInColK.length ? '{' + rowsInColK.join(', ') + '}' : '∅';
+      const colsStr = colsInRowK.length ? '{' + colsInRowK.join(', ') + '}' : '∅';
+
+      let trickHtml =
+        '<div class="w-trick-row">' +
+        '<span class="w-badge col-k">' + t('Col ' + pName + ' (1s in rows):', 'عمود ' + pName + ' (صفوف الـ 1):') + ' ' + rowsStr + '</span>' +
+        '<span style="color:var(--chalk-muted);font-weight:700;">×</span>' +
+        '<span class="w-badge row-k">' + t('Row ' + pName + ' (1s in cols):', 'صف ' + pName + ' (أعمدة الـ 1):') + ' ' + colsStr + '</span>';
+
+      if (mode === 'demo') {
+        const flippedNames = Array.from(flippedSet).map(key => {
+          const [r, c] = key.split(',').map(Number);
+          return '(' + LABELS[r] + ',' + LABELS[c] + ')';
+        });
+        trickHtml += '<span class="w-badge pairs-k">' + t('New 1s:', 'القلبات الجديدة:') + ' ' + (flippedNames.length ? flippedNames.join(', ') : t('None', 'ما في')) + '</span>';
+      }
+      trickHtml += '</div>';
+      formulaBar.innerHTML = formulaHtml + trickHtml;
+    }
 
     function getFlipsForPivot(m, p) {
       const s = new Set();
@@ -419,6 +736,7 @@
     function render() {
       const activePivot = (mode === 'diy' && kStep < 4) ? kStep : (kStep > 0 ? kStep - 1 : -1);
       updateGraphNodes(activePivot);
+      renderWarshallFormula();
 
       const sup = ['⁰', '¹', '²', '³', '⁴'][kStep];
       if (mode === 'diy' && kStep < 4) {

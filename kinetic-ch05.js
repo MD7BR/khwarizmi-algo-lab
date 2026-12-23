@@ -3,6 +3,7 @@
    Dual-Mode: Watch Demo vs. Run Yourself
    1. 4-Queens Backtracking Board + Synced State-Space Tree (Deck 25)
    2. Branch & Bound Assignment Problem (Deck 26 Exact 4x4 Cost Matrix)
+   3. Branch & Bound 0/1 Knapsack (Deck 26 Slides 66-98 + Dynamic Random Items)
    Bilingual (English + Saudi Arabic)
    ========================================================================== */
 (function () {
@@ -814,7 +815,601 @@
     reset();
   })();
 
-  /* ==================== 3. BILINGUAL INSTANT-GRADED MCQs ==================== */
+  /* ==================== 3. BRANCH & BOUND 0/1 KNAPSACK (Deck 26 Slides 66-98 + Dynamic) ==================== */
+  (function initBnbKnapsackStage() {
+    let CAP = 10;
+    let ITEMS = [
+      { id: 1, w: 4, v: 40, r: 10 },
+      { id: 2, w: 7, v: 42, r: 6 },
+      { id: 3, w: 5, v: 25, r: 5 },
+      { id: 4, w: 3, v: 12, r: 4 }
+    ];
+
+    const tableEl = document.getElementById('kb-items-table');
+    const treeSvg = document.getElementById('kb-tree');
+    const capPill = document.getElementById('kb-cap-pill');
+    const bestPill = document.getElementById('kb-best-pill');
+    const subsetPill = document.getElementById('kb-subset-pill');
+    const ubPrompt = document.getElementById('kb-ub-prompt');
+    const ubLabel = document.getElementById('kb-ub-label');
+    const ubInput = document.getElementById('kb-ub-input');
+    const ubSubmit = document.getElementById('kb-ub-submit');
+    const statusEl = document.getElementById('kb-status');
+    const btnStep = document.getElementById('kb-btn-step');
+    const btnReset = document.getElementById('kb-btn-reset');
+    const btnRand = document.getElementById('kb-btn-rand');
+    const modeBtns = document.querySelectorAll('[data-kb-mode]');
+
+    if (!tableEl || !treeSvg) return;
+
+    let mode = 'demo';
+    let ALL_NODES = {};
+    let nextNodeId = 1;
+    let visible = new Set([0]);
+    let expanded = new Set();
+    let pruned = new Set();
+    let activeId = 0;
+    let bestVal = -1;
+    let optimalId = null;
+    let done = false;
+    let ubQueue = []; // child node IDs awaiting student ub input in DIY mode
+
+    function setStatus(en, ar, cls) {
+      statusEl.className = 'stage-status' + (cls ? ' ' + cls : '');
+      statusEl.dataset.en = en;
+      statusEl.dataset.ar = ar;
+      statusEl.innerHTML = t(en, ar);
+    }
+
+    function computeUB(items, cap, depth, w, v) {
+      if (w > cap) return null;
+      if (depth >= items.length) return v;
+      return v + (cap - w) * items[depth].r;
+    }
+
+    function formatUBFormula(items, cap, depth, w, v) {
+      if (depth >= items.length) return v + ' (leaf)';
+      const r = items[depth].r;
+      const ans = v + (cap - w) * r;
+      return v + ' + (' + cap + ' − ' + w + ') × ' + r + ' = ' + ans;
+    }
+
+    function createNode(parent, depth, branch, itemNum, w, v, taken, confirmed) {
+      const id = parent === null ? 0 : nextNodeId++;
+      const infeasible = w > CAP;
+      const leaf = depth === ITEMS.length;
+      const ub = computeUB(ITEMS, CAP, depth, w, v);
+      const node = {
+        id,
+        parent,
+        depth,
+        branch, // 'root' | 'with' | 'wo'
+        itemNum,
+        w,
+        v,
+        ub,
+        taken,
+        infeasible,
+        leaf,
+        ubConfirmed: confirmed || infeasible || leaf,
+        x: 280,
+        y: 32,
+        children: []
+      };
+      ALL_NODES[id] = node;
+      return node;
+    }
+
+    function getLiveNodes() {
+      return Array.from(visible).filter(id => {
+        const n = ALL_NODES[id];
+        return n && !n.leaf && !n.infeasible && !expanded.has(id) && !pruned.has(id);
+      });
+    }
+
+    function getBestLiveNode() {
+      const live = getLiveNodes();
+      if (!live.length) return null;
+      return live.reduce((best, id) => {
+        const nb = ALL_NODES[best], nc = ALL_NODES[id];
+        if (nc.ub > nb.ub) return id;
+        if (nc.ub === nb.ub && nc.depth > nb.depth) return id;
+        return best;
+      }, live[0]);
+    }
+
+    function getOptimalPathSet() {
+      const set = new Set();
+      if (!done || optimalId === null) return set;
+      let cur = optimalId;
+      while (cur !== null && ALL_NODES[cur]) {
+        set.add(cur);
+        cur = ALL_NODES[cur].parent;
+      }
+      return set;
+    }
+
+    function layoutTree() {
+      const levelYs = [32, 106, 180, 254, 328];
+      const byDepth = [[], [], [], [], []];
+      visible.forEach(id => {
+        const n = ALL_NODES[id];
+        if (n && byDepth[n.depth]) byDepth[n.depth].push(n);
+      });
+      for (let d = 0; d < 5; d++) {
+        const list = byDepth[d];
+        if (!list.length) continue;
+        list.sort((a, b) => {
+          const pxA = a.parent !== null ? ALL_NODES[a.parent].x : 0;
+          const pxB = b.parent !== null ? ALL_NODES[b.parent].x : 0;
+          if (pxA !== pxB) return pxA - pxB;
+          if (a.branch !== b.branch) return a.branch === 'with' ? -1 : 1;
+          return a.id - b.id;
+        });
+        const count = list.length;
+        const margin = count <= 2 ? 140 : count <= 4 ? 72 : 48;
+        const span = 560 - 2 * margin;
+        list.forEach((n, idx) => {
+          n.x = count === 1 ? 280 : Math.round(margin + (span * idx) / (count - 1));
+          n.y = levelYs[d];
+        });
+      }
+    }
+
+    function updateMetrics() {
+      capPill.innerHTML = t('Capacity: ', 'السعة القصوى: ') + '<strong>W = ' + CAP + '</strong>';
+      bestPill.innerHTML = t('Best Complete Value: ', 'أفضل قيمة كاملة: ') + '<strong>' + (bestVal < 0 ? '—' : 'v* = ' + bestVal) + '</strong>';
+      const curNode = ALL_NODES[done && optimalId !== null ? optimalId : activeId] || ALL_NODES[0];
+      const subsetStr = curNode.taken.length ? '{' + curNode.taken.join(', ') + '}' : '∅';
+      subsetPill.innerHTML = (done ? t('Optimal Subset: ', 'المجموعة المثلى: ') : t('Active Subset: ', 'الأغراض الحالية: ')) + '<strong>' + subsetStr + ' (w=' + curNode.w + '/' + CAP + ')</strong>';
+    }
+
+    function renderItemsTable() {
+      const curNode = ALL_NODES[done && optimalId !== null ? optimalId : activeId] || ALL_NODES[0];
+      const takenSet = new Set(curNode.taken);
+      const nextIdx = !curNode.leaf && !curNode.infeasible ? curNode.depth : -1;
+
+      let html = '<thead><tr><th>' + t('Item', 'الغرض') + '</th><th>wᵢ</th><th>vᵢ</th><th>vᵢ/wᵢ</th></tr></thead><tbody>';
+      ITEMS.forEach((it, idx) => {
+        const cls = takenSet.has(it.id) ? 'item-taken' : (idx === nextIdx && !done ? 'item-next' : '');
+        html += '<tr class="' + cls + '"><th>' + it.id + '</th><td>' + it.w + '</td><td>$' + it.v + '</td><td><strong>' + it.r + '</strong></td></tr>';
+      });
+      html += '</tbody>';
+      tableEl.innerHTML = html;
+      updateMetrics();
+    }
+
+    function updateUbPromptLabel() {
+      if (!ubPrompt || !ubLabel || !ubQueue.length) return;
+      const node = ALL_NODES[ubQueue[0]];
+      if (!node) return;
+      const bEn = (node.branch === 'with' ? 'with Item ' : 'w/o Item ') + node.itemNum;
+      const bAr = (node.branch === 'with' ? 'مع الغرض ' : 'بدون الغرض ') + node.itemNum;
+      const nextIt = ITEMS[node.depth];
+      const en = 'Compute <code>ub</code> for <strong>' + bEn + '</strong> (<code>w=' + node.w + ', v=' + node.v + '</code>, next ratio <code>v' + nextIt.id + '/w' + nextIt.id + '=' + nextIt.r + '</code>):';
+      const ar = 'احسب الحد الأعلى <code>ub</code> للعقدة <strong>' + bAr + '</strong> (<bdi dir="ltr"><code>w=' + node.w + ', v=' + node.v + '</code></bdi>، النسبة الجاية <bdi dir="ltr"><code>' + nextIt.r + '</code></bdi>):';
+      ubLabel.innerHTML = t(en, ar);
+    }
+
+    function hideUbPrompt() {
+      ubQueue = [];
+      if (ubPrompt) ubPrompt.hidden = true;
+      if (ubInput) ubInput.value = '';
+    }
+
+    function promptNextUb() {
+      if (!ubQueue.length) {
+        hideUbPrompt();
+        return;
+      }
+      activeId = ubQueue[0];
+      updateUbPromptLabel();
+      if (ubPrompt) ubPrompt.hidden = false;
+      if (ubInput) {
+        ubInput.value = '';
+        setTimeout(() => ubInput.focus(), 20);
+      }
+      renderItemsTable();
+      renderTree();
+    }
+
+    function renderTree() {
+      layoutTree();
+      let out = '';
+      const liveSet = new Set(getLiveNodes());
+      const optPath = getOptimalPathSet();
+      const pendingId = ubQueue.length ? ubQueue[0] : null;
+
+      const depthCounts = [0, 0, 0, 0, 0];
+      visible.forEach(id => {
+        const n = ALL_NODES[id];
+        if (n) depthCounts[n.depth]++;
+      });
+
+      // Draw edges + branch labels
+      Object.values(ALL_NODES).forEach(n => {
+        if (n.parent === null || !visible.has(n.id)) return;
+        const p = ALL_NODES[n.parent];
+        const isPruned = pruned.has(n.id) || n.infeasible;
+        const isOptPath = optPath.has(n.id);
+        const stroke = isPruned ? '#e06353' : isOptPath ? '#49b388' : '#d8a642';
+        out += '<line x1="' + p.x + '" y1="' + (p.y + 21) + '" x2="' + n.x + '" y2="' + (n.y - 21) + '" stroke="' + stroke + '" stroke-width="' + (isOptPath ? 3 : 2) + '"' + (isPruned ? ' stroke-dasharray="5 4"' : '') + '/>';
+
+        const mx = Math.round((p.x + n.x) / 2) + (n.branch === 'with' ? -18 : 18);
+        const my = Math.round((p.y + 21 + n.y - 21) / 2) + 3;
+        const eTxt = (n.branch === 'with' ? 'with ' : 'w/o ') + n.itemNum;
+        out += '<text x="' + mx + '" y="' + my + '" text-anchor="middle" fill="' + (isPruned ? '#e06353' : '#c9bfb0') + '" font-family="monospace" font-size="10" font-weight="700">' + eTxt + '</text>';
+      });
+
+      // Draw nodes
+      Object.values(ALL_NODES).forEach(n => {
+        if (!visible.has(n.id)) return;
+        const isLive = liveSet.has(n.id);
+        const isPruned = pruned.has(n.id) || n.infeasible;
+        const isOpt = n.id === optimalId && (done || bestVal === n.v);
+        const isExp = expanded.has(n.id);
+        const isPending = n.id === pendingId;
+        const lvlCnt = depthCounts[n.depth] || 1;
+        const boxW = lvlCnt <= 2 ? 114 : lvlCnt <= 4 ? 102 : Math.max(76, Math.floor(525 / lvlCnt) - 6);
+        const fSize = lvlCnt > 4 ? 9.5 : 10.5;
+
+        let fill = '#25201c', stroke = '#938777';
+        if (isLive) { fill = 'rgba(216,166,66,0.16)'; stroke = '#d8a642'; }
+        if (isExp) { fill = '#2c251f'; stroke = '#5b9bd5'; }
+        if (isPruned) { fill = 'rgba(224,99,83,0.16)'; stroke = '#e06353'; }
+        if (isOpt) { fill = 'rgba(73,179,136,0.28)'; stroke = '#49b388'; }
+        if (isPending) { fill = 'rgba(216,166,66,0.32)'; stroke = '#e8c36a'; }
+
+        const clickable = mode === 'diy' && isLive && !done && ubQueue.length === 0;
+        const line1 = n.infeasible ? ('w=' + n.w + ' > ' + CAP) : ('w=' + n.w + ', v=' + n.v);
+        let line2 = '';
+        let line2Color = '#d8a642';
+        if (n.infeasible) {
+          line2 = 'Infeasible';
+          line2Color = '#e06353';
+        } else if (!n.ubConfirmed) {
+          line2 = 'ub = ?';
+          line2Color = '#e8c36a';
+        } else if (isOpt) {
+          line2 = '★ v* = ' + n.v;
+          line2Color = '#49b388';
+        } else if (n.leaf) {
+          line2 = 'v = ' + n.v;
+          line2Color = isPruned ? '#e06353' : '#49b388';
+        } else {
+          line2 = 'ub = ' + n.ub;
+          line2Color = isPruned ? '#e06353' : '#d8a642';
+        }
+
+        out += '<g class="bnb-node' + (clickable ? ' clickable' : '') + '" data-kb-id="' + n.id + '">';
+        out += '<rect x="' + (n.x - boxW / 2) + '" y="' + (n.y - 21) + '" width="' + boxW + '" height="42" rx="7" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (n.id === activeId || isOpt || isPending ? 2.6 : 1.8) + '"/>';
+        out += '<text x="' + n.x + '" y="' + (n.y - 4) + '" text-anchor="middle" fill="' + (n.infeasible ? '#e06353' : '#f4efe6') + '" font-family="monospace" font-size="' + fSize + '" font-weight="700">' + line1 + '</text>';
+        out += '<text x="' + n.x + '" y="' + (n.y + 13) + '" text-anchor="middle" fill="' + line2Color + '" font-family="monospace" font-size="' + fSize + '" font-weight="700">' + line2 + '</text>';
+        if (isPruned) {
+          out += '<text x="' + (n.x + boxW / 2 - 4) + '" y="' + (n.y - 11) + '" text-anchor="middle" fill="#e06353" font-family="monospace" font-size="14" font-weight="900">✕</text>';
+        }
+        out += '</g>';
+      });
+
+      treeSvg.innerHTML = out;
+      if (mode === 'diy' && !done) {
+        treeSvg.querySelectorAll('.bnb-node').forEach(g => {
+          g.addEventListener('click', () => handleDiyNodeClick(Number(g.dataset.kbId)));
+        });
+      }
+    }
+
+    function applyPruningAndCheckDone(lastExpandedNode, extraEn, extraAr) {
+      if (bestVal >= 0) {
+        getLiveNodes().forEach(lid => {
+          if (ALL_NODES[lid].ub <= bestVal) pruned.add(lid);
+        });
+      }
+      const nextBest = getBestLiveNode();
+      if (nextBest === null && optimalId !== null) {
+        done = true;
+        activeId = optimalId;
+        const opt = ALL_NODES[optimalId];
+        const sub = opt.taken.length ? '{' + opt.taken.join(', ') + '}' : '∅';
+        renderItemsTable();
+        renderTree();
+        setStatus(
+          (extraEn ? extraEn + ' ' : '') + 'Optimal solution proven: <strong>Subset ' + sub + '</strong> (<code>w=' + opt.w + '/' + CAP + ', v*=' + opt.v + '</code>)! Every other live node has <code>ub ≤ ' + opt.v + '</code> → stamped <strong>✕ Pruned</strong>!',
+          (extraAr ? extraAr + ' ' : '') + 'وصلنا للحل الأمثل المؤكد: <strong>المجموعة <bdi dir="ltr">' + sub + '</bdi></strong> (<bdi dir="ltr"><code>w=' + opt.w + '/' + CAP + ', v*=' + opt.v + '</code></bdi>)! كل العقد الحية الباقية حدها <code>ub ≤ ' + opt.v + '</code> فقصيناها بـ <strong>✕</strong>!',
+          'ok'
+        );
+      } else if (nextBest !== null) {
+        const nb = ALL_NODES[nextBest];
+        renderItemsTable();
+        renderTree();
+        const nbTag = nb.parent === null ? 'Root' : ((nb.branch === 'with' ? 'with ' : 'w/o ') + nb.itemNum);
+        setStatus(
+          (extraEn ? extraEn + ' ' : '') + 'Next highest-ub live node: <strong>' + nbTag + ' (ub = ' + nb.ub + ')</strong>.',
+          (extraAr ? extraAr + ' ' : '') + 'أعلى عقدة حية الحين هي: <strong><bdi dir="ltr">' + nbTag + ' (ub = ' + nb.ub + ')</bdi></strong>.',
+          'ok'
+        );
+      } else {
+        renderItemsTable();
+        renderTree();
+      }
+    }
+
+    function expandNode(id, isDiy) {
+      const node = ALL_NODES[id];
+      const item = ITEMS[node.depth];
+      expanded.add(id);
+      activeId = id;
+
+      const left = createNode(
+        node.id, node.depth + 1, 'with', item.id,
+        node.w + item.w, node.v + item.v,
+        node.taken.concat([item.id]), !isDiy
+      );
+      const right = createNode(
+        node.id, node.depth + 1, 'wo', item.id,
+        node.w, node.v,
+        node.taken.slice(), !isDiy
+      );
+      node.children = [left.id, right.id];
+      visible.add(left.id);
+      visible.add(right.id);
+
+      [left, right].forEach(ch => {
+        if (ch.infeasible) {
+          pruned.add(ch.id);
+        } else if (ch.leaf) {
+          if (ch.v > bestVal) {
+            if (optimalId !== null) pruned.add(optimalId);
+            bestVal = ch.v;
+            optimalId = ch.id;
+          } else {
+            pruned.add(ch.id);
+          }
+        }
+      });
+
+      if (isDiy) {
+        const toAsk = [left, right].filter(ch => !ch.infeasible && !ch.leaf && !ch.ubConfirmed);
+        if (toAsk.length) {
+          ubQueue = toAsk.map(ch => ch.id);
+          promptNextUb();
+          const infNoteEn = left.infeasible ? ' <code>with ' + item.id + '</code> has <code>w=' + left.w + ' &gt; ' + CAP + '</code> (Infeasible ✕).' : '';
+          const infNoteAr = left.infeasible ? ' فرع <code>with ' + item.id + '</code> وزنه <code>' + left.w + ' &gt; ' + CAP + '</code> (غير مقبول ✕).' : '';
+          setStatus(
+            'Branched on Item <code>' + item.id + '</code>!' + infNoteEn + ' Now compute <code>ub = v + (W − w)·(vᵢ₊₁/wᵢ₊₁)</code> for the highlighted child above.',
+            'تفرعنا على الغرض <code>' + item.id + '</code>!' + infNoteAr + ' الحين احسب <code>ub = v + (W − w)·(vᵢ₊₁/wᵢ₊₁)</code> للعقدة المحددة فوق.'
+          );
+          return;
+        }
+        applyPruningAndCheckDone(
+          node,
+          'Branched on Item <code>' + item.id + '</code> (reached leaf level).',
+          'تفرعنا على الغرض <code>' + item.id + '</code> (وصلنا لمستوى الأوراق).'
+        );
+        return;
+      }
+
+      // Demo mode: show exact ub calculations for both children
+      const leftDescEn = left.infeasible
+        ? '<code>with ' + item.id + '</code>: w=' + left.w + ' &gt; ' + CAP + ' (<strong>Infeasible ✕</strong>)'
+        : '<code>with ' + item.id + '</code>: ub = <code>' + formatUBFormula(ITEMS, CAP, left.depth, left.w, left.v) + '</code>';
+      const rightDescEn = '<code>w/o ' + item.id + '</code>: ub = <code>' + formatUBFormula(ITEMS, CAP, right.depth, right.w, right.v) + '</code>';
+
+      const leftDescAr = left.infeasible
+        ? '<bdi dir="ltr"><code>with ' + item.id + '</code></bdi>: الوزن ' + left.w + ' &gt; ' + CAP + ' (<strong>غير مقبول ✕</strong>)'
+        : '<bdi dir="ltr"><code>with ' + item.id + '</code>: ub = <code>' + formatUBFormula(ITEMS, CAP, left.depth, left.w, left.v) + '</code></bdi>';
+      const rightDescAr = '<bdi dir="ltr"><code>w/o ' + item.id + '</code>: ub = <code>' + formatUBFormula(ITEMS, CAP, right.depth, right.w, right.v) + '</code></bdi>';
+
+      applyPruningAndCheckDone(
+        node,
+        'Expanded on Item ' + item.id + ' → ' + leftDescEn + ' | ' + rightDescEn + '.',
+        'فتحنا الغرض ' + item.id + ' → ' + leftDescAr + ' | ' + rightDescAr + '.'
+      );
+    }
+
+    function handleDiyNodeClick(id) {
+      if (done) return;
+      if (ubQueue.length > 0) {
+        setStatus(
+          'Finish computing <code>ub</code> for the highlighted child node in the input box first!',
+          'كمّل حساب <code>ub</code> للعقدة المحددة بالخانة فوق أول شي!',
+          'err'
+        );
+        if (ubInput) ubInput.focus();
+        return;
+      }
+      const n = ALL_NODES[id];
+      if (!n || n.leaf || n.infeasible || expanded.has(id) || pruned.has(id)) return;
+      const expected = getBestLiveNode();
+      if (expected === null) return;
+      if (n.ub !== ALL_NODES[expected].ub) {
+        const expNode = ALL_NODES[expected];
+        const expTag = expNode.parent === null ? 'Root' : ((expNode.branch === 'with' ? 'with ' : 'w/o ') + expNode.itemNum);
+        setStatus(
+          'Not <code>ub = ' + n.ub + '</code>! For maximization (0/1 Knapsack), Best-First ALWAYS expands the live node with the <strong>highest ub</strong>: click <strong>' + expTag + ' (ub = ' + expNode.ub + ')</strong>!',
+          'مو <code>ub = ' + n.ub + '</code>! بمسائل التعظيم (الحقيبة)، أسلوب <bdi dir="ltr">Best-First</bdi> دايما يفتح العقدة الحية بـ <strong>أعلى ub</strong>: اضغط على <strong><bdi dir="ltr">' + expTag + ' (ub = ' + expNode.ub + ')</bdi></strong>!',
+          'err'
+        );
+        return;
+      }
+      expandNode(id, true);
+    }
+
+    function submitDiyUb() {
+      if (!ubQueue.length) return;
+      const target = ALL_NODES[ubQueue[0]];
+      const raw = ubInput ? ubInput.value.trim() : '';
+      const val = Number(raw);
+      if (!raw || Number.isNaN(val)) {
+        setStatus(
+          'Enter the upper bound <code>ub</code> value in the box above.',
+          'اكتب قيمة الحد الأعلى <code>ub</code> بالخانة فوق.',
+          'err'
+        );
+        if (ubInput) ubInput.focus();
+        return;
+      }
+      if (val !== target.ub) {
+        const nextIt = ITEMS[target.depth];
+        setStatus(
+          'Not <code>' + val + '</code>! Use <code>ub = v + (W − w) × (v' + nextIt.id + '/w' + nextIt.id + ')</code> with <code>v=' + target.v + '</code>, remaining space <code>W−w=' + (CAP - target.w) + '</code>, and ratio <code>' + nextIt.r + '</code>. Try again!',
+          'مو <code>' + val + '</code>! طبّق <code>ub = v + (W − w) × (v' + nextIt.id + '/w' + nextIt.id + ')</code> حيث <bdi dir="ltr"><code>v=' + target.v + '</code></bdi> والمساحة الباقية <bdi dir="ltr"><code>W−w=' + (CAP - target.w) + '</code></bdi> والنسبة <bdi dir="ltr"><code>' + nextIt.r + '</code></bdi>. جرّب مرة ثانية!',
+          'err'
+        );
+        if (ubInput) {
+          ubInput.select();
+          ubInput.focus();
+        }
+        return;
+      }
+
+      target.ubConfirmed = true;
+      const formula = formatUBFormula(ITEMS, CAP, target.depth, target.w, target.v);
+      ubQueue.shift();
+
+      if (ubQueue.length > 0) {
+        promptNextUb();
+        setStatus(
+          'Correct! <code>ub = ' + formula + '</code>. Now compute <code>ub</code> for the sibling node!',
+          'صح عليك! <bdi dir="ltr"><code>ub = ' + formula + '</code></bdi>. الحين احسب <code>ub</code> للعقدة المجاورة!',
+          'ok'
+        );
+      } else {
+        hideUbPrompt();
+        applyPruningAndCheckDone(
+          ALL_NODES[target.parent],
+          'Correct! <code>ub = ' + formula + '</code>.',
+          'صح عليك! <bdi dir="ltr"><code>ub = ' + formula + '</code></bdi>.'
+        );
+      }
+    }
+
+    function demoStep() {
+      if (done) return;
+      const nxt = getBestLiveNode();
+      if (nxt !== null) expandNode(nxt, false);
+    }
+
+    function dryRunKnapsack(items, cap) {
+      let idSeq = 1;
+      const nodes = { 0: { id: 0, depth: 0, w: 0, v: 0, ub: computeUB(items, cap, 0, 0, 0), leaf: false } };
+      const live = new Set([0]);
+      let best = -1;
+      let infCnt = 0, pruneCnt = 0, guard = 0;
+      while (live.size && guard++ < 30) {
+        let pick = null;
+        live.forEach(id => {
+          if (pick === null || nodes[id].ub > nodes[pick].ub || (nodes[id].ub === nodes[pick].ub && nodes[id].depth > nodes[pick].depth)) pick = id;
+        });
+        live.delete(pick);
+        const n = nodes[pick];
+        if (n.ub <= best) { pruneCnt++; continue; }
+        const it = items[n.depth];
+        [
+          { w: n.w + it.w, v: n.v + it.v },
+          { w: n.w, v: n.v }
+        ].forEach(c => {
+          const cid = idSeq++;
+          if (c.w > cap) { infCnt++; return; }
+          const d = n.depth + 1;
+          if (d === items.length) {
+            if (c.v > best) best = c.v;
+            else pruneCnt++;
+            return;
+          }
+          const ub = computeUB(items, cap, d, c.w, c.v);
+          nodes[cid] = { id: cid, depth: d, w: c.w, v: c.v, ub, leaf: false };
+          if (ub <= best) pruneCnt++;
+          else live.add(cid);
+        });
+        Array.from(live).forEach(lid => {
+          if (nodes[lid].ub <= best) { live.delete(lid); pruneCnt++; }
+        });
+      }
+      return { totalNodes: idSeq, infCnt, pruneCnt, best };
+    }
+
+    function randomizeItems() {
+      let candItems = null, candCap = 10, tries = 0;
+      const ratioPool = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+      do {
+        candCap = 9 + Math.floor(Math.random() * 4); // 9..12
+        const picked = ratioPool.slice().sort(() => Math.random() - 0.5).slice(0, 4).sort((a, b) => b - a);
+        candItems = picked.map((r, idx) => {
+          const w = 2 + Math.floor(Math.random() * (candCap - 4));
+          return { id: idx + 1, w, v: w * r, r };
+        });
+        const st = dryRunKnapsack(candItems, candCap);
+        if (st.totalNodes >= 7 && st.totalNodes <= 15 && st.infCnt >= 1 && st.pruneCnt >= 1 && st.best > 0) break;
+        tries++;
+      } while (tries < 150);
+      ITEMS = candItems;
+      CAP = candCap;
+      reset();
+      const rootFormula = formatUBFormula(ITEMS, CAP, 0, 0, 0);
+      setStatus(
+        'Generated 4 fresh items sorted by <code>v/w</code> descending (<code>W = ' + CAP + '</code>)! Root <code>ub = ' + rootFormula + '</code>.',
+        'ولّدنا 4 أغراض جديدة مرتبة تنازليا حسب <code>v/w</code> (<bdi dir="ltr"><code>W = ' + CAP + '</code></bdi>)! الحد الأعلى بالجذر <bdi dir="ltr"><code>ub = ' + rootFormula + '</code></bdi>.',
+        'ok'
+      );
+    }
+
+    function reset() {
+      ALL_NODES = {};
+      nextNodeId = 1;
+      createNode(null, 0, 'root', 0, 0, 0, [], true);
+      visible = new Set([0]);
+      expanded = new Set();
+      pruned = new Set();
+      activeId = 0;
+      bestVal = -1;
+      optimalId = null;
+      done = false;
+      hideUbPrompt();
+      btnStep.disabled = mode === 'diy';
+      renderItemsTable();
+      renderTree();
+      const rootFormula = formatUBFormula(ITEMS, CAP, 0, 0, 0);
+      if (mode === 'demo') {
+        setStatus(
+          'Watch Mode: Root starts at <code>w=0, v=0</code> with <code>ub = ' + rootFormula + '</code>. Press <strong>Expand Highest ub</strong>!',
+          'وضع العرض: الجذر يبدأ بـ <bdi dir="ltr"><code>w=0, v=0</code></bdi> والحد الأعلى <bdi dir="ltr"><code>ub = ' + rootFormula + '</code></bdi>. اضغط <strong>افتح أعلى ub</strong>!'
+        );
+      } else {
+        setStatus(
+          'Run Yourself Mode: Click the live node with the <strong>highest ub</strong> (start by clicking the Root <code>ub = ' + ALL_NODES[0].ub + '</code>), then compute <code>ub</code> for its children!',
+          'وضع التجربة بيدك: اضغط على العقدة الحية اللي لها <strong>أعلى ub</strong> (ابدأ بالجذر <bdi dir="ltr"><code>ub = ' + ALL_NODES[0].ub + '</code></bdi>)، وبعدها احسب <code>ub</code> لأبنائها!'
+        );
+      }
+    }
+
+    window.addEventListener('workshop:lang', () => {
+      if (statusEl.dataset.en) statusEl.innerHTML = t(statusEl.dataset.en, statusEl.dataset.ar);
+      renderItemsTable();
+      updateUbPromptLabel();
+    });
+
+    modeBtns.forEach(b => b.addEventListener('click', () => {
+      mode = b.dataset.kbMode;
+      modeBtns.forEach(x => x.classList.toggle('active', x === b));
+      reset();
+    }));
+    btnStep.addEventListener('click', demoStep);
+    btnReset.addEventListener('click', reset);
+    if (btnRand) btnRand.addEventListener('click', randomizeItems);
+    if (ubSubmit) ubSubmit.addEventListener('click', submitDiyUb);
+    if (ubInput) {
+      ubInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitDiyUb();
+        }
+      });
+    }
+    reset();
+  })();
+
+  /* ==================== 4. BILINGUAL INSTANT-GRADED MCQs ==================== */
   document.querySelectorAll('.mcq-card').forEach(card => {
     const ans = card.dataset.ans;
     const fb = card.querySelector('.mcq-fb');

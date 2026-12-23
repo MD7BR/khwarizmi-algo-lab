@@ -80,6 +80,10 @@
     const btnClear = document.getElementById('mf-btn-clear');
     const btnReset = document.getElementById('mf-btn-reset');
     const btnRand = document.getElementById('ff-btn-rand');
+    const deltaPrompt = document.getElementById('mf-delta-prompt');
+    const deltaInput = document.getElementById('mf-delta-input');
+    const deltaSubmit = document.getElementById('mf-delta-submit');
+    const minCutBox = document.getElementById('mf-mincut-box');
     const modeBtns = document.querySelectorAll('[data-mf-mode]');
 
     if (!svg) return;
@@ -110,8 +114,8 @@
         path: [{ u: 1, v: 2, dir: 'fwd', id: '1-2' }, { u: 2, v: 3, dir: 'fwd', id: '2-3' }, { u: 3, v: 6, dir: 'fwd', id: '3-6' }],
         r: 2,
         labels: { 1: '∞, −', 2: '2, 1+', 4: '3, 1+', 3: '2, 2+', 5: '2, 2+', 6: '2, 3+' },
-        en: 'Iteration 1 (BFS): Found shortest augmenting path <code>1 → 2 → 3 → 6</code> (all forward edges). Bottleneck <code>r = min(2, 5, 2) = 2</code>. Press <strong>Next Step</strong> to push +2 flow!',
-        ar: 'الدورة 1 (<bdi dir="ltr">BFS</bdi>): لقينا أقصر مسار تعزيزي <code>1 → 2 → 3 → 6</code> (كلها أسهم أمامية). عنق الزجاجة <code>r = min(2, 5, 2) = 2</code>. اضغط <strong>الخطوة الجاية</strong> عشان ندفع +2!'
+        en: 'Iteration 1 (BFS): Found shortest augmenting path <code>1 → 2 → 3 → 6</code> (all forward edges). Bottleneck <code>Δ = min(2, 5, 2) = 2</code>. Press <strong>Next Step</strong> to push +2 flow!',
+        ar: 'الدورة 1 (<bdi dir="ltr">BFS</bdi>): لقينا أقصر مسار تعزيزي <code>1 → 2 → 3 → 6</code> (كلها أسهم أمامية). عنق الزجاجة <code>Δ = min(2, 5, 2) = 2</code>. اضغط <strong>الخطوة الجاية</strong> عشان ندفع +2!'
       },
       {
         action: 'push',
@@ -130,8 +134,8 @@
         ],
         r: 1,
         labels: { 1: '∞, −', 4: '3, 1+', 3: '1, 4+', 2: '1, 3−', 5: '1, 2+', 6: '1, 5+' },
-        en: 'Iteration 2 (Backward Edge!): No forward-only path exists, so BFS traverses <code>3 ← 2</code> <strong>backward</strong> (label <code>1, 3−</code>) along <code>1 → 4 → 3 ← 2 → 5 → 6</code>! Bottleneck <code>r = min(3, 1, 2, 3, 4) = 1</code>.',
-        ar: 'الدورة 2 (سهم عكسي!): ما في مسار أمامي فاضي، فـ <bdi dir="ltr">BFS</bdi> يمشي عكس السهم <code>3 ← 2</code> (تسمية <code>1, 3−</code>) بالمسار <code>1 → 4 → 3 ← 2 → 5 → 6</code>! عنق الزجاجة <code>r = 1</code>.'
+        en: 'Iteration 2 (Backward Edge!): No forward-only path exists, so BFS traverses <code>3 ← 2</code> <strong>backward</strong> (label <code>1, 3−</code>) along <code>1 → 4 → 3 ← 2 → 5 → 6</code>! Bottleneck <code>Δ = min(3, 1, 2, 3, 4) = 1</code>.',
+        ar: 'الدورة 2 (سهم عكسي!): ما في مسار أمامي فاضي، فـ <bdi dir="ltr">BFS</bdi> يمشي عكس السهم <code>3 ← 2</code> (تسمية <code>1, 3−</code>) بالمسار <code>1 → 4 → 3 ← 2 → 5 → 6</code>! عنق الزجاجة <code>Δ = min(3, 1, 2, 3, 4) = 1</code>.'
       },
       {
         action: 'push',
@@ -156,6 +160,7 @@
     let activeLabels = {};
     let cutSet = null;
     let diyNodes = [1]; // nodes clicked so far in DIY mode
+    let pendingBottleneck = null; // awaiting student Δ input in DIY mode
 
     function setStatus(en, ar, cls) {
       statusEl.className = 'stage-status' + (cls ? ' ' + cls : '');
@@ -163,9 +168,37 @@
       statusEl.dataset.ar = ar;
       statusEl.innerHTML = t(en, ar);
     }
+
+    function renderMinCutBox() {
+      if (!minCutBox) return;
+      if (!cutSet) {
+        minCutBox.hidden = true;
+        minCutBox.innerHTML = '';
+        return;
+      }
+      const tSet = [1, 2, 3, 4, 5, 6].filter(id => !cutSet.includes(id));
+      const cutEdges = INIT_EDGES.filter(e => cutSet.includes(e.u) && !cutSet.includes(e.v));
+      const cutCap = cutEdges.reduce((a, e) => a + e.cap, 0);
+      const edgesDesc = cutEdges.map(e => '<code>(' + e.u + '→' + e.v + '): ' + e.cap + '</code>').join(' + ');
+      const capSum = cutEdges.map(e => e.cap).join(' + ');
+      const enHtml =
+        '<div class="mc-title">Max-Flow = Min-Cut Breakdown (Optimal Convergence)</div>' +
+        '<div><strong>Reachable Set S:</strong> <code>{' + cutSet.join(', ') + '}</code> &nbsp;|&nbsp; <strong>Unreachable Set T:</strong> <code>{' + tSet.join(', ') + '}</code></div>' +
+        '<div><strong>Cut Edges (S → T):</strong> ' + edgesDesc + ' → <code>' + capSum + ' = ' + cutCap + '</code></div>' +
+        '<div><strong>Verified:</strong> <code>Max-Flow (' + totalFlow() + ') = Min-Cut Capacity (' + cutCap + ')</code></div>';
+      const arHtml =
+        '<div class="mc-title">ملخص نظرية Max-Flow = Min-Cut (وصلنا للحل الأمثل)</div>' +
+        '<div><strong>المجموعة الموصلة <bdi dir="ltr">S</bdi>:</strong> <bdi dir="ltr"><code>{' + cutSet.join(', ') + '}</code></bdi> &nbsp;|&nbsp; <strong>المجموعة المقطوعة <bdi dir="ltr">T</bdi>:</strong> <bdi dir="ltr"><code>{' + tSet.join(', ') + '}</code></bdi></div>' +
+        '<div><strong>حواف القطع (<bdi dir="ltr">S → T</bdi>):</strong> <bdi dir="ltr">' + edgesDesc + ' → <code>' + capSum + ' = ' + cutCap + '</code></bdi></div>' +
+        '<div><strong>النتيجة المؤكدة:</strong> <bdi dir="ltr"><code>Max-Flow (' + totalFlow() + ') = Min-Cut (' + cutCap + ')</code></bdi></div>';
+      minCutBox.innerHTML = t(enHtml, arHtml);
+      minCutBox.hidden = false;
+    }
+
     window.addEventListener('workshop:lang', () => {
       if (statusEl.dataset.en) statusEl.innerHTML = t(statusEl.dataset.en, statusEl.dataset.ar);
       updatePills();
+      renderMinCutBox();
     });
 
     function totalFlow() {
@@ -290,7 +323,7 @@
         const n = NODES[id];
         const inCut = cutSet && cutSet.includes(id);
         const inDiy = mode === 'diy' && diyNodes.includes(id);
-        const canClick = mode === 'diy' && !cutSet && id !== lastDiy && !diyNodes.includes(id) && !!findResidualStep(lastDiy, id);
+        const canClick = mode === 'diy' && !cutSet && pendingBottleneck === null && id !== lastDiy && !diyNodes.includes(id) && !!findResidualStep(lastDiy, id);
 
         let fill = '#25201c';
         let stroke = '#c9bfb0';
@@ -299,7 +332,7 @@
         if (inDiy) { fill = 'rgba(216, 166, 66, 0.25)'; stroke = '#d8a642'; }
         if (canClick) { stroke = '#49b388'; }
 
-        out += '<g class="flow-node' + (mode === 'diy' && !cutSet ? ' clickable' : '') + '" data-node="' + id + '">';
+        out += '<g class="flow-node' + (mode === 'diy' && !cutSet && pendingBottleneck === null ? ' clickable' : '') + '" data-node="' + id + '">';
         out += '<circle cx="' + n.x + '" cy="' + n.y + '" r="23" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (canClick || inDiy ? 3 : 2.2) + '"/>';
         out += '<text x="' + n.x + '" y="' + (n.y + 5) + '" text-anchor="middle" fill="#f4efe6" font-family="monospace" font-size="15" font-weight="700">' + id + '</text>';
         if (n.tag) {
@@ -319,10 +352,92 @@
         });
       }
       updatePills();
+      renderMinCutBox();
+    }
+
+    function hideDeltaPrompt() {
+      pendingBottleneck = null;
+      if (deltaPrompt) deltaPrompt.hidden = true;
+      if (deltaInput) deltaInput.value = '';
+    }
+
+    function showDeltaPrompt(expected) {
+      pendingBottleneck = expected;
+      if (deltaPrompt) deltaPrompt.hidden = false;
+      if (deltaInput) {
+        deltaInput.value = '';
+        setTimeout(() => deltaInput.focus(), 20);
+      }
+    }
+
+    function submitDiyDelta() {
+      if (pendingBottleneck === null || !activePath.length) return;
+      const raw = deltaInput ? deltaInput.value.trim() : '';
+      const val = Number(raw);
+      if (!raw || !Number.isInteger(val) || val <= 0) {
+        setStatus(
+          'Enter a positive integer for bottleneck <code>Δ</code> (the minimum residual capacity along your path).',
+          'اكتب رقم صحيح موجب لقيمة عنق الزجاجة <code>Δ</code> (أصغر سعة متبقية على طول مسارك).',
+          'err'
+        );
+        if (deltaInput) deltaInput.focus();
+        return;
+      }
+      if (val !== pendingBottleneck) {
+        setStatus(
+          'Not <code>' + val + '</code>! Recheck every pipe on your path: forward edges allow <code>cap − flow</code>, backward edges allow <code>flow</code>. Bottleneck <code>Δ</code> is the <strong>minimum</strong> among them — try again!',
+          'مو <code>' + val + '</code>! راجع كل أنبوب بمسارك: السهم الأمامي يسمح بـ <code>السعة − التدفق</code>، والسهم العكسي يسمح بـ <code>التدفق الحالي</code>. عنق الزجاجة <code>Δ</code> هو <strong>أصغر رقم</strong> بينهم — جرّب مرة ثانية!',
+          'err'
+        );
+        if (deltaInput) {
+          deltaInput.select();
+          deltaInput.focus();
+        }
+        return;
+      }
+
+      const bottleneck = pendingBottleneck;
+      const resList = activePath.map(s => s.res).join(', ');
+      activePath.forEach(s => {
+        flows[s.id] += (s.dir === 'fwd' ? bottleneck : -bottleneck);
+      });
+      const usedBwd = activePath.some(s => s.dir === 'bwd');
+      const pathDesc = activePath.map((s, i) => (i === 0 ? s.u : '') + (s.dir === 'bwd' ? ' ← ' : ' → ') + s.v).join('');
+      hideDeltaPrompt();
+      diyNodes = [1];
+
+      if (!hasAnyAugmentingPath()) {
+        cutSet = getReachableFromSource();
+        const finalFlow = totalFlow();
+        activePath = [];
+        render();
+        setStatus(
+          'Spot on! <code>Δ = min(' + resList + ') = ' + bottleneck + '</code> pushed along <code>' + pathDesc + '</code>' + (usedBwd ? ' (using a backward residual edge!)' : '') + '. No augmenting paths remain — <strong>Max Flow = ' + finalFlow + ' = Min-Cut!</strong>',
+          'كفو عليك! <code>Δ = min(' + resList + ') = ' + bottleneck + '</code> اندفع عبر <code>' + pathDesc + '</code>' + (usedBwd ? ' (باستخدام سهم عكسي!)' : '') + '. ما عاد في مسارات تعزيزية — <strong>أقصى تدفق = ' + finalFlow + ' = Min-Cut!</strong>',
+          'ok'
+        );
+      } else {
+        activePath = [];
+        render();
+        setStatus(
+          'Correct! <code>Δ = min(' + resList + ') = ' + bottleneck + '</code> pushed along <code>' + pathDesc + '</code>. Current flow = <strong>' + totalFlow() + '</strong>. Now find another augmenting path from <code>1</code> to <code>6</code>!',
+          'صح عليك! <code>Δ = min(' + resList + ') = ' + bottleneck + '</code> اندفع عبر <code>' + pathDesc + '</code>. التدفق الحالي = <strong>' + totalFlow() + '</strong>. الحين دوّر مسار تعزيزي ثاني من <code>1</code> لـ <code>6</code>!',
+          'ok'
+        );
+      }
     }
 
     function handleDiyClick(nodeId) {
       if (cutSet) return;
+      if (pendingBottleneck !== null) {
+        setStatus(
+          'Path complete! Enter the bottleneck <code>Δ</code> in the box above and press <strong>Push Δ</strong> (or click <strong>Clear Path</strong> to pick a different path).',
+          'المسار اكتمل! اكتب قيمة عنق الزجاجة <code>Δ</code> بالخانة فوق واضغط <strong>تأكيد Δ</strong> (أو اضغط <strong>مسح المسار</strong> لو تبي تختار مسار ثاني).',
+          'err'
+        );
+        if (deltaInput) deltaInput.focus();
+        return;
+      }
       const prev = diyNodes[diyNodes.length - 1];
       if (diyNodes.includes(nodeId)) {
         setStatus(
@@ -345,31 +460,13 @@
       activePath.push(step);
       if (nodeId === 6) {
         const bottleneck = Math.min(...activePath.map(s => s.res));
-        activePath.forEach(s => {
-          flows[s.id] += (s.dir === 'fwd' ? bottleneck : -bottleneck);
-        });
-        const usedBwd = activePath.some(s => s.dir === 'bwd');
         const pathDesc = activePath.map((s, i) => (i === 0 ? s.u : '') + (s.dir === 'bwd' ? ' ← ' : ' → ') + s.v).join('');
-        diyNodes = [1];
-        if (!hasAnyAugmentingPath()) {
-          cutSet = getReachableFromSource();
-          const finalFlow = totalFlow();
-          activePath = [];
-          render();
-          setStatus(
-            'Awesome! You pushed <code>+' + bottleneck + '</code> along <code>' + pathDesc + '</code>' + (usedBwd ? ' (using a backward residual edge!)' : '') + '. No augmenting paths remain — <strong>Max Flow = ' + finalFlow + ' = Min-Cut!</strong>',
-            'كفو عليك! دفعت <code>+' + bottleneck + '</code> عبر <code>' + pathDesc + '</code>' + (usedBwd ? ' (باستخدام سهم عكسي!)' : '') + '. ما عاد في مسارات تعزيزية — <strong>أقصى تدفق = ' + finalFlow + ' = Min-Cut!</strong>',
-            'ok'
-          );
-        } else {
-          render();
-          setStatus(
-            'Pushed <code>+' + bottleneck + '</code> along <code>' + pathDesc + '</code>! Current flow = <strong>' + totalFlow() + '</strong>. Can you find another augmenting path from <code>1</code> to <code>6</code>? (Hint: look for a backward edge!)',
-            'دفعت <code>+' + bottleneck + '</code> عبر <code>' + pathDesc + '</code>! التدفق الحالي = <strong>' + totalFlow() + '</strong>. تقدر تلاقي مسار تعزيزي ثاني من <code>1</code> لـ <code>6</code>؟ (تلميح: جرّب تمشي عكس سهم فيه تدفق!)',
-            'ok'
-          );
-          activePath = [];
-        }
+        showDeltaPrompt(bottleneck);
+        render();
+        setStatus(
+          'Reached Sink <code>6</code> via <code>' + pathDesc + '</code>! Before pushing flow, compute the bottleneck <code>Δ = min(residual capacities)</code> and enter it above.',
+          'وصلت للمصب <code>6</code> عبر <code>' + pathDesc + '</code>! قبل ما ندفع التدفق، احسب عنق الزجاجة <code>Δ = min(السعات المتبقية)</code> واكتبه بالخانة فوق.'
+        );
       } else {
         render();
         setStatus(
@@ -410,6 +507,7 @@
       activeLabels = {};
       cutSet = null;
       diyNodes = [1];
+      hideDeltaPrompt();
       btnStep.disabled = mode === 'diy';
       btnClear.hidden = mode !== 'diy';
       render();
@@ -491,6 +589,7 @@
           cur = prevMap[cur].prev;
         }
         const r = Math.min(...path.map(s => s.res));
+        const resList = path.map(s => s.res).join(', ');
         const usedBwd = path.some(s => s.dir === 'bwd');
         const pathStr = path.map((s, i) => (i === 0 ? s.u : '') + (s.dir === 'bwd' ? ' ← ' : ' → ') + s.v).join('');
         steps.push({
@@ -498,8 +597,8 @@
           path: path.map(s => ({ u: s.u, v: s.v, dir: s.dir, id: s.id })),
           r,
           labels,
-          en: 'Iteration ' + iter + (usedBwd ? ' (Backward Edge!)' : ' (BFS)') + ': Found shortest augmenting path <code>' + pathStr + '</code>. Bottleneck <code>r = ' + r + '</code>. Press <strong>Next Step</strong> to push +' + r + ' flow!',
-          ar: 'الدورة ' + iter + (usedBwd ? ' (سهم عكسي!)' : ' (<bdi dir="ltr">BFS</bdi>)') + ': لقينا أقصر مسار تعزيزي <code>' + pathStr + '</code>. عنق الزجاجة <code>r = ' + r + '</code>. اضغط <strong>الخطوة الجاية</strong> عشان ندفع +' + r + '!'
+          en: 'Iteration ' + iter + (usedBwd ? ' (Backward Edge!)' : ' (BFS)') + ': Found shortest augmenting path <code>' + pathStr + '</code>. Bottleneck <code>Δ = min(' + resList + ') = ' + r + '</code>. Press <strong>Next Step</strong> to push +' + r + ' flow!',
+          ar: 'الدورة ' + iter + (usedBwd ? ' (سهم عكسي!)' : ' (<bdi dir="ltr">BFS</bdi>)') + ': لقينا أقصر مسار تعزيزي <code>' + pathStr + '</code>. عنق الزجاجة <code>Δ = min(' + resList + ') = ' + r + '</code>. اضغط <strong>الخطوة الجاية</strong> عشان ندفع +' + r + '!'
         });
 
         const deltas = {};
@@ -537,9 +636,19 @@
       reset();
     }));
     btnStep.addEventListener('click', demoStep);
+    if (deltaSubmit) deltaSubmit.addEventListener('click', submitDiyDelta);
+    if (deltaInput) {
+      deltaInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitDiyDelta();
+        }
+      });
+    }
     btnClear.addEventListener('click', () => {
       diyNodes = [1];
       activePath = [];
+      hideDeltaPrompt();
       render();
       setStatus(
         'Cleared current path back to Source <code>1</code>. Click the next node!',

@@ -45,6 +45,65 @@
   }
   .metric-pill strong { color: var(--brass-bright); }
   .metric-pill.ok strong { color: var(--verdigris-bright); }
+  .inline-prompt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: var(--r-ctrl);
+    background: rgba(216, 166, 66, 0.12);
+    border: 1.5px solid var(--brass-bright);
+    color: var(--chalk-primary);
+    font-size: 0.9rem;
+  }
+  .inline-prompt[hidden] { display: none !important; }
+  .inline-prompt label {
+    font-weight: 600;
+    color: var(--chalk-primary);
+  }
+  .inline-prompt input[type="number"] {
+    width: 82px;
+    padding: 7px 10px;
+    border-radius: var(--r-tile);
+    border: 1.5px solid var(--brass-bright);
+    background: var(--walnut-900);
+    color: var(--chalk-primary);
+    font-family: var(--font-mono);
+    font-size: 0.96rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .inline-prompt input[type="number"]:focus {
+    outline: none;
+    border-color: var(--verdigris-bright);
+    box-shadow: 0 0 0 2px rgba(73, 179, 136, 0.28);
+  }
+  .mincut-box {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: var(--r-ctrl);
+    background: rgba(28, 107, 78, 0.16);
+    border: 1.5px solid var(--verdigris-bright);
+    color: var(--chalk-primary);
+    font-size: 0.88rem;
+    line-height: 1.65;
+  }
+  .mincut-box[hidden] { display: none !important; }
+  .mincut-box .mc-title {
+    font-weight: 700;
+    color: var(--verdigris-bright);
+    margin-bottom: 4px;
+  }
+  .mincut-box code {
+    font-family: var(--font-mono);
+    background: rgba(20, 17, 15, 0.55);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--brass-bright);
+  }
 </style>
 </head>
 <body>
@@ -281,6 +340,18 @@
             <div class="metric-pill" id="mf-path-pill"><span data-en-only>Path:</span><span data-ar-only>المسار:</span> <strong>—</strong></div>
             <div class="metric-pill" id="mf-cut-pill"><span data-en-only>Min-Cut:</span><span data-ar-only>القطع الأدنى:</span> <strong><span data-en-only>Pending</span><span data-ar-only>قيد الانتظار</span></strong></div>
           </div>
+          <div class="inline-prompt" id="mf-delta-prompt" hidden>
+            <label for="mf-delta-input" id="mf-delta-label">
+              <span data-en-only>Enter bottleneck Δ for this path:</span>
+              <span data-ar-only>كم أقصى تدفق إضافي (Bottleneck Δ) على هذا المسار؟</span>
+            </label>
+            <input type="number" id="mf-delta-input" min="1" step="1" placeholder="?" inputmode="numeric" />
+            <button type="button" class="ctrl-btn primary" id="mf-delta-submit">
+              <span data-en-only>Push Δ</span>
+              <span data-ar-only>تأكيد Δ</span>
+            </button>
+          </div>
+          <div class="mincut-box" id="mf-mincut-box" hidden></div>
         </div>
       </div>
 

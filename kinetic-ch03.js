@@ -390,6 +390,10 @@
     const svgEl = document.getElementById('dj-svg');
     const tbodyEl = document.getElementById('dj-tbody');
     const vtLbl = document.getElementById('dj-vt-lbl');
+    const setsBar = document.getElementById('dj-sets-bar');
+    const relaxLogEl = document.getElementById('dj-relax-log');
+    const diyRelaxEl = document.getElementById('dj-diy-relax');
+    const pathsBoxEl = document.getElementById('dj-paths-box');
     const statusEl = document.getElementById('dj-status');
     const btnStep = document.getElementById('dj-btn-step');
     const btnPlay = document.getElementById('dj-btn-play');
@@ -406,6 +410,8 @@
     let activeU = null;
     let relaxedEdges = new Set();
     let relaxedNodes = new Set();
+    let pendingRelaxes = [];
+    let lastRelaxLines = [];
     let playTimer = null;
 
     function setStatus(en, ar, cls) {
@@ -416,6 +422,10 @@
     }
     window.addEventListener('workshop:lang', () => {
       if (statusEl.dataset.en) statusEl.innerHTML = t(statusEl.dataset.en, statusEl.dataset.ar);
+      renderSets();
+      renderRelaxLog();
+      renderDIYRelax(false);
+      renderPaths();
     });
 
     function getNextMinVertex() {
@@ -430,10 +440,181 @@
       return best;
     }
 
+    function reconstructPath(target) {
+      if (dist[target] === Infinity) return [target];
+      const path = [];
+      let cur = target;
+      let guard = 0;
+      while (cur && guard < 10) {
+        path.push(cur);
+        cur = par[cur];
+        guard++;
+      }
+      return path.reverse();
+    }
+
+    function renderSets() {
+      if (!setsBar) return;
+      const vtArr = Array.from(locked);
+      const qArr = VERTS.filter(v => !locked.has(v)).map(v => v + '(' + (dist[v] === Infinity ? '∞' : dist[v]) + ')');
+      setsBar.innerHTML =
+        '<span class="dijk-set-badge vt">V_T (' + t('Tree', 'المقفلة') + ') = {' + (vtArr.length ? vtArr.join(', ') : '∅') + '}</span>' +
+        '<span class="dijk-set-badge q">Q (' + t('Remaining', 'المتبقية') + ') = {' + (qArr.length ? qArr.join(', ') : '∅') + '}</span>';
+    }
+
+    function renderRelaxLog() {
+      if (!relaxLogEl) return;
+      if (!lastRelaxLines.length) {
+        relaxLogEl.hidden = true;
+        relaxLogEl.innerHTML = '';
+        return;
+      }
+      relaxLogEl.hidden = false;
+      relaxLogEl.innerHTML =
+        '<div style="color:var(--brass-bright);font-weight:700;margin-bottom:3px;">' +
+        t('Relaxation Arithmetic (u* = ' + activeU + '):', 'حساب التحديث (u* = ' + activeU + '):') +
+        '</div>' +
+        lastRelaxLines.map(line => '<div>' + line + '</div>').join('');
+    }
+
+    function renderPaths() {
+      if (!pathsBoxEl) return;
+      if (locked.size < VERTS.length || pendingRelaxes.length > 0) {
+        pathsBoxEl.hidden = true;
+        pathsBoxEl.innerHTML = '';
+        return;
+      }
+      pathsBoxEl.hidden = false;
+      pathsBoxEl.innerHTML = '';
+      VERTS.forEach(v => {
+        if (v === 'a') return;
+        const pill = document.createElement('div');
+        pill.className = 'dijk-path-pill';
+        pill.textContent = reconstructPath(v).join(' → ') + ' (d=' + dist[v] + ')';
+        pathsBoxEl.appendChild(pill);
+      });
+    }
+
+    function renderDIYRelax(focusInput) {
+      if (!diyRelaxEl) return;
+      if (mode !== 'diy' || pendingRelaxes.length === 0) {
+        diyRelaxEl.hidden = true;
+        diyRelaxEl.innerHTML = '';
+        return;
+      }
+      diyRelaxEl.hidden = false;
+      diyRelaxEl.innerHTML = '';
+      const item = pendingRelaxes[0];
+      const oldTxt = item.oldD === Infinity ? '∞' : item.oldD;
+
+      const header = document.createElement('div');
+      header.style.color = 'var(--brass-bright)';
+      header.style.fontWeight = '700';
+      header.innerHTML = t(
+        'Relax Neighbor ' + item.v + ' via ' + item.u + ' → ' + item.v + ' (' + pendingRelaxes.length + ' left):',
+        'حدّث الجار ' + item.v + ' عبر ' + item.u + ' → ' + item.v + ' (باقي ' + pendingRelaxes.length + '):'
+      );
+
+      const row = document.createElement('div');
+      row.className = 'diy-inline-row';
+
+      const expr = document.createElement('span');
+      expr.innerHTML = 'd[' + item.u + '] + w(' + item.u + ',' + item.v + ') &lt; ' + oldTxt + ' ⇒ <strong>d[' + item.v + '] =</strong>';
+
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.className = 'diy-num-input';
+      inp.placeholder = '?';
+      inp.setAttribute('inputmode', 'numeric');
+      inp.setAttribute('autocomplete', 'off');
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitDIYRelax(inp);
+        }
+      });
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'diy-check-btn';
+      btn.textContent = t('Check d[' + item.v + ']', 'تحقق من d[' + item.v + ']');
+      btn.addEventListener('click', () => submitDIYRelax(inp));
+
+      row.appendChild(expr);
+      row.appendChild(inp);
+      row.appendChild(btn);
+      diyRelaxEl.appendChild(header);
+      diyRelaxEl.appendChild(row);
+
+      if (focusInput) {
+        setTimeout(() => inp.focus(), 0);
+      }
+    }
+
+    function submitDIYRelax(inputEl) {
+      if (!pendingRelaxes.length) return;
+      const item = pendingRelaxes[0];
+      const raw = inputEl.value.trim();
+      if (raw === '' || isNaN(Number(raw))) {
+        inputEl.classList.add('is-err');
+        setTimeout(() => inputEl.classList.remove('is-err'), 420);
+        setStatus(
+          'Enter the new relaxed distance for <code>d[' + item.v + ']</code>!',
+          'اكتب المسافة الجديدة للرأس <code>d[' + item.v + ']</code>!',
+          'err'
+        );
+        return;
+      }
+      const val = Number(raw);
+      if (val !== item.newD) {
+        inputEl.classList.add('is-err');
+        setTimeout(() => inputEl.classList.remove('is-err'), 450);
+        setStatus(
+          'Not quite! Compute <code>d[' + item.u + '] + w(' + item.u + ',' + item.v + ') = ' + dist[item.u] + ' + ' + item.w + '</code>.',
+          'مو هذا الرقم! احسب <code>d[' + item.u + '] + w(' + item.u + ',' + item.v + ') = ' + dist[item.u] + ' + ' + item.w + '</code>.',
+          'err'
+        );
+        return;
+      }
+
+      const oldTxt = item.oldD === Infinity ? '∞' : item.oldD;
+      dist[item.v] = item.newD;
+      par[item.v] = item.u;
+      relaxedEdges.add(item.u + '->' + item.v);
+      relaxedNodes.add(item.v);
+      lastRelaxLines.push('d[' + item.u + '] + w(' + item.u + ',' + item.v + ') = ' + dist[item.u] + ' + ' + item.w + ' = ' + item.newD + ' < ' + oldTxt + ' ⇒ d[' + item.v + '] = ' + item.newD + ' ✓');
+      pendingRelaxes.shift();
+
+      render(pendingRelaxes.length > 0);
+      if (pendingRelaxes.length > 0) {
+        const nextItem = pendingRelaxes[0];
+        setStatus(
+          'Correct! Updated <code>d[' + item.v + '] = ' + item.newD + '</code> (parent <code>' + item.u + '</code>). Now relax edge <code>' + nextItem.u + ' → ' + nextItem.v + '</code>!',
+          'صح عليك! حدّثنا <code>d[' + item.v + '] = ' + item.newD + '</code> (الأب <code>' + item.u + '</code>). الحين حدّث الضلع <code>' + nextItem.u + ' → ' + nextItem.v + '</code>!',
+          'ok'
+        );
+      } else if (locked.size === VERTS.length) {
+        const summary = VERTS.map(v => v + ':' + dist[v]).join(', ');
+        setStatus(
+          'All shortest paths locked! <code>' + summary + '</code>. Check the reconstructed shortest paths below!',
+          'كفو! قفّلنا كل أقصر المسارات: <code>' + summary + '</code>. شوف المسارات الكاملة تحت!',
+          'ok'
+        );
+      } else {
+        setStatus(
+          'Relaxation done for <code>' + item.u + '</code>! Now click the next minimum vertex from <code>Q</code>.',
+          'خلصنا تحديث جيران <code>' + item.u + '</code>! الحين اضغط على أقرب رأس جاي من <code>Q</code>.',
+          'ok'
+        );
+      }
+    }
+
     function renderSVG() {
       let html = '<defs><marker id="djArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#c9bfb0"/></marker>' +
         '<marker id="djArrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#5b9bd5"/></marker>' +
         '<marker id="djArrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#49b388"/></marker></defs>';
+
+      const activePendingKey = pendingRelaxes.length ? (pendingRelaxes[0].u + '->' + pendingRelaxes[0].v) : null;
 
       EDGES.forEach(e => {
         const p1 = POS[e.u], p2 = POS[e.v];
@@ -447,7 +628,7 @@
 
         const key = e.u + '->' + e.v;
         const isTreeEdge = par[e.v] === e.u && locked.has(e.v);
-        const isRel = relaxedEdges.has(key);
+        const isRel = relaxedEdges.has(key) || key === activePendingKey;
         let stroke = '#5a5046', sw = 2.2, mk = 'url(#djArr)';
         if (isRel) { stroke = '#5b9bd5'; sw = 3.6; mk = 'url(#djArrBlue)'; }
         else if (isTreeEdge) { stroke = '#49b388'; sw = 3.6; mk = 'url(#djArrGreen)'; }
@@ -467,13 +648,13 @@
       VERTS.forEach(v => {
         const p = POS[v];
         const isLocked = locked.has(v);
-        const isRel = relaxedNodes.has(v);
+        const isRel = relaxedNodes.has(v) || (pendingRelaxes.length && pendingRelaxes[0].v === v);
         let fill = '#25201c', stroke = '#c9bfb0';
         if (v === activeU) { fill = '#3b2e16'; stroke = '#d8a642'; }
         else if (isLocked) { fill = '#163b2d'; stroke = '#49b388'; }
         else if (isRel) { fill = '#1a354d'; stroke = '#5b9bd5'; }
 
-        const clickable = mode === 'diy' && !isLocked;
+        const clickable = mode === 'diy' && !isLocked && pendingRelaxes.length === 0;
         html += '<g class="dijk-node' + (clickable ? ' clickable' : '') + '" data-dj-v="' + v + '">';
         html += '<circle cx="' + p.x + '" cy="' + p.y + '" r="20" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.4"/>';
         html += '<text x="' + p.x + '" y="' + (p.y - 3) + '" text-anchor="middle" dominant-baseline="central" fill="#f4efe6" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="700">' + v + '</text>';
@@ -497,20 +678,24 @@
         const isLocked = locked.has(v);
         if (v === activeU) tr.className = 'is-cur';
         else if (isLocked) tr.className = 'is-locked';
-        else if (relaxedNodes.has(v)) tr.className = 'is-relaxed';
-        if (mode === 'diy' && !isLocked) {
+        else if (relaxedNodes.has(v) || (pendingRelaxes.length && pendingRelaxes[0].v === v)) tr.className = 'is-relaxed';
+        if (mode === 'diy' && !isLocked && pendingRelaxes.length === 0) {
           tr.classList.add('clickable');
           tr.addEventListener('click', () => handleDIYPick(v));
         }
-        const stateTxt = isLocked ? 'Locked ✓' : 'Fringe (Q)';
+        const stateTxt = isLocked ? 'V_T ✓' : 'Q';
         tr.innerHTML = '<td><strong>' + v + '</strong></td><td>' + (dist[v] === Infinity ? '∞' : dist[v]) + '</td><td>' + (par[v] || '—') + '</td><td>' + stateTxt + '</td>';
         tbodyEl.appendChild(tr);
       });
     }
 
-    function render() {
+    function render(focusRelax) {
       renderSVG();
+      renderSets();
       renderTable();
+      renderRelaxLog();
+      renderDIYRelax(Boolean(focusRelax));
+      renderPaths();
     }
 
     function lockAndRelax(u) {
@@ -518,18 +703,22 @@
       activeU = u;
       relaxedEdges.clear();
       relaxedNodes.clear();
+      lastRelaxLines = [];
 
       const updates = [];
       EDGES.filter(e => e.u === u).forEach(e => {
         if (locked.has(e.v)) return;
         const cand = dist[u] + e.w;
+        const oldD = dist[e.v] === Infinity ? '∞' : dist[e.v];
         if (cand < dist[e.v]) {
-          const oldD = dist[e.v] === Infinity ? '∞' : dist[e.v];
           dist[e.v] = cand;
           par[e.v] = u;
           relaxedEdges.add(u + '->' + e.v);
           relaxedNodes.add(e.v);
-          updates.push(e.v + ': ' + oldD + ' → ' + cand);
+          updates.push('d[' + u + ']+w(' + u + ',' + e.v + ')=' + cand + '<' + oldD + ' ⇒ d[' + e.v + ']=' + cand);
+          lastRelaxLines.push('d[' + u + '] + w(' + u + ',' + e.v + ') = ' + dist[u] + ' + ' + e.w + ' = ' + cand + ' < ' + oldD + ' ⇒ d[' + e.v + '] = ' + cand + ' ✓');
+        } else {
+          lastRelaxLines.push('d[' + u + '] + w(' + u + ',' + e.v + ') = ' + dist[u] + ' + ' + e.w + ' = ' + cand + ' ≥ ' + oldD + ' (no change)');
         }
       });
 
@@ -544,8 +733,8 @@
         );
       } else if (updates.length) {
         setStatus(
-          'Locked min vertex <code>' + u + '</code> (d=' + dist[u] + ') and relaxed: <strong><code>' + updates.join(', ') + '</code></strong>.',
-          'قفّلنا أقرب رأس <code>' + u + '</code> (مسافة ' + dist[u] + ') وحدّثنا جيرانه: <strong><code>' + updates.join(', ') + '</code></strong>.',
+          'Locked min vertex <code>' + u + '</code> (d=' + dist[u] + ') and relaxed: <strong><code>' + updates.join(' ; ') + '</code></strong>.',
+          'قفّلنا أقرب رأس <code>' + u + '</code> (مسافة ' + dist[u] + ') وحدّثنا: <strong><code>' + updates.join(' ; ') + '</code></strong>.',
           'ok'
         );
       } else {
@@ -563,11 +752,57 @@
     }
 
     function handleDIYPick(v) {
+      if (pendingRelaxes.length > 0) {
+        setStatus(
+          'Finish entering the relaxed distance for <code>d[' + pendingRelaxes[0].v + ']</code> first!',
+          'كمّل إدخال المسافة الجديدة لـ <code>d[' + pendingRelaxes[0].v + ']</code> أول!',
+          'err'
+        );
+        return;
+      }
       if (locked.has(v)) return;
       const expected = getNextMinVertex();
       if (!expected) return;
       if (dist[v] === dist[expected]) {
-        lockAndRelax(v);
+        locked.add(v);
+        activeU = v;
+        relaxedEdges.clear();
+        relaxedNodes.clear();
+        lastRelaxLines = [];
+        pendingRelaxes = [];
+
+        EDGES.filter(e => e.u === v).forEach(e => {
+          if (locked.has(e.v)) return;
+          const cand = dist[v] + e.w;
+          if (cand < dist[e.v]) {
+            pendingRelaxes.push({ u: v, v: e.v, w: e.w, oldD: dist[e.v], newD: cand });
+          } else {
+            lastRelaxLines.push('d[' + v + '] + w(' + v + ',' + e.v + ') = ' + dist[v] + ' + ' + e.w + ' = ' + cand + ' ≥ ' + dist[e.v] + ' (no change)');
+          }
+        });
+
+        render(pendingRelaxes.length > 0);
+        if (pendingRelaxes.length > 0) {
+          const first = pendingRelaxes[0];
+          setStatus(
+            'Locked min vertex <code>' + v + '</code> (d=' + dist[v] + ')! Edge <code>' + v + ' → ' + first.v + '</code> improves <code>d[' + first.v + ']</code> — enter the new value below!',
+            'قفّلنا أقرب رأس <code>' + v + '</code> (مسافة ' + dist[v] + ')! الضلع <code>' + v + ' → ' + first.v + '</code> يحسّن <code>d[' + first.v + ']</code> — اكتب القيمة الجديدة تحت!',
+            'ok'
+          );
+        } else if (locked.size === VERTS.length) {
+          const summary = VERTS.map(x => x + ':' + dist[x]).join(', ');
+          setStatus(
+            'Locked final vertex <code>' + v + '</code>! All shortest paths from <code>a</code> are complete: <code>' + summary + '</code>.',
+            'قفّلنا آخر رأس <code>' + v + '</code>! اكتملت كل أقصر المسارات من <code>a</code>: <code>' + summary + '</code>.',
+            'ok'
+          );
+        } else {
+          setStatus(
+            'Locked min vertex <code>' + v + '</code> (d=' + dist[v] + '). No neighbor improved — pick the next minimum vertex from <code>Q</code>!',
+            'قفّلنا أقرب رأس <code>' + v + '</code> (مسافة ' + dist[v] + '). ما في جار تحسّن — اختار أقرب رأس جاي من <code>Q</code>!',
+            'ok'
+          );
+        }
       } else {
         setStatus(
           'Not the minimum! Vertex <code>' + v + '</code> has <code>d[' + v + '] = ' + (dist[v] === Infinity ? '∞' : dist[v]) + '</code>, but unvisited vertex <code>' + expected + '</code> has smaller <code>d[' + expected + '] = ' + dist[expected] + '</code>. Click <code>' + expected + '</code>!',
@@ -585,6 +820,8 @@
       activeU = null;
       relaxedEdges.clear();
       relaxedNodes.clear();
+      pendingRelaxes = [];
+      lastRelaxLines = [];
       render();
       btnStep.disabled = mode === 'diy';
       btnPlay.disabled = mode === 'diy';
@@ -595,8 +832,8 @@
         );
       } else {
         setStatus(
-          'Do It Yourself Mode: Click the unvisited vertex with the smallest <code>d[v]</code> (start with source <code>a</code>!) on the graph or table.',
-          'وضع التجربة بيدك: اضغط على الرأس غير المقفل اللي مسافته <code>d[v]</code> هي الأصغر (ابدأ بالمصدر <code>a</code>!) بالرسم أو بالجدول.'
+          'Do It Yourself Mode: Click the unvisited vertex with the smallest <code>d[v]</code> in <code>Q</code> (start with <code>a</code>!), then enter each relaxed distance!',
+          'وضع التجربة بيدك: اضغط على الرأس اللي مسافته أصغر داخل <code>Q</code> (ابدأ بـ <code>a</code>!)، وبعدها اكتب المسافات المحدّثة!'
         );
       }
     }
@@ -644,6 +881,7 @@
 
     const forestEl = document.getElementById('hf-forest');
     const svgEl = document.getElementById('hf-svg');
+    const diyExamEl = document.getElementById('hf-diy-exam');
     const codesEl = document.getElementById('hf-codes');
     const cntLbl = document.getElementById('hf-count-lbl');
     const statusEl = document.getElementById('hf-status');
@@ -661,6 +899,11 @@
     let lastMergedId = null;
     let mergeCounter = 0;
     let playTimer = null;
+    let diyExamActive = false;
+    let diyTargetSym = null;
+    let diyCodePassed = false;
+    let diyAvgPassed = false;
+    let diyRevealCodes = false;
 
     const fmtW = w => w.toFixed(2);
 
@@ -672,6 +915,7 @@
     }
     window.addEventListener('workshop:lang', () => {
       if (statusEl.dataset.en) statusEl.innerHTML = t(statusEl.dataset.en, statusEl.dataset.ar);
+      renderDIYExam();
     });
 
     function cloneInitial() {
@@ -750,6 +994,7 @@
     function renderCodes() {
       codesEl.innerHTML = '';
       if (forest.length !== 1) return;
+      if (mode === 'diy' && !diyRevealCodes) return;
       const map = {};
       extractCodes(forest[0], '', map);
       let avg = 0;
@@ -766,8 +1011,155 @@
       avgPill.className = 'huff-code-pill';
       avgPill.style.borderColor = '#d8a642';
       avgPill.style.background = 'rgba(216,166,66,0.18)';
-      avgPill.textContent = 'Avg = ' + avg.toFixed(2) + ' bits/char (' + saved + '% saved)';
+      avgPill.textContent = 'Avg L = ' + avg.toFixed(2) + ' bits/char (' + saved + '% saved)';
       codesEl.appendChild(avgPill);
+    }
+
+    function renderDIYExam() {
+      if (!diyExamEl) return;
+      if (mode !== 'diy' || !diyExamActive || forest.length !== 1) {
+        diyExamEl.hidden = true;
+        diyExamEl.innerHTML = '';
+        return;
+      }
+      diyExamEl.hidden = false;
+      diyExamEl.innerHTML = '';
+
+      const map = {};
+      extractCodes(forest[0], '', map);
+      let expectedAvg = 0;
+      INITIAL.forEach(item => { expectedAvg += item.w * map[item.label].length; });
+      const expectedCode = map[diyTargetSym];
+
+      const head = document.createElement('div');
+      head.style.color = 'var(--brass-bright)';
+      head.style.fontWeight = '700';
+      head.textContent = t(
+        'Phase 2 · Final Exam Check (Read 0 = left, 1 = right from the tree above)',
+        'المرحلة 2 · اختبار الفاينل (اقرأ 0 يسار و 1 يمين من الشجرة فوق)'
+      );
+      diyExamEl.appendChild(head);
+
+      // Check 1: Binary codeword for target symbol
+      const row1 = document.createElement('div');
+      row1.className = 'diy-inline-row';
+      const lbl1 = document.createElement('span');
+      lbl1.innerHTML = t(
+        '1) Codeword for <strong>' + diyTargetSym + '</strong>:',
+        '1) كود الرمز <strong>' + diyTargetSym + '</strong>:'
+      );
+      const inpCode = document.createElement('input');
+      inpCode.type = 'text';
+      inpCode.className = 'diy-num-input' + (diyCodePassed ? ' is-ok' : '');
+      inpCode.placeholder = '?';
+      inpCode.setAttribute('autocomplete', 'off');
+      if (diyCodePassed) {
+        inpCode.value = expectedCode;
+        inpCode.disabled = true;
+      }
+      const btnCode = document.createElement('button');
+      btnCode.type = 'button';
+      btnCode.className = 'diy-check-btn';
+      btnCode.textContent = diyCodePassed ? t('Verified ✓', 'صح ✓') : t('Check Code', 'تحقق');
+      btnCode.disabled = diyCodePassed;
+
+      function verifyCode() {
+        const raw = inpCode.value.trim();
+        if (raw === expectedCode) {
+          diyCodePassed = true;
+          if (diyAvgPassed) diyRevealCodes = true;
+          render();
+          setStatus(
+            'Correct! Codeword for <code>' + diyTargetSym + '</code> is <code>' + expectedCode + '</code>!' + (diyAvgPassed ? ' Full code table unlocked below.' : ' Now try computing average bits <code>L = Σ pᵢ · lenᵢ</code> (or reveal all codes).'),
+            'كفو عليك! كود الرمز <code>' + diyTargetSym + '</code> هو <code>' + expectedCode + '</code>!' + (diyAvgPassed ? ' انفتح جدول الأكواد بالكامل تحت.' : ' الحين جرب تحسب المتوسط <code>L = Σ pᵢ · lenᵢ</code> (أو أظهر كل الأكواد).'),
+            'ok'
+          );
+        } else {
+          inpCode.classList.add('is-err');
+          setTimeout(() => inpCode.classList.remove('is-err'), 450);
+          setStatus(
+            'Not quite! Trace from the root down to leaf <code>' + diyTargetSym + '</code>: take <code>0</code> for every left branch and <code>1</code> for every right branch.',
+            'مو هذا الكود! امشِ من الجذر لين ورقة <code>' + diyTargetSym + '</code>: كل فرع يسار <code>0</code> وكل فرع يمين <code>1</code>.',
+            'err'
+          );
+        }
+      }
+      btnCode.addEventListener('click', verifyCode);
+      inpCode.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); verifyCode(); } });
+      row1.appendChild(lbl1);
+      row1.appendChild(inpCode);
+      row1.appendChild(btnCode);
+      diyExamEl.appendChild(row1);
+
+      // Check 2: Average bits per symbol L = Σ p_i * len_i
+      const row2 = document.createElement('div');
+      row2.className = 'diy-inline-row';
+      const lbl2 = document.createElement('span');
+      lbl2.innerHTML = t(
+        '2) Avg bits <strong>L = Σ pᵢ · lenᵢ</strong>:',
+        '2) متوسط البتات <strong>L = Σ pᵢ · lenᵢ</strong>:'
+      );
+      const inpAvg = document.createElement('input');
+      inpAvg.type = 'number';
+      inpAvg.step = '0.01';
+      inpAvg.className = 'diy-num-input' + (diyAvgPassed ? ' is-ok' : '');
+      inpAvg.placeholder = '?';
+      inpAvg.setAttribute('autocomplete', 'off');
+      if (diyAvgPassed) {
+        inpAvg.value = expectedAvg.toFixed(2);
+        inpAvg.disabled = true;
+      }
+      const btnAvg = document.createElement('button');
+      btnAvg.type = 'button';
+      btnAvg.className = 'diy-check-btn';
+      btnAvg.textContent = diyAvgPassed ? t('Verified ✓', 'صح ✓') : t('Check L', 'تحقق');
+      btnAvg.disabled = diyAvgPassed;
+
+      function verifyAvg() {
+        const raw = inpAvg.value.trim();
+        const val = parseFloat(raw);
+        if (raw === '' || isNaN(val)) {
+          inpAvg.classList.add('is-err');
+          setTimeout(() => inpAvg.classList.remove('is-err'), 420);
+          return;
+        }
+        if (Math.abs(val - expectedAvg) <= 0.006) {
+          diyAvgPassed = true;
+          if (diyCodePassed) diyRevealCodes = true;
+          render();
+          setStatus(
+            'Spot on! Expected length <code>L = ' + expectedAvg.toFixed(2) + '</code> bits/symbol!' + (diyCodePassed ? ' Full code table unlocked below.' : ' You can also verify the codeword for <code>' + diyTargetSym + '</code> above (or reveal all codes).'),
+            'ممتاز! متوسط البتات <code>L = ' + expectedAvg.toFixed(2) + '</code> بت لكل رمز!' + (diyCodePassed ? ' انفتح جدول الأكواد بالكامل تحت.' : ' تقدر بعد تتحقق من كود <code>' + diyTargetSym + '</code> فوق (أو تظهر كل الأكواد).'),
+            'ok'
+          );
+        } else {
+          inpAvg.classList.add('is-err');
+          setTimeout(() => inpAvg.classList.remove('is-err'), 450);
+          setStatus(
+            'Not quite! Multiply each leaf probability <code>pᵢ</code> by its tree depth <code>lenᵢ</code> and sum them all up (2 decimal places).',
+            'جرب مرة ثانية! اضرب احتمالية كل ورقة <code>pᵢ</code> في عمقها بالشجرة <code>lenᵢ</code> واجمعهم كلهم (رقمين بعد الفاصلة).',
+            'err'
+          );
+        }
+      }
+      btnAvg.addEventListener('click', verifyAvg);
+      inpAvg.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); verifyAvg(); } });
+      row2.appendChild(lbl2);
+      row2.appendChild(inpAvg);
+      row2.appendChild(btnAvg);
+
+      if ((diyCodePassed || diyAvgPassed) && !diyRevealCodes) {
+        const btnRev = document.createElement('button');
+        btnRev.type = 'button';
+        btnRev.className = 'diy-check-btn is-ghost';
+        btnRev.textContent = t('Reveal Full Table', 'أظهر كل الأكواد');
+        btnRev.addEventListener('click', () => {
+          diyRevealCodes = true;
+          render();
+        });
+        row2.appendChild(btnRev);
+      }
+      diyExamEl.appendChild(row2);
     }
 
     function renderForest() {
@@ -791,6 +1183,7 @@
     function render() {
       renderForest();
       renderTree();
+      renderDIYExam();
       renderCodes();
     }
 
@@ -811,7 +1204,6 @@
       forest.push(merged);
       lastMergedId = merged.id;
       selectedIds = [];
-      render();
 
       if (forest.length === 1) {
         clearInterval(playTimer); playTimer = null;
@@ -820,12 +1212,33 @@
         let avg = 0;
         INITIAL.forEach(item => { avg += item.w * map[item.label].length; });
         const saved = Math.round(((3 - avg) / 3) * 100);
-        setStatus(
-          'Merged <code>' + left.label + ' (' + fmtW(left.w) + ')</code> + <code>' + right.label + ' (' + fmtW(right.w) + ')</code> = <strong>1.00</strong>! Full prefix-free Huffman Tree built — expected length <code>' + avg.toFixed(2) + '</code> bits/char (' + saved + '% smaller than 3-bit fixed length).',
-          'دمجنا <code>' + left.label + ' (' + fmtW(left.w) + ')</code> + <code>' + right.label + ' (' + fmtW(right.w) + ')</code> = <strong>1.00</strong>! اكتملت شجرة <bdi dir="ltr">Huffman</bdi> بمتوسط <code>' + avg.toFixed(2) + '</code> بت للحرف (توفير ' + saved + '%).',
-          'ok'
-        );
+
+        if (mode === 'diy') {
+          diyExamActive = true;
+          diyCodePassed = false;
+          diyAvgPassed = false;
+          diyRevealCodes = false;
+          // Pick a deeper leaf symbol (highest codeword length) for a real exam check
+          const sortedSyms = INITIAL.slice().sort((x, y) => map[y.label].length - map[x.label].length);
+          diyTargetSym = sortedSyms[0].label;
+          render();
+          setStatus(
+            'Tree complete (root = <strong>1.00</strong>)! <strong>Phase 2 Exam Check:</strong> Enter the binary codeword for <code>' + diyTargetSym + '</code> and/or the average length <code>L = Σ pᵢ · lenᵢ</code> below!',
+            'اكتملت الشجرة (الجذر = <strong>1.00</strong>)! <strong>المرحلة 2 (اختبار الفاينل):</strong> اكتب الكود الثنائي للرمز <code>' + diyTargetSym + '</code> أو متوسط البتات <code>L = Σ pᵢ · lenᵢ</code> تحت!',
+            'ok'
+          );
+        } else {
+          diyExamActive = false;
+          diyRevealCodes = true;
+          render();
+          setStatus(
+            'Merged <code>' + left.label + ' (' + fmtW(left.w) + ')</code> + <code>' + right.label + ' (' + fmtW(right.w) + ')</code> = <strong>1.00</strong>! Full prefix-free Huffman Tree built — expected length <code>' + avg.toFixed(2) + '</code> bits/char (' + saved + '% smaller than 3-bit fixed length).',
+            'دمجنا <code>' + left.label + ' (' + fmtW(left.w) + ')</code> + <code>' + right.label + ' (' + fmtW(right.w) + ')</code> = <strong>1.00</strong>! اكتملت شجرة <bdi dir="ltr">Huffman</bdi> بمتوسط <code>' + avg.toFixed(2) + '</code> بت للحرف (توفير ' + saved + '%).',
+            'ok'
+          );
+        }
       } else {
+        render();
         setStatus(
           'Merged two smallest: <code>' + left.label + ' (' + fmtW(left.w) + ')</code> + <code>' + right.label + ' (' + fmtW(right.w) + ')</code> → parent <code>' + fmtW(merged.w) + '</code>. <strong>' + forest.length + '</strong> trees remaining.',
           'دمجنا أصغر اثنين: <code>' + left.label + ' (' + fmtW(left.w) + ')</code> + <code>' + right.label + ' (' + fmtW(right.w) + ')</code> ← عقدة جديدة بوزن <code>' + fmtW(merged.w) + '</code>. باقي <strong>' + forest.length + '</strong> أشجار.',
@@ -882,6 +1295,11 @@
       selectedIds = [];
       lastMergedId = null;
       mergeCounter = 0;
+      diyExamActive = false;
+      diyTargetSym = null;
+      diyCodePassed = false;
+      diyAvgPassed = false;
+      diyRevealCodes = false;
       render();
       btnStep.disabled = mode === 'diy';
       btnPlay.disabled = mode === 'diy';
