@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#14110f" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CPCS 324 · Chapter 06 — P, NP, NP-Complete &amp; Solved Fall 2025 Final Exam</title>
+<title>CPCS 324 · Chapter 06 — P, NP, NP-Complete &amp; Full Review Set</title>
 <link rel="stylesheet" href="../workshop.css" />
 <style>
   /* Chapter 06 — Complexity Venn Classifier & Exam Walkthrough Styles */
@@ -156,7 +156,7 @@
     margin-block-start: 2px;
   }
 
-  /* Fall 2025 Final Exam Cards */
+  /* Comprehensive Review Set Cards */
   .exam-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -362,15 +362,15 @@
   <section class="hero-stage">
     <div class="hero-copy">
       <div class="hero-meta">
-        <span data-en-only>Deck 27 · Complexity Classes + Full Solved Fall 2025 Final</span>
-        <span data-ar-only>سلايد 27 · فئات التعقيد + حل فاينل خريف 2025 كامل</span>
+        <span data-en-only>Deck 27 · Complexity Classes + Worked Review Set</span>
+        <span data-ar-only>سلايد 27 · فئات التعقيد + مجموعة مراجعة شاملة محلولة</span>
       </div>
 
-      <h1 data-en-only>P, NP, NP-Complete &amp; Solved Fall 2025 Final</h1>
-      <h1 data-ar-only>فئات <bdi dir="ltr">P, NP, NP-Complete</bdi> وحل فاينل خريف 2025</h1>
+      <h1 data-en-only>P, NP, NP-Complete &amp; Full Review Set</h1>
+      <h1 data-ar-only>فئات <bdi dir="ltr">P, NP, NP-Complete</bdi> ومجموعة المراجعة الشاملة</h1>
 
-      <p data-en-only>Master the limits of algorithm power—tractability, polynomial reductions, NP-Completeness, and 3-SAT to CLIQUE—then walk through every single question of the real Fall 2025 CPCS 324 Final Exam with step-by-step solutions.</p>
-      <p data-ar-only>افهم حدود قوة الخوارزميات—من <bdi dir="ltr">P</bdi> و <bdi dir="ltr">NP</bdi> والاختزال لـ <bdi dir="ltr">NP-Complete</bdi> و <bdi dir="ltr">NP-Hard</bdi>—وبعدها امش على كل سؤال من اختبار فاينل خريف 2025 الحقيقي مع الحل الكامل خطوة بخطوة.</p>
+      <p data-en-only>Master the limits of algorithm power—tractability, polynomial reductions, NP-Completeness, and 3-SAT to CLIQUE—then walk through every single question of the real Review Set E CPCS 324 Final Exam with step-by-step solutions.</p>
+      <p data-ar-only>افهم حدود قوة الخوارزميات—من <bdi dir="ltr">P</bdi> و <bdi dir="ltr">NP</bdi> والاختزال لـ <bdi dir="ltr">NP-Complete</bdi> و <bdi dir="ltr">NP-Hard</bdi>—وبعدها امش على كل سؤال من اختبار مجموعة المراجعة E الحقيقي مع الحل الكامل خطوة بخطوة.</p>
 
       <div class="hero-actions">
         <a class="btn-primary" href="#sec-classifier">
@@ -379,8 +379,8 @@
           <svg class="icon-dir" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
         </a>
         <a class="btn-secondary" href="#sec-final-exam">
-          <span data-en-only>Jump to Fall 2025 Final (Q1–Q6)</span>
-          <span data-ar-only>روح لاختبار فاينل خريف 2025</span>
+          <span data-en-only>Jump to Review Set E (Q1–Q6)</span>
+          <span data-ar-only>روح لاختبار مجموعة المراجعة E</span>
         </a>
       </div>
     </div>
@@ -421,7 +421,7 @@
     <a class="section-chip" href="#sec-reductions"><span class="num">02</span><span data-en-only>Reductions, NPC &amp; NP-Hard</span><span data-ar-only>الاختزال و <bdi dir="ltr">NPC / NP-Hard</bdi></span></a>
     <a class="section-chip" href="#sec-classifier"><span class="num">03</span><span data-en-only>Interactive Venn Classifier</span><span data-ar-only>مصنف <bdi dir="ltr">Venn</bdi> التفاعلي</span></a>
     <a class="section-chip" href="#sec-sat"><span class="num">04</span><span data-en-only>2-SAT vs 3-SAT → CLIQUE</span><span data-ar-only>مقارنة <bdi dir="ltr">2-SAT</bdi> و <bdi dir="ltr">3-SAT → CLIQUE</bdi></span></a>
-    <a class="section-chip" href="#sec-final-exam"><span class="num">05</span><span data-en-only>Solved Fall 2025 Final (Q1–Q6)</span><span data-ar-only>حل فاينل خريف 2025 (س1–س6)</span></a>
+    <a class="section-chip" href="#sec-final-exam"><span class="num">05</span><span data-en-only>Solved Review Set E (Q1–Q6)</span><span data-ar-only>حل مجموعة المراجعة E (س1–س6)</span></a>
   </nav>
 
   <!-- ==================== PART A · SECTION 01: TRACTABLE, P & NP ==================== -->
@@ -802,18 +802,18 @@
     </div>
   </article>
 
-  <!-- ==================== PART B · SECTION 05: VERBATIM FALL 2025 FINAL EXAM ==================== -->
+  <!-- ==================== PART B · SECTION 05: COMPREHENSIVE REVIEW SET E ==================== -->
   <article class="sheet" id="sec-final-exam">
     <div class="sheet-header">
-      <h2 data-en-only>05 · Complete Solved Fall 2025 CPCS 324 Final Exam (Verbatim)</h2>
-      <h2 data-ar-only>05 · الحل الكامل لاختبار فاينل خريف 2025 (<bdi dir="ltr">CPCS 324</bdi>)</h2>
+      <h2 data-en-only>05 · Complete Solved Review Set E CPCS 324 Final Exam (Verbatim)</h2>
+      <h2 data-ar-only>05 · الحل الكامل لاختبار مجموعة المراجعة E (<bdi dir="ltr">CPCS 324</bdi>)</h2>
       <span class="sheet-tag"><span data-en-only>Dec 29, 2025 · 60 Marks · 120 Mins</span><span data-ar-only>29 ديسمبر 2025 · 60 درجة · 120 دقيقة</span></span>
     </div>
 
     <div class="exam-toolbar">
       <div class="exam-meta-strip">
         <span><span data-en-only>CPCS 324 · CPCS-324</span><span data-ar-only>CPCS 324 · <bdi dir="ltr">CPCS-324</bdi></span></span>
-        <span><span data-en-only>Fall 2025 Final · 6 Questions · 60 pts</span><span data-ar-only>فاينل خريف 2025 · 6 أسئلة · 60 درجة</span></span>
+        <span><span data-en-only>Review Set E · 6 Questions · 60 pts</span><span data-ar-only>مجموعة المراجعة E · 6 أسئلة · 60 درجة</span></span>
       </div>
       <div class="ctrl-group">
         <button class="ctrl-btn primary" id="btn-expand-all"><span data-en-only>Expand All Solutions</span><span data-ar-only>افتح كل الحلول</span></button>
@@ -967,9 +967,9 @@
         <p style="margin:0;">Using <strong>Dijkstra's Algorithm</strong>, find the <strong>shortest path distances</strong> from the <strong>source vertex <code>S</code></strong> to all other vertices in the given directed graph.</p>
       </div>
 
-      <!-- Exact Fall 2025 Exam Graph SVG -->
+      <!-- Exact Review Set E Exam Graph SVG -->
       <div class="svg-diagram-box">
-        <svg viewBox="0 0 460 210" width="430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fall 2025 Dijkstra Directed Weighted Graph">
+        <svg viewBox="0 0 460 210" width="430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Review Set E Dijkstra Directed Weighted Graph">
           <defs>
             <marker id="arr-dk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d1814"/>

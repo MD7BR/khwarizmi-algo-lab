@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="theme-color" content="#14110f" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CPCS 324 · أرشيف التمارين التطبيقية السابقة المحلولة | Comprehensive Practice Bank (2020–2023 &amp; Pool)</title>
+<link rel="stylesheet" href="../workshop.css" />
+<style>
+  /* Practice Bank Archive Extensions (Built on Workshop Design Tokens) */
+  .archive-toolbar {
+    position: sticky;
+    inset-block-start: 62px;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(27, 23, 20, 0.96);
+    backdrop-filter: blur(8px);
+    color: var(--chalk-primary);
+    border: 1px solid var(--walnut-line);
+    border-radius: var(--r-panel);
+    padding: 12px 18px;
+    margin-block-end: 20px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  }
+  .archive-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .filter-pill {
+    cursor: pointer;
+    background: var(--walnut-800);
+    color: var(--chalk-secondary);
+    border: 1px solid var(--walnut-line);
+    border-radius: var(--r-ctrl);
+    padding: 5px 11px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+  .filter-pill:hover {
+    border-color: var(--brass-bright);
+    color: var(--chalk-primary);
+  }
+  .filter-pill.is-active {
+    background: var(--chalk-primary);
+    color: var(--walnut-950);
+    border-color: var(--chalk-primary);
+  }
+
+  .exam-q-card {
+    background: #fbf8f2;
+    border: 1px solid var(--paper-line);
+    border-radius: var(--r-panel);
+    padding: 20px 22px;
+    margin-block-end: 18px;
+  }
+  .exam-q-card[hidden] {
+    display: none !important;
+  }
+  .exam-q-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-block-end: 10px;
+    margin-block-end: 12px;
+    border-block-end: 1px solid var(--paper-line);
+  }
+  .exam-q-head h3 {
+    margin: 0;
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+  .q-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge-source {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--brass);
+    background: var(--brass-soft);
+    border: 1px solid rgba(181, 128, 30, 0.32);
+    padding: 3px 9px;
+    border-radius: 5px;
+  }
+  .badge-topic {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--lapis);
+    background: var(--lapis-soft);
+    padding: 3px 9px;
+    border-radius: 5px;
+  }
+  .badge-pts {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--verdigris);
+    background: var(--verdigris-soft);
+    padding: 3px 9px;
+    border-radius: 5px;
+  }
+
+  .exam-verbatim {
+    background: var(--paper-100);
+    border-inline-start: 3px solid var(--ink-muted);
+    border-radius: var(--r-ctrl);
+    padding: 12px 16px;
+    margin-block-end: 12px;
+    font-size: 0.93rem;
+    color: var(--ink-primary);
+  }
+  .exam-verbatim pre {
+    margin: 8px 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    overflow-x: auto;
+    direction: ltr;
+    background: var(--walnut-900);
+    color: var(--chalk-primary);
+    padding: 10px 14px;
+    border-radius: var(--r-tile);
+    line-height: 1.55;
+  }
+  .exam-sol {
+    margin-block-start: 12px;
+  }
+  .exam-sol-body {
+    margin-block-start: 12px;
+    color: var(--ink-primary);
+    font-size: 0.92rem;
+  }
+  .ans-pill {
+    display: inline-block;
+    margin-block: 3px;
+    padding: 2px 9px;
+    border-radius: 5px;
+    background: var(--verdigris-soft);
+    color: var(--verdigris);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .code-block {
+    direction: ltr;
+    background: var(--walnut-900);
+    color: var(--chalk-primary);
+    border: 1px solid var(--walnut-line);
+    border-radius: var(--r-ctrl);
+    padding: 12px 14px;
+    font-family: var(--font-mono);
+    font-size: 0.83rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin-block: 8px 12px;
+  }
+
+  /* Native HTML5 MathML Textbook Typography */
+  math {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', 'Times New Roman', serif;
+    font-size: 1.05em;
+  }
+  math[display="block"] {
+    display: block;
+    margin: 10px auto;
+    padding: 9px 14px;
+    overflow-x: auto;
+    text-align: center;
+    background: rgba(20, 17, 15, 0.045);
+    border: 1px solid var(--paper-line);
+    border-radius: var(--r-tile);
+  }
+
+  .svg-diagram-box {
+    direction: ltr;
+    background: #ffffff;
+    border: 1px solid var(--paper-line);
+    border-radius: var(--r-ctrl);
+    padding: 12px;
+    margin-block: 10px 14px;
+    overflow-x: auto;
+  }
+  .svg-diagram-box svg {
+    display: block;
+    margin-inline: auto;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .crossref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-block-start: 12px;
+  }
+  .crossref-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    text-decoration: none;
+    background: var(--walnut-900);
+    color: var(--chalk-primary);
+    border: 1px solid var(--walnut-line);
+    border-radius: var(--r-panel);
+    padding: 18px 20px;
+    transition: border-color 160ms ease, transform 140ms ease;
+  }
+  .crossref-card:hover {
+    border-color: var(--brass-bright);
+    transform: translateY(-2px);
+  }
+  .crossref-card h3 {
+    margin: 0 0 6px;
+    font-size: 1.02rem;
+    color: var(--brass-bright);
+  }
+  .crossref-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--chalk-secondary);
+  }
+  .crossref-cta {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--chalk-primary);
+  }
+  .mono-ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: var(--font-mono);
+  }
+</style>
+</head>
+<body>
+
+<div id="floating-tip" hidden></div>
+
+<!-- QUIET WORKBENCH NAVIGATION -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">A2</span>
+    <span data-en-only>CPCS 324 · Algorithms Workshop</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 324</bdi> · ورشة الخوارزميات</span>
+  </div>
+
+  <nav class="topbar-links" aria-label="Course navigation">
+    <a class="nav-link" href="../index.html"><span data-en-only>Course Map</span><span data-ar-only>خريطة المقرر</span></a>
+    <a class="nav-link" href="ch00-algorithm-analysis.html"><span data-en-only>00 · Analysis</span><span data-ar-only>00 · تحليل الخوارزميات</span></a>
+    <a class="nav-link" href="ch01-time-space-tradeoffs.html"><span data-en-only>01 · Trade-Offs</span><span data-ar-only>01 · الوقت والمساحة</span></a>
+    <a class="nav-link" href="ch02-dynamic-programming.html"><span data-en-only>02 · DP</span><span data-ar-only>02 · البرمجة الديناميكية</span></a>
+    <a class="nav-link" href="ch03-greedy.html"><span data-en-only>03 · Greedy</span><span data-ar-only>03 · الخوارزميات الجشعة</span></a>
+    <a class="nav-link" href="ch04-iterative-improvement.html"><span data-en-only>04 · Iterative</span><span data-ar-only>04 · التحسين التكراري</span></a>
+    <a class="nav-link" href="ch05-backtracking-bnb.html"><span data-en-only>05 · Backtracking &amp; B&amp;B</span><span data-ar-only>05 · التراجع والتحديد</span></a>
+    <a class="nav-link" href="ch06-p-np-final-exam.html"><span data-en-only>06 · P/NP &amp; Final</span><span data-ar-only>06 · <bdi dir="ltr">P</bdi> و <bdi dir="ltr">NP</bdi> والفاينل</span></a>
+    <a class="nav-link" href="exam-simulator.html"><span data-en-only>Exam Simulator</span><span data-ar-only>محاكي الفاينل</span></a>
+    <a class="nav-link active" href="practice-bank.html"><span data-en-only>Practice Bank Archive</span><span data-ar-only>أرشيف التمارين التطبيقية السابقة</span></a>
+  </nav>
+
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+
+  <!-- ASYMMETRIC HERO SCENE -->
+  <section class="hero-stage">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span data-en-only>100% In-Scope Verified · 15 Real KAU Worked Problems (2020–2023 + Concept Drills)</span>
+        <span data-ar-only>مصفى 100% على المنهج المطلوب · 15 مسألة تطبيقية محلولة (المجموعات A–D وتمارين المفاهيم)</span>
+      </div>
+
+      <h1 data-en-only>Comprehensive Practice Bank (2020–2023 &amp; Concept Drills)</h1>
+      <h1 data-ar-only>أرشيف التمارين التطبيقية السابقة المحلولة (2020–2023 وتمارين المفاهيم)</h1>
+
+      <p data-en-only>Every high-yield, strictly in-scope problem mined from real KAU CPCS 324 Final Exams (Problem Set A, Problem Set B, Problem Set C, Problem Set D) and the Concept Drill Bank—cleaned of all excluded topics and paired with verified step-by-step model solutions.</p>
+      <p data-ar-only>جمعنا لك هنا أقوى المسائل التطبيقية لمقرر الخوارزميات (مجموعة A، مجموعة B، مجموعة C، والمجموعة D وتمارين المفاهيم) بعد ما صفيناها 100% وشلنا كل المواضيع غير المشمولة، مع الحل النموذجي خطوة بخطوة.</p>
+
+      <div class="hero-actions">
+        <a class="btn-primary" href="#sec-analysis">
+          <span data-en-only>Start Drilling Practice Bank</span>
+          <span data-ar-only>ابدأ مراجعة التمارين التطبيقية</span>
+          <svg class="icon-dir" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </a>
+        <a class="btn-secondary" href="ch06-p-np-final-exam.html#sec-final-exam">
+          <span data-en-only>Review Set E (Ch 06)</span>
+          <span data-ar-only>مجموعة المراجعة E (فصل 06)</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Custom Brass Archive Ledger SVG (Zero Text) -->
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="brassArch" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e8c36a"/>
+            <stop offset="55%" stop-color="#b5801e"/>
+            <stop offset="100%" stop-color="#6b4a11"/>
+          </linearGradient>
+        </defs>
+        <rect x="76" y="42" width="268" height="256" rx="18" fill="#181411" stroke="url(#brassArch)" stroke-width="5"/>
+        <rect x="92" y="58" width="236" height="224" rx="12" fill="none" stroke="#d8a642" stroke-width="1" stroke-dasharray="4 5" opacity="0.55"/>
+        <!-- Layered Exam Sheets -->
+        <rect x="114" y="84" width="192" height="36" rx="7" fill="rgba(73,179,136,0.16)" stroke="#49b388" stroke-width="1.8"/>
+        <rect x="114" y="132" width="192" height="36" rx="7" fill="rgba(91,155,213,0.16)" stroke="#5b9bd5" stroke-width="1.8"/>
+        <rect x="114" y="180" width="192" height="36" rx="7" fill="rgba(216,166,66,0.16)" stroke="#d8a642" stroke-width="1.8"/>
+        <rect x="114" y="228" width="192" height="36" rx="7" fill="rgba(244,239,230,0.08)" stroke="#c9bfb0" stroke-width="1.4"/>
+        <!-- Check dots -->
+        <circle cx="136" cy="102" r="6" fill="#49b388"/>
+        <circle cx="136" cy="150" r="6" fill="#5b9bd5"/>
+        <circle cx="136" cy="198" r="6" fill="#d8a642"/>
+        <circle cx="136" cy="246" r="6" fill="#c9bfb0"/>
+        <!-- Horizontal score bars -->
+        <line x1="156" y1="102" x2="284" y2="102" stroke="#49b388" stroke-width="3" stroke-linecap="round"/>
+        <line x1="156" y1="150" x2="262" y2="150" stroke="#5b9bd5" stroke-width="3" stroke-linecap="round"/>
+        <line x1="156" y1="198" x2="274" y2="198" stroke="#d8a642" stroke-width="3" stroke-linecap="round"/>
+        <line x1="156" y1="246" x2="246" y2="246" stroke="#c9bfb0" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- STICKY ARCHIVE TOOLBAR (FILTER + EXPAND/COLLAPSE ALL) -->
+  <div class="archive-toolbar" role="region" aria-label="Archive controls">
+    <div class="archive-filter-row" id="source-filters">
+      <button type="button" class="filter-pill is-active" data-filter="all">
+        <span data-ar-only>الكل (15)</span><span data-en-only>All (15)</span>
+      </button>
+      <button type="button" class="filter-pill" data-filter="w2023">
+        <span data-ar-only>مجموعة C</span><span data-en-only>Problem Set C</span>
+      </button>
+      <button type="button" class="filter-pill" data-filter="w2023m">
+        <span data-ar-only>مجموعة D</span><span data-en-only>Problem Set D</span>
+      </button>
+      <button type="button" class="filter-pill" data-filter="s2021">
+        <span data-ar-only>مجموعة B</span><span data-en-only>Problem Set B</span>
+      </button>
+      <button type="button" class="filter-pill" data-filter="f2020">
+        <span data-ar-only>مجموعة A</span><span data-en-only>Problem Set A</span>
+      </button>
+      <button type="button" class="filter-pill" data-filter="pool">
+        <span data-ar-only>تمارين المفاهيم</span><span data-en-only>Concept Drills</span>
+      </button>
+    </div>
+
+    <div class="ctrl-group">
+      <button type="button" class="ctrl-btn primary" id="btn-expand-all">
+        <span data-ar-only>فتح كل الحلول</span><span data-en-only>Expand All Solutions</span>
+      </button>
+      <button type="button" class="ctrl-btn" id="btn-collapse-all">
+        <span data-ar-only>إغلاق كل الحلول</span><span data-en-only>Collapse All Solutions</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TOPIC JUMP BAR -->
+  <nav class="section-nav" aria-label="Archive topics">
+    <a class="section-chip" href="#sec-analysis"><span class="num">01</span><span data-en-only>Analysis &amp; Recurrences</span><span data-ar-only>التحليل والمجاميع</span></a>
+    <a class="section-chip" href="#sec-tradeoffs"><span class="num">02</span><span data-en-only>Counting / Horspool / BM / Hashing</span><span data-ar-only>العد و <bdi dir="ltr">Horspool / BM</bdi> والهاش</span></a>
+    <a class="section-chip" href="#sec-dp"><span class="num">03</span><span data-en-only>Coin-Row &amp; Warshall (DP)</span><span data-ar-only><bdi dir="ltr">Coin-Row</bdi> و <bdi dir="ltr">Warshall</bdi></span></a>
+    <a class="section-chip" href="#sec-greedy"><span class="num">04</span><span data-en-only>Kruskal / Dijkstra / Huffman</span><span data-ar-only><bdi dir="ltr">Kruskal / Dijkstra / Huffman</bdi></span></a>
+    <a class="section-chip" href="#sec-matching"><span class="num">05</span><span data-en-only>Max-Flow &amp; Bipartite Matching</span><span data-ar-only>التدفق والمطابقة الثنائية</span></a>
+    <a class="section-chip" href="#sec-ch05-06"><span class="num">06</span><span data-en-only>Backtracking, B&amp;B &amp; P/NP</span><span data-ar-only>التراجع و <bdi dir="ltr">B&amp;B</bdi> و <bdi dir="ltr">P/NP</bdi></span></a>
+  </nav>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 01: ANALYSIS & RECURRENCES                                     -->
+  <!-- ====================================================================== -->
+  <article class="sheet" id="sec-analysis">
+    <div class="sheet-header">
+      <h2 data-en-only>01 · Analysis &amp; Loop Summations</h2>
+      <h2 data-ar-only>01 · تحليل الخوارزميات والمجاميع</h2>
+      <span class="sheet-tag"><span data-en-only>2 Worked Problems</span><span data-ar-only>سؤالين مسائل تطبيقية</span></span>
+    </div>
+
+    <!-- Q01: Problem Set C Q5(a,b,c) -->
+    <section class="exam-q-card" data-sources="w2023">
+      <div class="exam-q-head">
+        <h3>
+          <span data-en-only>Q01 · Loop Summation &amp; Asymptotic Efficiency Analysis (Q5a–c)</span>
+          <span data-ar-only>س01 · تحليل الحلقات المتداخلة والمتتالية بالمجاميع (<bdi dir="ltr">Q5a–c</bdi>)</span>
+        </h3>
+        <div class="q-badge-row">
+          <span class="badge-source">Problem Set C</span>
+          <span class="badge-topic">Analysis &amp; Recurrences</span>
+          <span class="badge-pts">25 pts</span>
+        </div>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin:0 0 8px;">
+          <span data-en-only>Find the exact iteration count and asymptotic time efficiency <bdi dir="ltr">T(n)</bdi> for each of the following three loop structures from Question 5:</span>
+          <span data-ar-only>احسب عدد التكرارات الدقيق والكفاءة الزمنية <bdi dir="ltr">T(n)</bdi> لكل وحدة من هذي الحلقات الثلاث من السؤال الخامس بالفاينل:</span>
+        </p>
+        <ul style="margin:0;">
+          <li><strong>Part (a) (5 pts):</strong> <span data-en-only>Nested loops where the outer loop runs from <bdi dir="ltr">i = m − 1</bdi> to <bdi dir="ltr">n − 1</bdi> and the inner loop runs from <bdi dir="ltr">j = 0</bdi> to <bdi dir="ltr">m − 1</bdi>.</span><span data-ar-only>حلقتين متداخلة: الخارجية تبدأ من <bdi dir="ltr">i = m − 1</bdi> لين <bdi dir="ltr">n − 1</bdi>، والداخلية من <bdi dir="ltr">j = 0</bdi> لين <bdi dir="ltr">m − 1</bdi>.</span></li>
+          <li><strong>Part (b) (5 pts):</strong> <span data-en-only>A first loop from <bdi dir="ltr">2</bdi> to <bdi dir="ltr">m</bdi>, followed by a nested pair of loops: outer from <bdi dir="ltr">2</bdi> to <bdi dir="ltr">n</bdi>, inner from <bdi dir="ltr">2</bdi> to <bdi dir="ltr">m</bdi>.</span><span data-ar-only>حلقة أولى من <bdi dir="ltr">2</bdi> إلى <bdi dir="ltr">m</bdi>، وبعدها حلقتين متداخلة: الخارجية من <bdi dir="ltr">2</bdi> إلى <bdi dir="ltr">n</bdi>، والداخلية من <bdi dir="ltr">2</bdi> إلى <bdi dir="ltr">m</bdi>.</span></li>
+          <li><strong>Part (c) (15 pts):</strong> <span data-en-only>Triple nested loop over <bdi dir="ltr">1 … n</bdi> (cubic matrix/closure structure).</span><span data-ar-only>ثلاث حلقات متداخلة من <bdi dir="ltr">1</bdi> إلى <bdi dir="ltr">n</bdi> (مثل خوارزميات المصفوفات).</span></li>
+        </ul>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-ar-only>اعرض الحل النموذجي خطوة بخطوة — س01 (مجموعة C)</span>
+          <span data-en-only>Show Step-by-Step Solution — Q01 (Problem Set C)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <p><strong><span data-ar-only>الجزء (a): نطبق قاعدة عدد الحدود</span><span data-en-only>Part (a): Apply the standard summation bound rule</span></strong></p>
+          <math display="block">
+            <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mi>l</mi></mrow><mi>u</mi></munderover><mn>1</mn>
+            <mo>=</mo><mi>u</mi><mo>−</mo><mi>l</mi><mo>+</mo><mn>1</mn>
+          </math>
+          <math display="block">
+            <mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo>
+            <mo>=</mo>
+            <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mi>m</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover>
+            <munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></munderover><mn>1</mn>
+            <mo>=</mo><mo>(</mo><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>−</mo><mo>(</mo><mi>m</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>+</mo><mn>1</mn><mo>)</mo><mo>⋅</mo><mo>(</mo><mo>(</mo><mi>m</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>−</mo><mn>0</mn><mo>+</mo><mn>1</mn><mo>)</mo>
+            <mo>=</mo><mo>(</mo><mi>n</mi><mo>−</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>⋅</mo><mi>m</mi>
+            <mo>∈</mo><mi>Θ</mi><mo>(</mo><mi>m</mi><mi>n</mi><mo>)</mo>
+          </math>
+
+          <p><strong><span data-ar-only>الجزء (b): نجمع الحلقة الأولى + حاصل ضرب الحلقتين المتداخلتين</span><span data-en-only>Part (b): Add the first loop and the product of the two nested loops</span></strong></p>
+          <math display="block">
+            <mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo>
+            <mo>=</mo>
+            <munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>2</mn></mrow><mi>m</mi></munderover><mn>1</mn>
+            <mo>+</mo>
+            <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>2</mn></mrow><mi>n</mi></munderover>
+            <munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>2</mn></mrow><mi>m</mi></munderover><mn>1</mn>
+            <mo>=</mo><mo>(</mo><mi>m</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>+</mo><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>(</mo><mi>m</mi><mo>−</mo><mn>1</mn><mo>)</mo>
+            <mo>=</mo><mo>(</mo><mi>m</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>+</mo><mo>(</mo><mi>m</mi><mi>n</mi><mo>−</mo><mi>m</mi><mo>−</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo>
+            <mo>=</mo><mi>m</mi><mi>n</mi><mo>−</mo><mi>n</mi>
+            <mo>∈</mo><mi>Θ</mi><mo>(</mo><mi>m</mi><mi>n</mi><mo>)</mo>
+          </math>
+
+          <p><strong><span data-ar-only>الجزء (c): ثلاث حلقات متداخلة طول كل وحدة <bdi dir="ltr">n</bdi></span><span data-en-only>Part (c): Triple nested loop of length n</span></strong></p>
+          <math display="block">
+            <mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo>
+            <mo>=</mo>
+            <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
+            <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
+            <munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mn>1</mn>
+            <mo>=</mo><msup><mi>n</mi><mn>3</mn></msup>
+            <mo>∈</mo><mi>Θ</mi><mo>(</mo><msup><mi>n</mi><mn>3</mn></msup><mo>)</mo>
+          </math>
+        </div>
+      </details>
+    </section>
+
+    <!-- Q02: Problem Set D Q4(c,d) -->
+    <section class="exam-q-card" data-sources="w2023m">
+      <div class="exam-q-head">
+        <h3>
+          <span data-en-only>Q02 · Dutch National Flag — Linear In-Place Algorithm &amp; Efficiency (Q4c–d)</span>
+          <span data-ar-only>س02 · مسألة علم هولندا (<bdi dir="ltr">Dutch National Flag</bdi>) — تصميم خوارزمية خطية بالمكان وتحليلها (<bdi dir="ltr">Q4c–d</bdi>)</span>
+        </h3>
+        <div class="q-badge-row">
+          <span class="badge-source">Problem Set D</span>
+          <span class="badge-topic">Analysis &amp; Recurrences</span>
+          <span class="badge-pts">15 pts</span>
+        </div>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin:0 0 6px;"><strong>(c) (10 pts):</strong> The Dutch national flag problem is to rearrange an array of characters <code>R</code>, <code>W</code>, and <code>B</code> (red, white, and blue) so that all the <code>R</code>'s come first, the <code>W</code>'s come next, and the <code>B</code>'s come last. Design a <strong>linear in-place</strong> algorithm for this problem.</p>
+        <p style="margin:0;"><strong>(d) (5 pts):</strong> Find out the time and space efficiency of your designed algorithm.</p>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-ar-only>اعرض الحل النموذجي خطوة بخطوة — س02 (مجموعة D)</span>
+          <span data-en-only>Show Step-by-Step Solution — Q02 (Problem Set D)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <p data-ar-only><strong>الفكرة:</strong> نستخدم 3 مؤشرات (<bdi dir="ltr">low, mid, high</bdi>) عشان نقسم المصفوفة بلفة وحدة بس بدون أي مصفوفة إضافية (<bdi dir="ltr">in-place</bdi>): كل شي قبل <bdi dir="ltr">low</bdi> هو <bdi dir="ltr">R</bdi>، ومن <bdi dir="ltr">low</bdi> إلى <bdi dir="ltr">mid − 1</bdi> هو <bdi dir="ltr">W</bdi>، ومن <bdi dir="ltr">high + 1</bdi> للنهاية هو <bdi dir="ltr">B</bdi>.</p>
+          <p data-en-only><strong>Idea:</strong> Maintain three pointers (<code>low, mid, high</code>) to partition the array in a single pass with zero extra arrays: <code>A[0..low−1]</code> holds <code>R</code>, <code>A[low..mid−1]</code> holds <code>W</code>, <code>A[mid..high]</code> is unknown, and <code>A[high+1..n−1]</code> holds <code>B</code>.</p>
+<pre class="code-block">Algorithm DutchNationalFlag(A[0..n - 1])
+    low &larr; 0
+    mid &larr; 0
+    high &larr; n - 1
+    while mid &le; high do
+        if A[mid] = 'R' then
+            swap(A[low], A[mid])
+            low &larr; low + 1
+            mid &larr; mid + 1
+        else if A[mid] = 'W' then
+            mid &larr; mid + 1
+        else // A[mid] = 'B'
+            swap(A[mid], A[high])
+            high &larr; high - 1   // do NOT increment mid; check swapped item</pre>
+          <p data-ar-only><strong>التحليل (الجزء d):</strong> في كل تكرار للوب، حجم المنطقة المجهولة <bdi dir="ltr">(high − mid + 1)</bdi> ينقص بمقدار 1 بالضبط (إما <bdi dir="ltr">mid</bdi> يزيد 1 أو <bdi dir="ltr">high</bdi> ينقص 1). يعني اللوب يتنفذ بالضبط <bdi dir="ltr">n</bdi> مرة كحد أقصى:</p>
+          <p data-en-only><strong>Efficiency Analysis (Part d):</strong> In every iteration of the <code>while</code> loop, the size of the unclassified region <code>(high − mid + 1)</code> strictly decreases by 1 (either <code>mid</code> increments or <code>high</code> decrements), so the loop executes at most <code>n</code> times:</p>
+          <math display="block">
+            <mi>T</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo>
+            <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>O</mi><mo>(</mo><mn>1</mn><mo>)</mo>
+            <mo>=</mo><mi>Θ</mi><mo>(</mo><mi>n</mi><mo>)</mo>
+            <mspace width="2em"/>
+            <mtext>Extra Space:&nbsp;</mtext><mi>S</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mi>Θ</mi><mo>(</mo><mn>1</mn><mo>)</mo><mtext>&nbsp;(in-place)</mtext>
+          </math>
+        </div>
+      </details>
+    </section>
+  </article>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 02: COUNTING SORT / HORSPOOL / BOYER-MOORE / HASHING           -->
+  <!-- ====================================================================== -->
+  <article class="sheet" id="sec-tradeoffs">
+    <div class="sheet-header">
+      <h2 data-en-only>02 · Counting Sort, Horspool, Boyer-Moore &amp; Hashing</h2>
+      <h2 data-ar-only>02 · الترتيب بالعد، <bdi dir="ltr">Horspool</bdi>، <bdi dir="ltr">Boyer-Moore</bdi>، والهاش</h2>
+      <span class="sheet-tag"><span data-en-only>4 Worked Problems</span><span data-ar-only>4 أسئلة مسائل تطبيقية</span></span>
+    </div>
+
+    <!-- Q03: Problem Set C Q1(a) -->
+    <section class="exam-q-card" data-sources="w2023">
+      <div class="exam-q-head">
+        <h3>
+          <span data-en-only>Q03 · 5 Characteristics of Distribution Counting Sort, Horspool &amp; Boyer-Moore (Q1a)</span>
+          <span data-ar-only>س03 · اكتب 5 خصائص لكل من <bdi dir="ltr">Distribution Counting Sort</bdi> و <bdi dir="ltr">Horspool</bdi> و <bdi dir="ltr">Boyer-Moore</bdi> (<bdi dir="ltr">Q1a</bdi>)</span>
+        </h3>
+        <div class="q-badge-row">
+          <span class="badge-source">Problem Set C</span>
+          <span class="badge-topic">Input Enhancement</span>
+          <span class="badge-pts">10 pts</span>
+        </div>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin:0;">Write down <strong>05 characteristics / properties</strong> for each of the following algorithms designed using the <em>Input Enhancement</em> technique: (1) Distribution Counting Sort, (2) Horspool's Algorithm, (3) Boyer-Moore Algorithm.</p>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-ar-only>اعرض جدول الخصائص الكامل — س03 (مجموعة C)</span>
+          <span data-en-only>Show 5-Point Characteristics Table — Q03 (Problem Set C)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Distribution Counting Sort</th>
+                <th>Horspool's Algorithm</th>
+                <th>Boyer-Moore Algorithm</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>01</strong></td>
+                <td><span data-en-only>Running time is <code>O(n)</code> (linear for fixed range).</span><span data-ar-only>وقت التنفيذ خطي <bdi dir="ltr">O(n)</bdi>.</span></td>
+                <td><span data-en-only>Start aligning the pattern against the beginning of the text.</span><span data-ar-only>تبدأ بمحاذاة النمط مع بداية النص.</span></td>
+                <td><span data-en-only>Start aligning the pattern against the beginning of the text.</span><span data-ar-only>تبدأ بمحاذاة النمط مع بداية النص.</span></td>
+              </tr>
+              <tr>
+                <td><strong>02</strong></td>
+                <td><span data-en-only>Appropriate for atomic, non-atomic (records), and duplicate keys.</span><span data-ar-only>تناسب القيم المفردة والسجلات (<bdi dir="ltr">non-atomic</bdi>) وتكرار القيم.</span></td>
+                <td><span data-en-only>Comparison is performed <strong>Right to Left</strong> w.r.t. the pattern.</span><span data-ar-only>المقارنة تصير من <strong>اليمين لليسار</strong> بالنسبة للنمط.</span></td>
+                <td><span data-en-only>Comparison is performed <strong>Right to Left</strong> w.r.t. the pattern.</span><span data-ar-only>المقارنة تصير من <strong>اليمين لليسار</strong> بالنسبة للنمط.</span></td>
+              </tr>
+              <tr>
+                <td><strong>03</strong></td>
+                <td><span data-en-only>Requires additional space (distribution &amp; output arrays).</span><span data-ar-only>تحتاج مساحة إضافية في الذاكرة (مصفوفة التوزيع والناتج).</span></td>
+                <td><span data-en-only>If trial fails, shift the pattern to the Right.</span><span data-ar-only>إذا فشل التطابق نزيح النمط لليمين.</span></td>
+                <td><span data-en-only>If trial fails, shift the pattern to the Right.</span><span data-ar-only>إذا فشل التطابق نزيح النمط لليمين.</span></td>
+              </tr>
+              <tr>
+                <td><strong>04</strong></td>
+                <td><span data-en-only>Minimum movement of data to rearrange.</span><span data-ar-only>أقل حركة ممكنة لنقل البيانات أثناء الترتيب.</span></td>
+                <td><span data-en-only>Shift size is variable and depends on character <code>c</code> (1 table).</span><span data-ar-only>مقدار الإزاحة متغير ويعتمد على الحرف <bdi dir="ltr">c</bdi> (جدول واحد).</span></td>
+                <td><span data-en-only>Shift size is variable and uses 2 tables (<code>d₁</code> bad-symbol &amp; <code>d₂</code> good-suffix).</span><span data-ar-only>مقدار الإزاحة متغير ويستخدم جدولين (<bdi dir="ltr">d₁</bdi> و <bdi dir="ltr">d₂</bdi>).</span></td>
+              </tr>
+              <tr>
+                <td><strong>05</strong></td>
+                <td><span data-en-only>Every value is directly placed into its final appropriate position.</span><span data-ar-only>كل قيمة تنحط مباشرة في مكانها الصحيح النهائي.</span></td>
+                <td><span data-en-only><code>c</code> is the <strong>text character aligned with the LAST character</strong> of the pattern.</span><span data-ar-only><bdi dir="ltr">c</bdi> هو حرف النص المقابل لـ <strong>آخر حرف</strong> في النمط.</span></td>
+                <td><span data-en-only><code>c</code> is the <strong>text character that MISMATCHED</strong> with the pattern character.</span><span data-ar-only><bdi dir="ltr">c</bdi> هو حرف النص اللي <strong>اختلف (mismatched)</strong> مع حرف النمط.</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- Q04: Problem Set C Q1(b) -->
+    <section class="exam-q-card" data-sources="w2023">
+      <div class="exam-q-head">
+        <h3>
+          <span data-en-only>Q04 · String Hashing via Folding Method: Quadratic Probing vs. Separate Chaining (Q1b)</span>
+          <span data-ar-only>س04 · الهاش بطريقة الطي (<bdi dir="ltr">Folding Method</bdi>): <bdi dir="ltr">Quadratic Probing</bdi> مقابل <bdi dir="ltr">Separate Chaining</bdi> (<bdi dir="ltr">Q1b</bdi>)</span>
+        </h3>
+        <div class="q-badge-row">
+          <span class="badge-source">Problem Set C</span>
+          <span class="badge-topic">Hashing</span>
+          <span class="badge-pts">15 pts</span>
+        </div>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin:0 0 8px;">Insert the given keys (left to right) into a hash table of size <code>m = 10</code>:</p>
+        <p class="mono-ltr" style="margin:0 0 8px;"><strong>HARAM, MASJID, SALE, ZAM, EXAM, FINAL</strong></p>
+        <p style="margin:0 0 6px;">Given letter-to-number mapping from the exam sheet: <code>A=0, D=3, E=4, F=5, H=7, I=8, J=9, M=12, N=13, L=17, R=17, S=18, X=23, Z=25</code>.</p>
+        <p style="margin:0;"><strong>Folding Method:</strong> Add all mapped values together, then repeatedly sum the digits of the result until the hash address is <code>&lt; 10</code>. Show the final hash tables for <strong>Quadratic Probing</strong> and <strong>Separate Chaining</strong>.</p>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-ar-only>اعرض الحل النموذجي خطوة بخطوة — س04 (مجموعة C)</span>
+          <span data-en-only>Show Step-by-Step Solution — Q04 (Problem Set C)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <p data-ar-only><strong>أولا: حساب <bdi dir="ltr">h(key)</bdi> بطريقة الطي المتكرر (<bdi dir="ltr">Folding</bdi>):</strong></p>
+          <p data-en-only><strong>Step 1 — Computing <code>h(key)</code> via repeated digit folding:</strong></p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Mapped Numeric Values</th>
+                <th>Folding Calculation</th>
+                <th><code>h(key)</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>HARAM</strong></td><td class="mono-ltr">7, 0, 17, 0, 12</td><td class="mono-ltr">7+0+17+0+12 = 36 → 3+6 = 9</td><td><strong>9</strong></td></tr>
+              <tr><td><strong>MASJID</strong></td><td class="mono-ltr">12, 0, 18, 9, 8, 3</td><td class="mono-ltr">12+0+18+9+8+3 = 50 → 5+0 = 5</td><td><strong>5</strong></td></tr>
+              <tr><td><strong>SALE</strong></td><td class="mono-ltr">18, 0, 17, 4</td><td class="mono-ltr">18+0+17+4 = 39 → 3+9 = 12 → 1+2 = 3</td><td><strong>3</strong></td></tr>
+              <tr><td><strong>ZAM</strong></td><td class="mono-ltr">25, 0, 12</td><td class="mono-ltr">25+0+12 = 37 → 3+7 = 10 → 1+0 = 1</td><td><strong>1</strong></td></tr>
+              <tr><td><strong>EXAM</strong></td><td class="mono-ltr">4, 23, 0, 12</td><td class="mono-ltr">4+23+0+12 = 39 → 3+9 = 12 → 1+2 = 3 (Collision!)</td><td><strong>3</strong></td></tr>
+              <tr><td><strong>FINAL</strong></td><td class="mono-ltr">5, 8, 13, 0, 17</td><td class="mono-ltr">5+8+13+0+17 = 43 → 4+3 = 7</td><td><strong>7</strong></td></tr>
+            </tbody>
+          </table>
+
+          <p data-ar-only><strong>ثانيا: حل التصادم عند <bdi dir="ltr">EXAM</bdi> في <bdi dir="ltr">Quadratic Probing</bdi>:</strong> الخانة 3 مشغولة بـ <bdi dir="ltr">SALE</bdi>، فنجرب:</p>
+          <p data-en-only><strong>Step 2 — Resolving the collision for <code>EXAM</code> in Quadratic Probing:</strong> Slot 3 is occupied by <code>SALE</code>, so we probe:</p>
+          <math display="block">
+            <msub><mi>h</mi><mi>i</mi></msub><mo>(</mo><mtext>EXAM</mtext><mo>)</mo>
+            <mo>=</mo><mo>(</mo><mi>h</mi><mo>(</mo><mtext>EXAM</mtext><mo>)</mo><mo>+</mo><msup><mi>i</mi><mn>2</mn></msup><mo>)</mo><mo lspace="0.3em" rspace="0.3em">mod</mo><mn>10</mn>
+            <mspace width="1.2em"/><mo>⇒</mo><mspace width="1.2em"/>
+            <mo>(</mo><mn>3</mn><mo>+</mo><msup><mn>1</mn><mn>2</mn></msup><mo>)</mo><mo lspace="0.3em" rspace="0.3em">mod</mo><mn>10</mn><mo>=</mo><mn>4</mn><mtext>&nbsp;(empty!)</mtext>
+          </math>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Index</th>
+                <th>Quadratic Probing (Closed Hashing)</th>
+                <th>Separate Chaining (Open Hashing)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td>—</td><td>—</td></tr>
+              <tr><td><strong>1</strong></td><td><strong>ZAM</strong></td><td><strong>ZAM</strong></td></tr>
+              <tr><td>2</td><td>—</td><td>—</td></tr>
+              <tr><td><strong>3</strong></td><td><strong>SALE</strong></td><td><strong>SALE → EXAM</strong></td></tr>
+              <tr><td><strong>4</strong></td><td><strong>EXAM</strong> <span style="color:var(--verdigris); font-size:0.8rem;">(probed +1²)</span></td><td>—</td></tr>
+              <tr><td><strong>5</strong></td><td><strong>MASJID</strong></td><td><strong>MASJID</strong></td></tr>
+              <tr><td>6</td><td>—</td><td>—</td></tr>
+              <tr><td><strong>7</strong></td><td><strong>FINAL</strong></td><td><strong>FINAL</strong></td></tr>
+              <tr><td>8</td><td>—</td><td>—</td></tr>
+              <tr><td><strong>9</strong></td><td><strong>HARAM</strong></td><td><strong>HARAM</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- Q05: Problem Set D Q1(a,b) -->
+    <section class="exam-q-card" data-sources="w2023m">
+      <div class="exam-q-head">
+        <h3>
+          <span data-en-only>Q05 · DNA Gene Search using Horspool's Algorithm — Shift Table &amp; Full Trace (Q1a–b)</span>
+          <span data-ar-only>س05 · البحث في تسلسل <bdi dir="ltr">DNA</bdi> بخوارزمية <bdi dir="ltr">Horspool</bdi> — جدول الإزاحة والتتبع الكامل (<bdi dir="ltr">Q1a–b</bdi>)</span>
+        </h3>
+        <div class="q-badge-row">
+          <span class="badge-source">Problem Set D</span>
+          <span class="badge-topic">Horspool's Algorithm</span>
+          <span class="badge-pts">20 pts</span>
+        </div>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin:0 0 6px;">Consider searching for genes in DNA sequences over the alphabet <code>{A, C, G, T}</code> using Horspool's algorithm.</p>
+        <p style="margin:0 0 6px;"><strong>(a) (5 pts):</strong> Construct the Horspool shift table for the gene pattern <code>TCCTATTCTT</code> (<code>m = 10</code>).</p>
+        <p style="margin:0;"><strong>(b) (15 pts):</strong> Apply Horspool's algorithm step-by-step to locate the pattern in the DNA sequence:<br/>
+        <code class="mono-ltr">TTATAGATCTCGTATTCTTTTATAGATCTCCTATTCTT</code> (length <code>n = 38</code>)</p>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-ar-only>اعرض الحل النموذجي والتتبع الكامل (14 محاذاة) — س05 (مجموعة D)</span>
+          <span data-en-only>Show Shift Table &amp; Verified 14-Step Trace — Q05 (Problem Set D)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <p><strong><span data-ar-only>الجزء (a) — جدول الإزاحة للنمط <bdi dir="ltr"><code>TCCTATTCTT</code></bdi> (نتجاهل آخر حرف عند خانة 9):</span><span data-en-only>Part (a) — Shift Table for <code>TCCTATTCTT</code> (ignore last character at index 9):</span></strong></p>
+          <math display="block">
+            <mi>t</mi><mo>(</mo><mi>c</mi><mo>)</mo><mo>=</mo>
+            <mrow><mo>{</mo><mtable columnalign="left">
+              <mtr><mtd><mi>m</mi><mo>−</mo><mn>1</mn><mo>−</mo><msub><mi>j</mi><mtext>rightmost</mtext></msub></mtd><mtd><mtext>if&nbsp;</mtext><mi>c</mi><mo>∈</mo><mi>P</mi><mo>[</mo><mn>0</mn><mo>..</mo><mi>m</mi><mo>−</mo><mn>2</mn><mo>]</mo></mtd></mtr>
+              <mtr><mtd><mi>m</mi><mo>=</mo><mn>10</mn></mtd><mtd><mtext>otherwise</mtext></mtd></mtr>
+            </mtable></mrow>
+          </math>
+          <table class="data-table">
+            <thead>
+              <tr><th>Character <code>c</code></th><th><code>A</code> (j = 4)</th><th><code>C</code> (j = 7)</th><th><code>G</code> (absent)</th><th><code>T</code> (j = 8)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Shift <code>t(c)</code></strong></td><td><strong>5</strong></td><td><strong>2</strong></td><td><strong>10</strong></td><td><strong>1</strong></td></tr>
+            </tbody>
+          </table>
+
+          <p><strong><span data-ar-only>الجزء (b) — التتبع الكامل خطوة بخطوة (المقارنة من اليمين لليسار):</span><span data-en-only>Part (b) — Verified Step-by-Step Alignments (Right-to-Left Comparisons):</span></strong></p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>Window <code>[start..end]</code></th>
+                <th>Rightmost Text Char <code>c</code></th>
+                <th>Comparison Result</th>
+                <th>Shift <code>t(c)</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td class="mono-ltr">[0..9]</td><td><code>T</code></td><td>Matched 1 (<code>T=T</code>), mismatch <code>txt[8]='C' ≠ 'T'</code></td><td><strong>+1</strong></td></tr>
+              <tr><td>2</td><td class="mono-ltr">[1..10]</td><td><code>C</code></td><td>Matched 0, mismatch <code>txt[10]='C' ≠ 'T'</code></td><td><strong>+2</strong></td></tr>
+              <tr><td>3</td><td class="mono-ltr">[3..12]</td><td><code>T</code></td><td>Matched 1 (<code>T=T</code>), mismatch <code>txt[11]='G' ≠ 'T'</code></td><td><strong>+1</strong></td></tr>
+              <tr><td>4</td><td class="mono-ltr">[4..13]</td><td><code>A</code></td><td>Matched 0, mismatch <code>txt[13]='A' ≠ 'T'</code></td><td><strong>+5</strong></td></tr>
+              <tr><td>5</td><td class="mono-ltr">[9..18]</td><td><code>T</code></td><td>Matched 7 (<code>TATTCTT</code>), mismatch <code>txt[11]='G' ≠ 'C'</code></td><td><strong>+1</strong></td></tr>
+              <tr><td>6</td><td class="mono-ltr">[10..19]</td><td><code>T</code></td><td>Matched 2 (<code>TT</code>), mismatch <code>txt[17]='T' ≠ 'C'</code></td><td><strong>+1</strong></td></tr>
+              <tr><td>7</td><td class="mono-ltr">[11..20]</td><td><code>T</code></td><td>Matched 2 (<code>TT</code>), mismatch <code>txt[18]='T' ≠ 'C'</code></td><td><strong>+1</strong></td></tr>
+              <tr><td>8</td><td class="mono-ltr">[12..21]</td><td><code>A</code></td><td>Matched 0, mismatch <code>txt[21]='A' ≠ 'T'</code></td><td><strong>+5</strong></td></tr>
+              <tr><td>9</td><td class="mono-ltr">[17..26]</td><td><code>T</code></td><td>Matched 1 (<code>T=T</code>), mismatch <code>txt[25]='A' ≠ 'T'</code></td><td><strong>+1</strong></td></tr>
+              <tr><td>10</td><td class="mono-ltr">[18..27]</td><td><code>C</code></td><td>Matched 0, mismatch <code>txt[27]='C' ≠ 'T'</code></td><td><strong>+2</strong></td></tr>
+              <tr><td>11</td><td class="mono-ltr">[20..29]</td><td><code>C</code></td><td>Matched 0, mismatch <code>txt[29]='C' ≠ 'T'</code></td><td><strong>+2</strong></td></tr>
+              <tr><td>12</td><td class="mono-ltr">[22..31]</td><td><code>T</code></td><td>Matched 1 (<code>T=T</code>), mismatch <code>txt[30]='C' ≠ 'T'</code></td><td><strong>+1</strong></td></tr>
+              <tr><td>13</td><td class="mono-ltr">[23..32]</td><td><code>A</code></td><td>Matched 0, mismatch <code>txt[32]='A' ≠ 'T'</code></td><td><strong>+5</strong></td></tr>
+              <tr style="background:var(--verdigris-soft);">
+                <td><strong>14</strong></td><td class="mono-ltr"><strong>[28..37]</strong></td><td><strong><code>T</code></strong></td>
+                <td><span class="ans-pill"><span data-ar-only>تطابق كامل 10/10 عند خانة 28!</span><span data-en-only>EXACT MATCH (10/10) at index 28!</span></span></td>
+                <td><strong>Done</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- Q06: Concept Drill Bank — Counting Sort, Horspool, Boyer-Moore & Hashing -->
+    <section class="exam-q-card" data-sources="pool">
+      <div class="exam-q-head">
+        <h3>
+          <span data-en-only>Q06 · Concept Drill Bank — Counting Sort, Horspool, Boyer-Moore (d₂) &amp; Hashing Drill</span>
+          <span data-ar-only>س06 · تجميعة تمارين المفاهيم — الترتيب بالعد و <bdi dir="ltr">Horspool</bdi> و <bdi dir="ltr">Boyer-Moore (d₂)</bdi> والهاش</span>
+        </h3>
+        <div class="q-badge-row">
+          <span class="badge-source">Concept Drill Bank</span>
+          <span class="badge-topic">Trade-Offs &amp; Hashing</span>
+          <span class="badge-pts">8 Concept Checks</span>
+        </div>
+      </div>
+
+      <div class="exam-verbatim">
+        <ol style="margin:0; padding-inline-start:20px;">
+          <li>Which technique does <strong>NOT</strong> use an "Input Enhancement" approach? <code>(a) Hashing &nbsp;(b) Boyer-Moore &nbsp;(c) Horspool &nbsp;(d) Counting Methods</code></li>
+          <li>What is the efficiency of <strong>Comparison Counting Sort</strong>? <code>(a) Same as Hashing &nbsp;(b) Same as Selection Sort &nbsp;(c) Same as Binary Search &nbsp;(d) Same as Quick Sort</code></li>
+          <li>Which sorting technique is appropriate for <strong>non-atomic values (records)</strong> and runs in <code>O(n)</code>? <code>(a) Comparison Counting &nbsp;(b) Merge Sort &nbsp;(c) Bucket Sort &nbsp;(d) Distribution Counting Sort</code></li>
+          <li>Which string-matching technique uses <strong>one table only</strong> to decide the shift size? <code>(a) Horspool &nbsp;(b) KMP &nbsp;(c) Boyer-Moore &nbsp;(d) Rabin-Karp</code></li>
+          <li>What is the <strong>worst-case</strong> efficiency of Horspool's algorithm? <code>(a) O(m) &nbsp;(b) O(n) &nbsp;(c) O(m+n) &nbsp;(d) O(mn)</code></li>
+          <li>What is the good-suffix shift value <code>d₂</code> for pattern <code>BAOBAB</code> if <code>k = 3</code>? <code>(a) 5 &nbsp;(b) 4 &nbsp;(c) 3 &nbsp;(d) 2</code></li>
+          <li>Which of the following is a collision resolution technique in <strong>Open Hashing</strong>? <code>(a) Quadratic Probing &nbsp;(b) Double Hashing &nbsp;(c) Separate Chaining &nbsp;(d) Linear Probing</code></li>
+          <li>Using the folding method (sum all digits repeatedly), what happens for key <code>387935</code> with hash table index range <code>0 to 5</code>? <code>(a) 4 &nbsp;(b) 8 &nbsp;(c) 5 &nbsp;(d) Not possible to calculate (out of range)</code></li>
+        </ol>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-ar-only>اعرض الإجابات النموذجية مع التعليل — س06 (تمارين المفاهيم)</span>
+          <span data-en-only>Show Model Answers &amp; Explanations — Q06 (Concept Drills)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <ol style="margin:0; padding-inline-start:20px; line-height:1.8;">
+            <li><span class="ans-pill">Hashing</span> — <span data-ar-only>الهاش ينتمي لفئة <bdi dir="ltr">Prestructuring</bdi> (تنظيم البيانات مسبقا) مو <bdi dir="ltr">Input Enhancement</bdi>.</span><span data-en-only>Hashing uses <em>Prestructuring</em>, whereas Counting Sort, Horspool, and Boyer-Moore use <em>Input Enhancement</em>.</span></li>
+            <li><span class="ans-pill">Same as Selection Sort — Θ(n²)</span> — <span data-ar-only>لأنه يقارن كل زوج عناصر بحلقتين متداخلتين بوقت <bdi dir="ltr">Θ(n²)</bdi>.</span><span data-en-only>Comparison Counting Sort compares every pair in nested loops, taking <code>Θ(n²)</code> just like Selection Sort.</span></li>
+            <li><span class="ans-pill">Distribution Counting Sort</span> — <span data-ar-only>يحفظ الترتيب (مستقر) ويحط السجلات مباشرة بمكانها بوقت <bdi dir="ltr">O(n)</bdi>.</span><span data-en-only>Stable and handles non-atomic records directly in <code>O(n)</code> time.</span></li>
+            <li><span class="ans-pill">Horspool's Algorithm</span> — <span data-ar-only>يستخدم جدول واحد بس (<bdi dir="ltr">Shift Table</bdi>) عكس <bdi dir="ltr">Boyer-Moore</bdi> اللي يستخدم جدولين.</span><span data-en-only>Horspool simplifies Boyer-Moore by using only the single bad-symbol shift table.</span></li>
+            <li><span class="ans-pill">O(m · n)</span> — <span data-ar-only>أسوأ حالة <bdi dir="ltr">O(mn)</bdi> (مثلا نمط <bdi dir="ltr">BAAAA</bdi> بنص كله <bdi dir="ltr">A</bdi>)، لكن بالمتوسط خطي <bdi dir="ltr">Θ(n)</bdi>.</span><span data-en-only>Worst case is <code>O(mn)</code> on degenerate repetitive strings, though average case on random text is <code>Θ(n)</code>.</span></li>
+            <li><span class="ans-pill">d₂(3) = 5</span> — <span data-ar-only>للنمط <bdi dir="ltr">BAOBAB</bdi> (طوله 6)، لما <bdi dir="ltr">k = 3</bdi> اللاحقة هي <bdi dir="ltr">BAB</bdi>. ما تتكرر <bdi dir="ltr">BAB</bdi> بمكان ثاني، بس أطول بادئة تطابق نهاية <bdi dir="ltr">BAB</bdi> هي الحرف <bdi dir="ltr">B</bdi> (طوله 1)، فيصير <bdi dir="ltr">d₂ = 6 − 1 = 5</bdi>.</span><span data-en-only>For <code>BAOBAB</code> (<code>m = 6</code>), <code>k = 3</code> gives suffix <code>BAB</code>. No other occurrence of <code>BAB</code> exists, and the longest prefix of <code>BAOBAB</code> matching a suffix of <code>BAB</code> is <code>B</code> (length 1), so <code>d₂ = 6 − 1 = 5</code>.</span></li>
+            <li><span class="ans-pill">Separate Chaining</span> — <span data-ar-only><bdi dir="ltr">Open Hashing</bdi> يخزن العناصر المتصادمة برا المصفوفة بـ <bdi dir="ltr">Linked Lists</bdi> (<bdi dir="ltr">Separate Chaining</bdi>).</span><span data-en-only>Open Hashing stores colliding keys outside the table array via linked lists (Separate Chaining).</span></li>
+            <li><span class="ans-pill">Not possible to calculate (3+8+7+9+3+5 = 35 → 3+5 = 8 &gt; 5)</span> — <span data-ar-only>بعد الطي يطلع الناتج 8 وهو خارج مدى الجدول <bdi dir="ltr">0..5</bdi> بدون عملية <bdi dir="ltr">mod</bdi>.</span><span data-en-only>Digit folding produces <code>35 → 8</code>, which exceeds the table range <code>0..5</code> without a modulo reduction.</span></li>
+          </ol>
+        </div>
+      </details>
+    </section>
+  </article>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 03: COIN-ROW / CHANGE-MAKING / WARSHALL (DP)                   -->
+  <!-- ====================================================================== -->
+  <article class="sheet" id="sec-dp">
+    <div class="sheet-header">
+      <h2 data-en-only>03 · Dynamic Programming: Coin-Row &amp; Warshall's Algorithm</h2>
+      <h2 data-ar-only>03 · البرمجة الديناميكية: <bdi dir="ltr">Coin-Row</bdi> و <bdi dir="ltr">Warshall</bdi></h2>
+      <span class="sheet-tag"><span data-en-only>Concept Drills Verified</span><span data-ar-only>تمارين المفاهيم</span></span>
+    </div>
+
+    <!-- Q07: Concept Drill Bank — DP Foundations, Coin-Row & Warshall -->
+    <section class="exam-q-card" data-sources="pool">
+      <div class="exam-q-head">
+        <h3>
+          <span data-en-only>Q07 · Concept Drill Bank — DP Principles, Coin-Row Recurrence &amp; Warshall's Algorithm</span>
+          <span data-ar-only>س07 · تمارين المفاهيم — خصائص البرمجة الديناميكية ومعادلة <bdi dir="ltr">Coin-Row</bdi> وهدف <bdi dir="ltr">Warshall</bdi></span>
+        </h3>
+        <div class="q-badge-row">
+          <span class="badge-source">Concept Drill Bank</span>
+          <span class="badge-topic">Coin-Row / Warshall</span>
+          <span class="badge-pts">4 Concept Checks</span>
+        </div>
+      </div>
+
+      <div class="exam-verbatim">
+        <ol style="margin:0; padding-inline-start:20px;">
+          <li>Which of the following is <strong>NOT true</strong> for Dynamic Programming?
+            <br/><code>(a) Sub-problems are dependent &nbsp;(b) Values of sub-problems can be re-used &nbsp;(c) Values of sub-problems are computed repeatedly &nbsp;(d) Problem is divided into sub-problems</code>
+          </li>
+          <li style="margin-top:6px;">Which of the following is an <strong>optional step</strong> when solving a problem using Dynamic Programming?
+            <br/><code>(a) Characterize structure of optimal solution &nbsp;(b) Recursively define value &nbsp;(c) Compute value bottom-up &nbsp;(d) Construct the optimal solution from computed information</code>
+          </li>
+          <li style="margin-top:6px;">Which of the following is the correct formula to calculate <code>F(n)</code> in the <strong>Coin-Row</strong> problem when the <strong>last coin is included</strong>?
+            <br/><code>(a) 0 &nbsp;(b) F(n − 1) &nbsp;(c) F(n − 2) + cₙ &nbsp;(d) F(n − 1) + cₙ</code>
+          </li>
+          <li style="margin-top:6px;">What is the purpose of <strong>Warshall's Algorithm</strong>?
+            <br/><code>(a) Transitive closure of an undirected graph &nbsp;(b) Constructing MST &nbsp;(c) All-pairs shortest paths &nbsp;(d) Computing the transitive closure of a directed graph</code>
+          </li>
+        </ol>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-ar-only>اعرض الإجابات النموذجية والقوانين — س07 (تمارين المفاهيم)</span>
+          <span data-en-only>Show Model Answers &amp; Formulas — Q07 (Concept Drills)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <ol style="margin:0 0 12px; padding-inline-start:20px; line-height:1.8;">
+            <li><span class="ans-pill">The values of sub-problems are computed repeatedly</span> — <span data-ar-only>هذا خطأ؛ البرمجة الديناميكية تحسب كل مسألة فرعية <strong>مرة وحدة بس</strong> وتخزنها بالجدول عشان تعيد استخدامها.</span><span data-en-only>False! DP computes each overlapping subproblem <em>once</em> and stores it in a table for reuse.</span></li>
+            <li><span class="ans-pill">Construct the optimal solution from computed information</span> — <span data-ar-only>الخطوات 1–3 تجيب لك القيمة المثلى، أما تتبع العناصر المختارة (الخطوة 4) فاختيارية إذا المطلوب القيمة بس.</span><span data-en-only>Steps 1–3 compute the optimal value; Step 4 (backtracking to reconstruct the actual items) is optional if only the optimal value is needed.</span></li>
+            <li><span class="ans-pill">F(n − 2) + cₙ</span> — <span data-ar-only>بما إن الشرط يمنع أخذ عملتين متجاورتين، لو أخذنا <bdi dir="ltr">cₙ</bdi> لازم نطمر <bdi dir="ltr">cₙ₋₁</bdi> ونجمع مع <bdi dir="ltr">F(n − 2)</bdi>:</span><span data-en-only>Since no two adjacent coins may be selected, including <code>cₙ</code> forces skipping <code>cₙ₋₁</code>:</span></li>
+            <li><span class="ans-pill">Computing the transitive closure of a directed graph</span> — <span data-ar-only>خوارزمية <bdi dir="ltr">Warshall</bdi> تحسب الـ <bdi dir="ltr">Transitive Closure</bdi> لرسم موجه بوقت <bdi dir="ltr">Θ(n³)</bdi>:</span><span data-en-only>Warshall's algorithm computes the boolean transitive closure matrix <code>R⁽ⁿ⁾</code> of a directed graph in <code>Θ(n³)</code>:</span></li>
+          </ol>
+          <math display="block">
+            <mi>F</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mo>max</mo><mo>(</mo><msub><mi>c</mi><mi>n</mi></msub><mo>+</mo><mi>F</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mo>)</mo><mo>,</mo><mspace width="0.4em"/><mi>F</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>)</mo>
+            <mspace width="1.6em"/>
+            <msubsup><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msubsup>
+            <mo>=</mo><msubsup><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mo>(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></msubsup>
+            <mo>∨</mo><mo>(</mo><msubsup><mi>r</mi><mrow><mi>i</mi><mi>k</mi></mrow><mrow><mo>(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></msubsup><mo>∧</mo><msubsup><mi>r</mi><mrow><mi>k</mi><mi>j</mi></mrow><mrow><mo>(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></msubsup><mo>)</mo>
+          </math>
+        </div>
+      </details>
+    </section>
+  </article>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 04: KRUSKAL / DIJKSTRA / HUFFMAN (GREEDY)                      -->
+  <!-- ====================================================================== -->
+  <article class="sheet" id="sec-greedy">
+    <div class="sheet-header">
+      <h2 data-en-only>04 · Greedy Algorithms: Kruskal, Activity Selection, Dijkstra &amp; Huffman</h2>
+      <h2 data-ar-only>04 · الخوارزميات الجشعة: <bdi dir="ltr">Kruskal</bdi> واختيار الأنشطة و <bdi dir="ltr">Dijkstra</bdi> و <bdi dir="ltr">Huffman</bdi></h2>
+      <span class="sheet-tag"><span data-en-only>6 Worked Problems</span><span data-ar-only>6 أسئلة مسائل تطبيقية</span></span>
+    </div>
+
+    <!-- Q08: Problem Set A Q2 & Q3(a,b) -->
+    <section class="exam-q-card" data-sources="f2020">
+      <div class="exam-q-head">
+        <h3>
+          <span data-en-only>Q08 · Maximum Spanning Tree, Unweighted MST &amp; Negative Edge Weights in Kruskal (Q2, Q3)</span>
+          <span data-ar-only>س08 · شجرة الامتداد العظمى، الرسم بدون أوزان، والأوزان السالبة في <bdi dir="ltr">Kruskal</bdi> (<bdi dir="ltr">Q2, Q3</bdi>)</span>
+        </h3>
+        <div class="q-badge-row">
+          <span class="badge-source">Problem Set A</span>
+          <span class="badge-topic">Kruskal's MST</span>
+          <span class="badge-pts">32 pts</span>
+        </div>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin:0 0 6px;"><strong>Q2 (16 pts):</strong> Design a COMPLETE greedy algorithm for finding a <strong>Maximum Spanning Tree</strong> (largest possible total edge weight) of a weighted connected graph. What is its running time?</p>
+        <p style="margin:0 0 6px;"><strong>Q3(a) (8 pts):</strong> (i) How can one use Kruskal's algorithm to find a spanning tree of a connected graph with <strong>no weights</strong> on its edges? (ii) Is it a good algorithm for this problem? Explain why.</p>
+        <p style="margin:0;"><strong>Q3(b) (8 pts):</strong> Does <strong>Kruskal's algorithm</strong> work correctly on graphs that have <strong>negative edge weights</strong>? Explain your answer with an example.</p>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-ar-only>اعرض الحل النموذجي الكامل — س08 (مجموعة A)</span>
+          <span data-en-only>Show Step-by-Step Solution — Q08 (Problem Set A)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <p><strong>Q2 — Maximum Spanning Tree:</strong></p>
+          <ul>
+            <li data-ar-only>نبدل وزن كل ضلع <bdi dir="ltr">w(u, v)</bdi> إلى سالبه <bdi dir="ltr">−w(u, v)</bdi> (أو ببساطة نرتب الأضلاع <strong>تنازليا</strong> من الأكبر للأصغر) وبعدها نطبق خوارزمية <bdi dir="ltr">Kruskal</bdi> العادية.</li>
+            <li data-en-only>Replace each edge weight <code>w(u, v)</code> by <code>−w(u, v)</code> (equivalently, sort edges in <strong>non-increasing</strong> order) and apply Kruskal's algorithm.</li>
+          </ul>
+          <math display="block">
+            <mi>T</mi><mo>(</mo><mo>|</mo><mi>V</mi><mo>|</mo><mo>,</mo><mo>|</mo><mi>E</mi><mo>|</mo><mo>)</mo><mo>=</mo><mi>O</mi><mo>(</mo><mo>|</mo><mi>E</mi><mo>|</mo><mo>log</mo><mo>|</mo><mi>E</mi><mo>|</mo><mo>)</mo><mo>=</mo><mi>O</mi><mo>(</mo><mo>|</mo><mi>E</mi><mo>|</mo><mo>log</mo><mo>|</mo><mi>V</mi><mo>|</mo><mo>)</mo>
+          </math>
+
+          <p><strong>Q3(a) — Unweighted Graph:</strong></p>
+          <ul>
+            <li data-ar-only><strong>(i)</strong> أبسط حل إننا نعطي كل الأضلاع وزن يساوي <bdi dir="ltr">1</bdi>.</li>
+            <li data-en-only><strong>(i)</strong> Assign every edge weight equal to <code>1</code>.</li>
+            <li data-ar-only><strong>(ii) لا، مو أفضل خوارزمية!</strong> لأن استخدام <bdi dir="ltr">DFS</bdi> أو <bdi dir="ltr">BFS</bdi> أبسط وأسرع بكثير للرسوم المتفرقة (<bdi dir="ltr">Sparse Graphs</bdi>) الممثلة بـ <bdi dir="ltr">Adjacency List</bdi> حيث ياخذ وقت خطي <bdi dir="ltr">Θ(|V| + |E|)</bdi> بدل <bdi dir="ltr">O(|E| log |E|)</bdi>.</li>
+            <li data-en-only><strong>(ii) No, it is NOT a good algorithm!</strong> Running DFS or BFS traversal directly yields a spanning tree conceptually simpler and faster in linear time <code>Θ(|V| + |E|)</code> for adjacency lists, avoiding sorting overhead.</li>
+          </ul>
+
+          <p><strong>Q3(b) — Negative Edge Weights in Kruskal:</strong></p>
+          <ul>
+            <li data-ar-only><span class="ans-pill">نعم، تشتغل بشكل صحيح 100%!</span> لأن لو جمعنا أي عدد موجب كبير مثل <bdi dir="ltr">+100</bdi> على كل أوزان الأضلاع، ترتيب الأضلاع ما يتغير أبدا، وكل شجرة ممتدة فيها بالضبط <bdi dir="ltr">|V| − 1</bdi> أضلاع فوزنها يزيد بمقدار ثابت <bdi dir="ltr">100(|V| − 1)</bdi>.</li>
+            <li data-en-only><span class="ans-pill">Yes, Kruskal works correctly with negative weights!</span> Adding a large positive constant (e.g., <code>+100</code>) to every edge makes all weights positive while preserving the exact relative ordering of edges and adding the same constant <code>100(|V| − 1)</code> to every spanning tree.</li>
+            <li data-ar-only><strong>مثال الفاينل النموذجي:</strong> الأوزان <bdi dir="ltr">{−6, −5, −4, −3}</bdi> لما نضيف <bdi dir="ltr">+100</bdi> تصير <bdi dir="ltr">{94, 95, 96, 97}</bdi> — نفس الترتيب بالضبط ونفس الأضلاع المختارة!</li>
+            <li data-en-only><strong>Model Exam Example:</strong> Weights <code>{−6, −5, −4, −3}</code> shifted by <code>+100</code> become <code>{94, 95, 96, 97}</code> — identical sorted order and identical MST edges!</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- Q09: Problem Set A Q5 -->
+    <section class="exam-q-card" data-sources="f2020">
+      <div class="exam-q-head">
+        <h3>
+          <span data-en-only>Q09 · Greedy Recursive Activity Selector — Complete Step-by-Step Trace (Q5)</span>
+          <span data-ar-only>س09 · خوارزمية اختيار الأنشطة الجشعة (<bdi dir="ltr">Recursive-Activity-Selector</bdi>) — التتبع الكامل (<bdi dir="ltr">Q5</bdi>)</span>
+        </h3>
+        <div class="q-badge-row">
+          <span class="badge-source">Problem Set A</span>
+          <span class="badge-topic">Greedy Techniques</span>
+          <span class="badge-pts">16 pts</span>
+        </div>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin:0 0 6px;">Trace <code>Recursive-Activity-Selector(s, f, i, j)</code> starting with <code>i = 0, j = 8</code> on the following activities (sorted by finish time <code>fᵢ</code>):</p>
+        <table class="data-table" style="margin-block:8px;">
+          <thead>
+            <tr><th><code>i</code></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong><code>sᵢ</code></strong></td><td>—</td><td>1</td><td>3</td><td>2</td><td>0</td><td>5</td><td>8</td><td>11</td></tr>
+            <tr><td><strong><code>fᵢ</code></strong></td><td>0</td><td>3</td><td>4</td><td>5</td><td>7</td><td>9</td><td>10</td><td>12</td></tr>
+          </tbody>
+        </table>
+<pre>Recursive-Activity-Selector(s, f, i, j):
+    m &larr; i + 1
+    while m &lt; j and s[m] &lt; f[i] do
+        m &larr; m + 1
+    if m &lt; j then return {a_m} &cup; Recursive-Activity-Selector(s, f, m, j)
+    else return &empty;</pre>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-ar-only>اعرض التتبع النموذجي خطوة بخطوة — س09 (مجموعة A)</span>
+          <span data-en-only>Show Model Step-by-Step Trace — Q09 (Problem Set A)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Call <code>(i, j)</code></th>
+                <th><code>fᵢ</code></th>
+                <th>While-Loop Trace (<code>m &lt; 8</code> and <code>sₘ &lt; fᵢ</code>)</th>
+                <th>Selected</th>
+                <th>Next Call</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono-ltr">(0, 8)</td><td>0</td>
+                <td><code>m = 1</code>: <code>s₁ = 1 &lt; 0</code> is False → exit loop</td>
+                <td><strong><code>a₁</code></strong></td>
+                <td class="mono-ltr">(1, 8)</td>
+              </tr>
+              <tr>
+                <td class="mono-ltr">(1, 8)</td><td>3</td>
+                <td><code>m = 2</code>: <code>s₂ = 3 &lt; 3</code> is False → exit loop</td>
+                <td><strong><code>a₂</code></strong></td>
+                <td class="mono-ltr">(2, 8)</td>
+              </tr>
+              <tr>
+                <td class="mono-ltr">(2, 8)</td><td>4</td>
+                <td><code>m = 3</code> (<code>s₃=2 &lt; 4</code> True) → <code>m = 4</code> (<code>s₄=0 &lt; 4</code> True) → <code>m = 5</code> (<code>s₅=5 &lt; 4</code> False)</td>
+                <td><strong><code>a₅</code></strong></td>
+                <td class="mono-ltr">(5, 8)</td>
+              </tr>
+              <tr>
+                <td class="mono-ltr">(5, 8)</td><td>9</td>
+                <td><code>m = 6</code> (<code>s₆=8 &lt; 9</code> True) → <code>m = 7</code> (<code>s₇=11 &lt; 9</code> False)</td>
+                <td><strong><code>a₇</code></strong></td>
+                <td class="mono-ltr">(7, 8)</td>
+              </tr>
+              <tr>
+                <td class="mono-ltr">(7, 8)</td><td>12</td>
+                <td><code>m = 8</code>: <code>8 &lt; 8</code> is False → return <code>∅</code></td>
+                <td>—</td>
+                <td>Stop</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="margin:8px 0 0;">
+            <span class="ans-pill"><span data-ar-only>أكبر مجموعة أنشطة متوافقة = { a₁, a₂, a₅, a₇ }</span><span data-en-only>Largest Compatible Activity Set = { a₁, a₂, a₅, a₇ }</span></span>
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <!-- Q10: Problem Set A Q7 + Problem Set B Q2(ii) -->
+    <section class="exam-q-card" data-sources="f2020 s2021">
+      <div class="exam-q-head">
+        <h3>
+          <span data-en-only>Q10 · Dijkstra's Algorithm Directed Trace &amp; Priority Queue Complexities (Problem Set A Q7 &amp; Problem Set B Q2)</span>
+          <span data-ar-only>س10 · تتبع <bdi dir="ltr">Dijkstra</bdi> على رسم موجه + تعقيد الـ <bdi dir="ltr">Min-Heap</bdi> مقابل <bdi dir="ltr">Linked List</bdi></span>
+        </h3>
+        <div class="q-badge-row">
+          <span class="badge-source">Problem Set A &amp; Problem Set B</span>
+          <span class="badge-topic">Dijkstra's Algorithm</span>
+          <span class="badge-pts">12 pts</span>
+        </div>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin:0 0 6px;"><strong>(i) Problem Set A Q7:</strong> Apply Dijkstra's algorithm from source vertex <code>a</code> on the directed weighted graph with edges: <code>a→b (10), a→d (30), a→e (100), b→c (50), d→c (20), d→e (60), c→e (10)</code>.</p>
+        <p style="margin:0;"><strong>(ii) Complexity Comparison:</strong> What is the total running time of Dijkstra's algorithm when the min-priority queue is implemented as: (a) a <strong>Min-Heap</strong> (Problem Set A Q7ii), vs. (b) a <strong>Linked List</strong> (Problem Set B Q2ii)?</p>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-ar-only>اعرض الحل النموذجي والجدول الكامل — س10 (مجموعة A ومجموعة B)</span>
+          <span data-en-only>Show Model Trace &amp; Complexities — Q10 (Problem Set A &amp; Problem Set B)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Selected Tree Vertex</th>
+                <th>Remaining Vertices (Priority Queue <code>Q</code>)</th>
+                <th>Relaxation Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono-ltr"><strong>a(−, 0)</strong></td>
+                <td class="mono-ltr">b(a, 10), c(−, ∞), d(a, 30), e(a, 100)</td>
+                <td><span data-ar-only>تحديث جيران <bdi dir="ltr">a</bdi></span><span data-en-only>Relax outgoing edges of <code>a</code></span></td>
+              </tr>
+              <tr>
+                <td class="mono-ltr"><strong>b(a, 10)</strong></td>
+                <td class="mono-ltr">c(b, 10+50 = 60), d(a, 30), e(a, 100)</td>
+                <td><span data-ar-only>اختيار <bdi dir="ltr">b</bdi> وتحديث <bdi dir="ltr">c</bdi> إلى 60</span><span data-en-only>Extract <code>b</code>; relax <code>c</code> to 60</span></td>
+              </tr>
+              <tr>
+                <td class="mono-ltr"><strong>d(a, 30)</strong></td>
+                <td class="mono-ltr">c(d, 30+20 = 50), e(d, 30+60 = 90)</td>
+                <td><span data-ar-only>اختيار <bdi dir="ltr">d</bdi> وتحسين <bdi dir="ltr">c</bdi> إلى 50 و <bdi dir="ltr">e</bdi> إلى 90</span><span data-en-only>Extract <code>d</code>; improve <code>c</code> to 50 and <code>e</code> to 90</span></td>
+              </tr>
+              <tr>
+                <td class="mono-ltr"><strong>c(d, 50)</strong></td>
+                <td class="mono-ltr">e(c, 50+10 = 60)</td>
+                <td><span data-ar-only>اختيار <bdi dir="ltr">c</bdi> وتحسين <bdi dir="ltr">e</bdi> إلى 60</span><span data-en-only>Extract <code>c</code>; improve <code>e</code> to 60</span></td>
+              </tr>
+              <tr>
+                <td class="mono-ltr"><strong>e(c, 60)</strong></td>
+                <td class="mono-ltr">Empty</td>
+                <td><span data-ar-only>انتهت الخوارزمية</span><span data-en-only>All vertices finalized</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <math display="block">
+            <mtext>Min-Heap:&nbsp;</mtext><mi>O</mi><mo>(</mo><mo>|</mo><mi>E</mi><mo>|</mo><mo>log</mo><mo>|</mo><mi>V</mi><mo>|</mo><mo>)</mo>
+            <mspace width="2em"/>
+            <mtext>Linked List / Unsorted Array:&nbsp;</mtext><mi>O</mi><mo>(</mo><msup><mrow><mo>|</mo><mi>V</mi><mo>|</mo></mrow><mn>2</mn></msup><mo>+</mo><mo>|</mo><mi>E</mi><mo>|</mo><mo>)</mo><mo>=</mo><mi>O</mi><mo>(</mo><msup><mrow><mo>|</mo><mi>V</mi><mo>|</mo></mrow><mn>2</mn></msup><mo>)</mo>
+          </math>
+        </div>
+      </details>
+    </section>
+
+    <!-- Q11: Problem Set C Q3(a,b) -->
+    <section class="exam-q-card" data-sources="w2023">
+      <div class="exam-q-head">
+        <h3>
+          <span data-en-only>Q11 · 5 Characteristics of Greedy Techniques &amp; Undirected Dijkstra Trace from s (Q3a–b)</span>
+          <span data-ar-only>س11 · 5 خصائص للخوارزميات الجشعة + تتبع <bdi dir="ltr">Dijkstra</bdi> على رسم غير موجه من <bdi dir="ltr">s</bdi> (<bdi dir="ltr">Q3a–b</bdi>)</span>
+        </h3>
+        <div class="q-badge-row">
+          <span class="badge-source">Problem Set C</span>
+          <span class="badge-topic">Greedy &amp; Dijkstra</span>
+          <span class="badge-pts">25 pts</span>
+        </div>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin:0 0 6px;"><strong>(a) (5 pts):</strong> Write down 05 characteristics / properties of Greedy Techniques.</p>
+        <p style="margin:0;"><strong>(b) (20 pts):</strong> Run Dijkstra's algorithm on the <strong>undirected</strong> graph (vertices <code>s, t, x, y, z</code>) from source <code>s</code>. Break ties in ascending alphabetical order. Show <code>VT</code> and <code>Q</code> at every step and list the final shortest paths.</p>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-ar-only>اعرض الحل النموذجي الكامل — س11 (مجموعة C)</span>
+          <span data-en-only>Show Step-by-Step Solution — Q11 (Problem Set C)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <p><strong><span data-ar-only>الجزء (a) — 5 خصائص نموذجية للخوارزميات الجشعة:</span><span data-en-only>Part (a) — 5 Model Characteristics of Greedy Techniques:</span></strong></p>
+          <ol style="margin:0 0 12px; padding-inline-start:20px;">
+            <li>Make a greedy choice first, then solve the remaining subproblem.</li>
+            <li>Each choice depends on previous choices (not on future subproblems).</li>
+            <li>Uses a bottom-up / iterative phase-by-phase construction.</li>
+            <li>Known as a <strong>Local Optimization</strong> technique.</li>
+            <li>Every choice must be <strong>Feasible</strong>, <strong>Locally Optimal</strong>, and <strong>Irrevocable</strong>.</li>
+          </ol>
+
+          <p><strong><span data-ar-only>الجزء (b) — تتبع <bdi dir="ltr">VT</bdi> و <bdi dir="ltr">Q</bdi> خطوة بخطوة:</span><span data-en-only>Part (b) — Step-by-Step <code>VT</code> and <code>Q</code> Trace:</span></strong></p>
+          <table class="data-table">
+            <thead>
+              <tr><th>Tree Vertices (<code>VT</code>)</th><th>Priority Queue (<code>Q</code>)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono-ltr">—</td><td class="mono-ltr">s(−, ∞), t(−, ∞), x(−, ∞), y(−, ∞), z(−, ∞)</td></tr>
+              <tr><td class="mono-ltr">{}</td><td class="mono-ltr"><strong>s(−, 0)</strong>, t(−, ∞), x(−, ∞), y(−, ∞), z(−, ∞)</td></tr>
+              <tr><td class="mono-ltr">{ s }</td><td class="mono-ltr">t(s, 10), x(−, ∞), <strong>y(s, 5)</strong>, z(s, 7)</td></tr>
+              <tr><td class="mono-ltr">{ s, y }</td><td class="mono-ltr"><strong>t(y, 7)</strong>, x(y, 14), z(s, 7) <span style="color:var(--ink-muted); font-size:0.8rem;">(tie 7: pick t before z)</span></td></tr>
+              <tr><td class="mono-ltr">{ s, y, t }</td><td class="mono-ltr">x(t, 8), <strong>z(s, 7)</strong></td></tr>
+              <tr><td class="mono-ltr">{ s, y, t, z }</td><td class="mono-ltr"><strong>x(t, 8)</strong></td></tr>
+              <tr><td class="mono-ltr">{ s, y, t, z, x }</td><td class="mono-ltr">Empty</td></tr>
+            </tbody>
+          </table>
+
+          <p><strong><span data-ar-only>جدول أقصر المسارات النهائية من <bdi dir="ltr">s</bdi>:</span><span data-en-only>Final Shortest Paths from <code>s</code>:</span></strong></p>
+          <table class="data-table">
+            <thead><tr><th>Destination</th><th>Shortest Path</th><th>Distance</th></tr></thead>
+            <tbody>
+              <tr><td><code>y</code></td><td class="mono-ltr">s → y</td><td><strong>5</strong></td></tr>
+              <tr><td><code>t</code></td><td class="mono-ltr">s → y → t</td><td><strong>7</strong></td></tr>
+              <tr><td><code>z</code></td><td class="mono-ltr">s → z</td><td><strong>7</strong></td></tr>
+              <tr><td><code>x</code></td><td class="mono-ltr">s → y → t → x</td><td><strong>8</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- Q12: Problem Set D Q3(b) -->
+    <section class="exam-q-card" data-sources="w2023m">
+      <div class="exam-q-head">
+        <h3>
+          <span data-en-only>Q12 · 9-Vertex Dijkstra's Algorithm Trace from Source a (Q3b)</span>
+          <span data-ar-only>س12 · تتبع <bdi dir="ltr">Dijkstra</bdi> على رسم من 9 رؤوس من المصدر <bdi dir="ltr">a</bdi> (<bdi dir="ltr">Q3b</bdi>)</span>
+        </h3>
+        <div class="q-badge-row">
+          <span class="badge-source">Problem Set D</span>
+          <span class="badge-topic">Dijkstra's Algorithm</span>
+          <span class="badge-pts">15 pts</span>
+        </div>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin:0;">Find the shortest path from source vertex <code>a</code> to all other vertices <code>{b, c, d, e, f, g, h, i}</code> using Dijkstra's algorithm (break ties in ascending alphabetical order). Show <code>VT</code> and <code>Q</code> whenever there is a change, and list all final shortest paths with their distances.</p>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-ar-only>اعرض تتبع الـ 9 رؤوس النموذجي الكامل — س12 (مجموعة D)</span>
+          <span data-en-only>Show Model 9-Vertex Trace &amp; Paths — Q12 (Problem Set D)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <table class="data-table">
+            <thead>
+              <tr><th><code>VT</code></th><th>Priority Queue (<code>Q</code>)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono-ltr">{}</td><td class="mono-ltr"><strong>a(−, 0)</strong>, b(−, ∞), c(−, ∞), d(−, ∞), e(−, ∞), f(−, ∞), g(−, ∞), h(−, ∞), i(−, ∞)</td></tr>
+              <tr><td class="mono-ltr">{a}</td><td class="mono-ltr"><strong>b(a, 4)</strong>, c(−, ∞), d(−, ∞), e(−, ∞), f(−, ∞), g(−, ∞), h(a, 8), i(−, ∞)</td></tr>
+              <tr><td class="mono-ltr">{a, b}</td><td class="mono-ltr">c(b, 12), d(−, ∞), e(−, ∞), f(−, ∞), g(−, ∞), <strong>h(a, 8)</strong>, i(−, ∞)</td></tr>
+              <tr><td class="mono-ltr">{a, b, h}</td><td class="mono-ltr"><strong>c(b, 12)</strong>, d(−, ∞), e(−, ∞), f(−, ∞), g(−, ∞), i(h, 15)</td></tr>
+              <tr><td class="mono-ltr">{a, b, h, c}</td><td class="mono-ltr">d(c, 19), e(−, ∞), f(c, 16), g(−, ∞), <strong>i(c, 14)</strong></td></tr>
+              <tr><td class="mono-ltr">{a, b, h, c, i}</td><td class="mono-ltr">d(c, 19), e(−, ∞), <strong>f(c, 16)</strong>, g(i, 20)</td></tr>
+              <tr><td class="mono-ltr">{a, b, h, c, i, f}</td><td class="mono-ltr">d(c, 19), e(f, 26), <strong>g(f, 18)</strong></td></tr>
+              <tr><td class="mono-ltr">{a, b, h, c, i, f, g}</td><td class="mono-ltr"><strong>d(c, 19)</strong>, e(f, 26)</td></tr>
+              <tr><td class="mono-ltr">{a, b, h, c, i, f, g, d}</td><td class="mono-ltr"><strong>e(f, 26)</strong></td></tr>
+              <tr><td class="mono-ltr">{a, b, h, c, i, f, g, d, e}</td><td class="mono-ltr">Empty</td></tr>
+            </tbody>
+          </table>
+
+          <p><strong><span data-ar-only>أقصر المسارات النهائية من <bdi dir="ltr">a</bdi>:</span><span data-en-only>Final Shortest Paths from <code>a</code>:</span></strong></p>
+          <table class="data-table">
+            <thead>
+              <tr><th>Vertex</th><th>Path</th><th>Dist</th><th>Vertex</th><th>Path</th><th>Dist</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>b</strong></td><td class="mono-ltr">a → b</td><td><strong>4</strong></td><td><strong>f</strong></td><td class="mono-ltr">a → b → c → f</td><td><strong>16</strong></td></tr>
+              <tr><td><strong>c</strong></td><td class="mono-ltr">a → b → c</td><td><strong>12</strong></td><td><strong>g</strong></td><td class="mono-ltr">a → b → c → f → g</td><td><strong>18</strong></td></tr>
+              <tr><td><strong>d</strong></td><td class="mono-ltr">a → b → c → d</td><td><strong>19</strong></td><td><strong>h</strong></td><td class="mono-ltr">a → h</td><td><strong>8</strong></td></tr>
+              <tr><td><strong>e</strong></td><td class="mono-ltr">a → b → c → f → e</td><td><strong>26</strong></td><td><strong>i</strong></td><td class="mono-ltr">a → b → c → i</td><td><strong>14</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- Q13: Concept Drill Bank — Kruskal, Dijkstra & Huffman -->
+    <section class="exam-q-card" data-sources="pool">
+      <div class="exam-q-head">
+        <h3>
+          <span data-en-only>Q13 · Concept Drill Bank — Kruskal, Dijkstra &amp; Huffman Coding Drill</span>
+          <span data-ar-only>س13 · تجميعة تمارين المفاهيم — <bdi dir="ltr">Kruskal</bdi> و <bdi dir="ltr">Dijkstra</bdi> وترميز <bdi dir="ltr">Huffman</bdi></span>
+        </h3>
+        <div class="q-badge-row">
+          <span class="badge-source">Concept Drill Bank</span>
+          <span class="badge-topic">Kruskal / Dijkstra / Huffman</span>
+          <span class="badge-pts">7 Concept Checks</span>
+        </div>
+      </div>
+
+      <div class="exam-verbatim">
+        <ol style="margin:0; padding-inline-start:20px;">
+          <li>"If a decision is made, it cannot be altered in coming steps" — this greedy choice property is called: <code>(a) Irrevocable &nbsp;(b) Feasible &nbsp;(c) Locally Optimal &nbsp;(d) Revocable</code></li>
+          <li>Which is <strong>NOT a valid step</strong> in Kruskal's Algorithm? <code>(a) Add smallest edge if it creates a cycle &nbsp;(b) Pick smallest edge &nbsp;(c) Continue until all edges processed &nbsp;(d) Skip edge if it creates a cycle</code></li>
+          <li>What is the running time of Kruskal's Algorithm? <code>(a) O(E log E) &nbsp;(b) O(E) &nbsp;(c) O(V−1) &nbsp;(d) O(V)</code></li>
+          <li>Which of the following is <strong>NOT true</strong> for Dijkstra's Algorithm? <code>(a) We want a single shortest path starting at source visiting ALL other vertices &nbsp;(b) Single-source shortest paths &nbsp;(c) Finds shortest paths from source to each other vertex &nbsp;(d) Used to find shortest paths</code></li>
+          <li>What is Dijkstra's running time with an <strong>adjacency matrix</strong> and <strong>unsorted array</strong> priority queue? <code>(a) O(|V|²) &nbsp;(b) O(E log V) &nbsp;(c) O(|V|) &nbsp;(d) O(V log E)</code></li>
+          <li>In Huffman variable-length encoding, shorter codewords are assigned to: <code>(a) More frequent characters &nbsp;(b) Less frequent characters &nbsp;(c) Depends on file size &nbsp;(d) Random</code></li>
+          <li>In a Huffman Tree, code bits are read from root to leaf and placed _______. What is Huffman's running time? <code>(a) Left to right, O(n log n) &nbsp;(b) Right to left, O(n) &nbsp;(c) Leaf to root, O(n²)</code></li>
+        </ol>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-ar-only>اعرض الإجابات النموذجية — س13 (تمارين المفاهيم)</span>
+          <span data-en-only>Show Model Answers — Q13 (Concept Drills)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <ol style="margin:0; padding-inline-start:20px; line-height:1.8;">
+            <li><span class="ans-pill">Irrevocable</span> — <span data-ar-only>القرار الجشع لا رجعة فيه (<bdi dir="ltr">Irrevocable</bdi>).</span><span data-en-only>Greedy choices cannot be undone once committed.</span></li>
+            <li><span class="ans-pill">Add the smallest weight edge if it creates a cycle</span> — <span data-ar-only>الشجرة الممتدة لازم تكون بدون دورات (<bdi dir="ltr">acyclic</bdi>)، فأي ضلع يسوي دورة نرفضه فورا.</span><span data-en-only>A spanning tree must remain acyclic; Kruskal always rejects edges forming a cycle.</span></li>
+            <li><span class="ans-pill">O(|E| log |E|)</span> — <span data-ar-only>بسبب فرز الأضلاع في البداية.</span><span data-en-only>Dominated by sorting all <code>|E|</code> edges.</span></li>
+            <li><span class="ans-pill">Single shortest path visiting all other vertices</span> — <span data-ar-only>فخ مشهور! <bdi dir="ltr">Dijkstra</bdi> تجيب أقصر مسار منفصل لكل رأس، مو مسار واحد يمر على كل الرؤوس (هذي <bdi dir="ltr">TSP</bdi>).</span><span data-en-only>Classic exam trap! Visiting all vertices in one path is TSP/Hamiltonian; Dijkstra finds individual shortest paths from the source to each vertex.</span></li>
+            <li><span class="ans-pill">O(|V|²)</span> — <span data-ar-only>مصفوفة مجاورة مع مصفوفة غير مرتبة تعطينا <bdi dir="ltr">O(|V|²)</bdi>.</span><span data-en-only>Scanning an unsorted array <code>|V|</code> times plus scanning matrix rows yields <code>O(|V|²)</code>.</span></li>
+            <li><span class="ans-pill">More frequent characters</span> — <span data-ar-only>عشان نضغط الملف بأكبر قدر ممكن، الحروف الأكثر تكرارا تاخذ أقصر كود.</span><span data-en-only>Assigning shorter bitstrings to higher-frequency symbols minimizes expected code length.</span></li>
+            <li><span class="ans-pill">Left to right, running time O(n log n)</span> — <span data-ar-only>نقرأ البتات من الجذر للورقة من اليسار لليمين، والوقت <bdi dir="ltr">O(n log n)</bdi> باستخدام <bdi dir="ltr">Min-Heap</bdi>.</span><span data-en-only>Bits are appended left-to-right from root to leaf; building the tree with a min-heap takes <code>O(n log n)</code>.</span></li>
+          </ol>
+        </div>
+      </details>
+    </section>
+  </article>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 05: MAX-FLOW & BIPARTITE MATCHING                              -->
+  <!-- ====================================================================== -->
+  <article class="sheet" id="sec-matching">
+    <div class="sheet-header">
+      <h2 data-en-only>05 · Iterative Improvement: Maximum Bipartite Matching</h2>
+      <h2 data-ar-only>05 · التحسين التكراري: المطابقة الثنائية العظمى (<bdi dir="ltr">Bipartite Matching</bdi>)</h2>
+      <span class="sheet-tag"><span data-en-only>2 Worked Problems</span><span data-ar-only>سؤالين مسائل تطبيقية</span></span>
+    </div>
+
+    <!-- Q14: Problem Set A Q4 & Problem Set B Q5(b) -->
+    <section class="exam-q-card" data-sources="f2020 s2021">
+      <div class="exam-q-head">
+        <h3>
+          <span data-en-only>Q14 · Maximum Bipartite Matching via Augmenting Paths (Repeated in Problem Set A Q4 &amp; Problem Set B Q5b!)</span>
+          <span data-ar-only>س14 · المطابقة الثنائية العظمى بالمسارات المعززة (تكرر نصا في مجموعة A ومجموعة B!)</span>
+        </h3>
+        <div class="q-badge-row">
+          <span class="badge-source">Problem Set A &amp; Problem Set B</span>
+          <span class="badge-topic">Bipartite Matching</span>
+          <span class="badge-pts">16 pts</span>
+        </div>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin:0;">Apply the maximum-matching iterative improvement algorithm to the bipartite graph with left vertices <code>U = {1, 2, 3}</code> and right vertices <code>V = {4, 5, 6}</code> (edges: <code>(1,5), (1,6), (2,5), (3,4), (3,5)</code>) starting from initial matching <code>M₁ = {(1, 5)}</code>. Clearly state the <strong>augmenting path</strong> at each step.</p>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-ar-only>اعرض الحل النموذجي والرسم التوضيحي — س14 (مجموعة A ومجموعة B)</span>
+          <span data-en-only>Show Step-by-Step Solution &amp; Diagram — Q14</span>
+        </summary>
+        <div class="exam-sol-body">
+          <div class="svg-diagram-box">
+            <svg viewBox="0 0 680 185" xmlns="http://www.w3.org/2000/svg">
+              <!-- Stage 1: M1 -->
+              <g transform="translate(10, 10)">
+                <text x="85" y="14" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="700" fill="#1d1814">M1 = {(1,5)}</text>
+                <!-- Dashed unmatched edges -->
+                <g stroke="#c9bfb0" stroke-width="1.6" stroke-dasharray="4 3">
+                  <line x1="40" y1="45" x2="130" y2="145"/>
+                  <line x1="40" y1="95" x2="130" y2="95"/>
+                  <line x1="40" y1="145" x2="130" y2="45"/>
+                  <line x1="40" y1="145" x2="130" y2="95"/>
+                </g>
+                <!-- Matched edge -->
+                <line x1="40" y1="45" x2="130" y2="95" stroke="#1c6b4e" stroke-width="3.2"/>
+                <!-- Nodes -->
+                <g font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">
+                  <circle cx="40" cy="45" r="13" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/><text x="40" y="49" fill="#1d1814">1</text>
+                  <circle cx="40" cy="95" r="13" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/><text x="40" y="99" fill="#1d1814">2</text>
+                  <circle cx="40" cy="145" r="13" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/><text x="40" y="149" fill="#1d1814">3</text>
+                  <circle cx="130" cy="45" r="13" fill="#ede5d6" stroke="#b5801e" stroke-width="2"/><text x="130" y="49" fill="#1d1814">4</text>
+                  <circle cx="130" cy="95" r="13" fill="#ede5d6" stroke="#b5801e" stroke-width="2"/><text x="130" y="99" fill="#1d1814">5</text>
+                  <circle cx="130" cy="145" r="13" fill="#ede5d6" stroke="#b5801e" stroke-width="2"/><text x="130" y="149" fill="#1d1814">6</text>
+                </g>
+              </g>
+
+              <!-- Arrow 1 -->
+              <text x="215" y="90" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#b23728" font-weight="700">3-5-1-6</text>
+              <line x1="186" y1="102" x2="242" y2="102" stroke="#1d1814" stroke-width="2"/>
+              <polygon points="242,102 234,97 234,107" fill="#1d1814"/>
+
+              <!-- Stage 2: M2 -->
+              <g transform="translate(250, 10)">
+                <text x="85" y="14" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="700" fill="#1d1814">M2 = {(1,6), (3,5)}</text>
+                <g stroke="#c9bfb0" stroke-width="1.6" stroke-dasharray="4 3">
+                  <line x1="40" y1="45" x2="130" y2="95"/>
+                  <line x1="40" y1="95" x2="130" y2="95"/>
+                  <line x1="40" y1="145" x2="130" y2="45"/>
+                </g>
+                <line x1="40" y1="45" x2="130" y2="145" stroke="#1c6b4e" stroke-width="3.2"/>
+                <line x1="40" y1="145" x2="130" y2="95" stroke="#1c6b4e" stroke-width="3.2"/>
+                <g font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">
+                  <circle cx="40" cy="45" r="13" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/><text x="40" y="49" fill="#1d1814">1</text>
+                  <circle cx="40" cy="95" r="13" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/><text x="40" y="99" fill="#1d1814">2</text>
+                  <circle cx="40" cy="145" r="13" fill="#ede5d6" stroke="#1f4f78" stroke-width="2"/><text x="40" y="149" fill="#1d1814">3</text>
+                  <circle cx="130" cy="45" r="13" fill="#ede5d6" stroke="#b5801e" stroke-width="2"/><text x="130" y="49" fill="#1d1814">4</text>
+                  <circle cx="130" cy="95" r="13" fill="#ede5d6" stroke="#b5801e" stroke-width="2"/><text x="130" y="99" fill="#1d1814">5</text>
+                  <circle cx="130" cy="145" r="13" fill="#ede5d6" stroke="#b5801e" stroke-width="2"/><text x="130" y="149" fill="#1d1814">6</text>
+                </g>
+              </g>
+
+              <!-- Arrow 2 -->
+              <text x="455" y="90" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#b23728" font-weight="700">2-5-3-4</text>
+              <line x1="426" y1="102" x2="482" y2="102" stroke="#1d1814" stroke-width="2"/>
+              <polygon points="482,102 474,97 474,107" fill="#1d1814"/>
+
+              <!-- Stage 3: M3 -->
+              <g transform="translate(490, 10)">
+                <text x="85" y="14" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="700" fill="#1c6b4e">M3 = {(1,6),(2,5),(3,4)}</text>
+                <g stroke="#c9bfb0" stroke-width="1.6" stroke-dasharray="4 3">
+                  <line x1="40" y1="45" x2="130" y2="95"/>
+                  <line x1="40" y1="145" x2="130" y2="95"/>
+                </g>
+                <line x1="40" y1="45" x2="130" y2="145" stroke="#1c6b4e" stroke-width="3.2"/>
+                <line x1="40" y1="95" x2="130" y2="95" stroke="#1c6b4e" stroke-width="3.2"/>
+                <line x1="40" y1="145" x2="130" y2="45" stroke="#1c6b4e" stroke-width="3.2"/>
+                <g font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">
+                  <circle cx="40" cy="45" r="13" fill="#1c6b4e" stroke="#49b388" stroke-width="2"/><text x="40" y="49" fill="#fff">1</text>
+                  <circle cx="40" cy="95" r="13" fill="#1c6b4e" stroke="#49b388" stroke-width="2"/><text x="40" y="99" fill="#fff">2</text>
+                  <circle cx="40" cy="145" r="13" fill="#1c6b4e" stroke="#49b388" stroke-width="2"/><text x="40" y="149" fill="#fff">3</text>
+                  <circle cx="130" cy="45" r="13" fill="#1c6b4e" stroke="#49b388" stroke-width="2"/><text x="130" y="49" fill="#fff">4</text>
+                  <circle cx="130" cy="95" r="13" fill="#1c6b4e" stroke="#49b388" stroke-width="2"/><text x="130" y="99" fill="#fff">5</text>
+                  <circle cx="130" cy="145" r="13" fill="#1c6b4e" stroke="#49b388" stroke-width="2"/><text x="130" y="149" fill="#fff">6</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <ol style="margin:0; padding-inline-start:20px; line-height:1.8;">
+            <li data-ar-only><strong>التحسين الأول:</strong> المسار المعزز هو <bdi dir="ltr"><code>3 — 5 — 1 — 6</code></bdi>. نشيل الضلع المطابق <bdi dir="ltr">(1, 5)</bdi> ونضيف <bdi dir="ltr">(3, 5)</bdi> و <bdi dir="ltr">(1, 6)</bdi> ← تصير المطابقة <bdi dir="ltr"><code>M₂ = {(1, 6), (3, 5)}</code></bdi>.</li>
+            <li data-en-only><strong>Augmentation 1:</strong> Augmenting path is <code>3 — 5 — 1 — 6</code>. Remove matched edge <code>(1, 5)</code> and add <code>(3, 5)</code> and <code>(1, 6)</code> → <code>M₂ = {(1, 6), (3, 5)}</code>.</li>
+            <li data-ar-only><strong>التحسين الثاني:</strong> المسار المعزز هو <bdi dir="ltr"><code>2 — 5 — 3 — 4</code></bdi>. نشيل <bdi dir="ltr">(3, 5)</bdi> ونضيف <bdi dir="ltr">(2, 5)</bdi> و <bdi dir="ltr">(3, 4)</bdi> ← تصير المطابقة <bdi dir="ltr"><code>M₃ = {(1, 6), (2, 5), (3, 4)}</code></bdi>.</li>
+            <li data-en-only><strong>Augmentation 2:</strong> Augmenting path is <code>2 — 5 — 3 — 4</code>. Remove matched edge <code>(3, 5)</code> and add <code>(2, 5)</code> and <code>(3, 4)</code> → <code>M₃ = {(1, 6), (2, 5), (3, 4)}</code>.</li>
+          </ol>
+          <p style="margin:8px 0 0;">
+            <span class="ans-pill"><span data-ar-only>النتيجة: M₃ مطابقة عظمى وكاملة (Perfect Matching) بحجم 3!</span><span data-en-only>Result: M₃ is both a Maximum AND Perfect Matching (size 3 = |U| = |V|)!</span></span>
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <!-- Q15: Problem Set B Q5(a) -->
+    <section class="exam-q-card" data-sources="s2021">
+      <div class="exam-q-head">
+        <h3>
+          <span data-en-only>Q15 · Linear-Time Algorithm for Maximum Matching in a Tree (Q5a)</span>
+          <span data-ar-only>س15 · تصميم خوارزمية خطية لإيجاد المطابقة العظمى في شجرة (<bdi dir="ltr">Q5a</bdi>)</span>
+        </h3>
+        <div class="q-badge-row">
+          <span class="badge-source">Problem Set B</span>
+          <span class="badge-topic">Bipartite Matching</span>
+          <span class="badge-pts">7 pts</span>
+        </div>
+      </div>
+
+      <div class="exam-verbatim">
+        <p style="margin:0;">Design a <strong>linear-time</strong> algorithm for finding a <strong>maximum matching in a tree</strong>. Also determine its time efficiency.</p>
+      </div>
+
+      <details class="derive-box exam-sol">
+        <summary>
+          <span data-ar-only>اعرض الحل النموذجي والتحليل — س15 (مجموعة B)</span>
+          <span data-en-only>Show Model Algorithm &amp; Efficiency — Q15 (Problem Set B)</span>
+        </summary>
+        <div class="exam-sol-body">
+          <p data-ar-only><strong>الفكرة الذكية:</strong> أي شجرة هي رسم ثنائي (<bdi dir="ltr">Bipartite Graph</bdi>) بدون دورات، وفيها دايم ورقة (<bdi dir="ltr">leaf</bdi> درجتها 1). نطابق أي ورقة <bdi dir="ltr">v</bdi> مع أبوها الوحيد <bdi dir="ltr">u</bdi>، ونحذف الرأسين <bdi dir="ltr">v</bdi> و <bdi dir="ltr">u</bdi> وكل أضلاعهم، ونكرر لين ما يبقى أي ضلع!</p>
+          <p data-en-only><strong>Key Insight:</strong> Every tree is an acyclic bipartite graph with leaves (degree-1 vertices). Greedily matching any leaf <code>v</code> to its unique neighbor <code>u</code> and deleting both <code>u</code> and <code>v</code> is always optimal (exchange argument: any matching can only match <code>u</code> to at most one edge anyway).</p>
+<pre class="code-block">Algorithm TreeMaxMatching(T = (V, E))
+    M &larr; &empty;
+    Compute degree[x] for all x &isin; V
+    Initialize queue Q with all leaves (vertices with degree[x] = 1)
+    while Q is not empty do
+        v &larr; dequeue(Q)
+        if v is already deleted or degree[v] = 0 then continue
+        u &larr; unique remaining neighbor of v
+        M &larr; M &cup; {(v, u)}
+        Mark v and u as deleted
+        for each remaining neighbor w of u do
+            degree[w] &larr; degree[w] - 1
+            if degree[w] = 1 then enqueue(Q, w)
+    return M</pre>
+          <math display="block">
+            <mtext>Since a tree has&nbsp;</mtext><mo>|</mo><mi>E</mi><mo>|</mo><mo>=</mo><mo>|</mo><mi>V</mi><mo>|</mo><mo>−</mo><mn>1</mn>
+            <mtext>, every vertex &amp; edge is processed at most once:&nbsp;</mtext>
+            <mi>T</mi><mo>(</mo><mo>|</mo><mi>V</mi><mo>|</mo><mo>)</mo><mo>=</mo><mi>Θ</mi><mo>(</mo><mo>|</mo><mi>V</mi><mo>|</mo><mo>)</mo>
+          </math>
+        </div>
+      </details>
+    </section>
+  </article>
+
+  <!-- ====================================================================== -->
+  <!-- SECTION 06: CROSS-REFERENCE FOR BACKTRACKING, B&B & P/NP               -->
+  <!-- ====================================================================== -->
+  <article class="sheet" id="sec-ch05-06">
+    <div class="sheet-header">
+      <h2 data-en-only>06 · Backtracking, Branch &amp; Bound &amp; P / NP (Review Set E &amp; Simulator)</h2>
+      <h2 data-ar-only>06 · التراجع والتفرع والتحديد و <bdi dir="ltr">P / NP</bdi> (مجموعة المراجعة E والمحاكي)</h2>
+      <span class="sheet-tag"><span data-en-only>Latest 2025 Coverage</span><span data-ar-only>تغطية فاينل 2025</span></span>
+    </div>
+
+    <p data-ar-only style="margin-top:0;">مواضيع <bdi dir="ltr">Backtracking</bdi> (<bdi dir="ltr">Subset-Sum</bdi> و <bdi dir="ltr">N-Queens</bdi>) و <bdi dir="ltr">Branch &amp; Bound</bdi> و <bdi dir="ltr">P / NP / NP-Complete</bdi> موجودة ومحلولة بالكامل في مجموعة المراجعة E وفي محاكي الاختبار:</p>
+    <p data-en-only style="margin-top:0;">Topics covering <strong>Backtracking</strong> (Subset-Sum &amp; N-Queens), <strong>Branch &amp; Bound</strong>, and <strong>P / NP / NP-Complete</strong> were introduced in the newer curriculum and are fully solved in the Review Set E and Exam Simulator:</p>
+
+    <div class="crossref-grid">
+      <a class="crossref-card" href="ch06-p-np-final-exam.html#sec-final-exam">
+        <div>
+          <h3><span data-ar-only>مجموعة المراجعة E المحلول بالكامل</span><span data-en-only>Complete Solved Review Set E</span></h3>
+          <p data-ar-only>يتضمن <bdi dir="ltr">Horspool (BAOBAB)</bdi> و <bdi dir="ltr">Max-Flow</bdi> و <bdi dir="ltr">Subset-Sum Backtracking</bdi> (مع رسم الشجرة المقلمة) وأسئلة <bdi dir="ltr">P / NP / NP-Complete</bdi>.</p>
+          <p data-en-only>Includes Horspool (<code>BAOBAB</code>), Max-Flow, Subset-Sum Backtracking with full pruned state-space tree, and P/NP/NP-Complete questions.</p>
+        </div>
+        <span class="crossref-cta"><span data-ar-only>افتح مجموعة المراجعة E ←</span><span data-en-only>Open Review Set E →</span></span>
+      </a>
+
+      <a class="crossref-card" href="exam-simulator.html">
+        <div>
+          <h3><span data-ar-only>محاكي الاختبار النهائي المقالي (120 دقيقة)</span><span data-en-only>Timed Makali Final Exam Simulator</span></h3>
+          <p data-ar-only>اختبر نفسك بمؤقت حقيقي على <bdi dir="ltr">Change-Making</bdi> و <bdi dir="ltr">Max-Flow</bdi> و <bdi dir="ltr">Branch &amp; Bound (Assignment)</bdi> و <bdi dir="ltr">3-SAT ≤_p CLIQUE</bdi> مع تصحيح ذاتي فوري.</p>
+          <p data-en-only>Practice under real 120-minute exam conditions on Change-Making, Max-Flow, Branch &amp; Bound, and 3-SAT → CLIQUE with instant self-grading.</p>
+        </div>
+        <span class="crossref-cta"><span data-ar-only>افتح محاكي الفاينل ←</span><span data-en-only>Open Exam Simulator →</span></span>
+      </a>
+    </div>
+  </article>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const expandBtn = document.getElementById('btn-expand-all');
+  const collapseBtn = document.getElementById('btn-collapse-all');
+  const allDetails = () => document.querySelectorAll('.exam-q-card:not([hidden]) details.exam-sol');
+
+  if (expandBtn) {
+    expandBtn.addEventListener('click', () => {
+      allDetails().forEach(d => { d.open = true; });
+    });
+  }
+  if (collapseBtn) {
+    collapseBtn.addEventListener('click', () => {
+      document.querySelectorAll('details.exam-sol').forEach(d => { d.open = false; });
+    });
+  }
+
+  // Source Exam Filter Pills
+  const filterWrap = document.getElementById('source-filters');
+  const cards = Array.from(document.querySelectorAll('.exam-q-card'));
+  const sheets = Array.from(document.querySelectorAll('article.sheet[id^="sec-"]'));
+
+  if (filterWrap) {
+    filterWrap.addEventListener('click', e => {
+      const btn = e.target.closest('.filter-pill');
+      if (!btn) return;
+      const filter = btn.dataset.filter;
+
+      filterWrap.querySelectorAll('.filter-pill').forEach(b => {
+        b.classList.toggle('is-active', b === btn);
+      });
+
+      cards.forEach(card => {
+        const srcs = (card.dataset.sources || '').split(/\s+/);
+        const show = filter === 'all' || srcs.includes(filter);
+        card.hidden = !show;
+      });
+
+      // Hide empty topic sheets (except the cross-ref sheet)
+      sheets.forEach(sheet => {
+        if (sheet.id === 'sec-ch05-06') return;
+        const visibleCards = sheet.querySelectorAll('.exam-q-card:not([hidden])').length;
+        sheet.hidden = visibleCards === 0;
+      });
+    });
+  }
+})();
+</script>
+<script src="../workshop-ui.js"></script>
+</body>
+</html>

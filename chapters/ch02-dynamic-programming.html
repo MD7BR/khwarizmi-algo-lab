@@ -129,88 +129,6 @@
 }
 .dp-choice-btn:active:not(:disabled) { transform: scale(0.98); }
 
-/* LCS Matrix */
-.lcs-grid {
-  display: grid;
-  gap: 4px;
-  width: max-content;
-  margin-inline: auto;
-}
-.lcs-hdr {
-  width: 46px;
-  height: 36px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--brass-bright);
-  background: rgba(216, 166, 66, 0.08);
-  border-radius: 5px;
-}
-.lcs-hdr .sub { font-size: 0.6rem; color: var(--chalk-muted); font-weight: 400; }
-.lcs-cell {
-  width: 46px;
-  height: 44px;
-  border-radius: 5px;
-  background: var(--walnut-800);
-  border: 1.5px solid var(--walnut-line);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--chalk-primary);
-  position: relative;
-  user-select: none;
-  transition: background-color 200ms ease, border-color 200ms ease, transform 180ms var(--ease-kinetic);
-}
-.lcs-cell .dir-arrow {
-  position: absolute;
-  top: 2px;
-  left: 4px;
-  font-size: 0.68rem;
-  color: var(--chalk-muted);
-  line-height: 1;
-}
-.lcs-cell.is-base { color: var(--chalk-muted); background: rgba(244, 239, 230, 0.03); }
-.lcs-cell.is-active {
-  border-color: var(--brass-bright);
-  background: rgba(216, 166, 66, 0.2);
-  box-shadow: 0 0 0 2px rgba(216, 166, 66, 0.3);
-}
-.lcs-cell.is-dep-diag {
-  border-color: var(--verdigris-bright);
-  background: rgba(73, 179, 136, 0.25);
-  cursor: pointer;
-}
-.lcs-cell.is-dep-side {
-  border-color: var(--lapis-bright);
-  background: rgba(91, 155, 213, 0.24);
-  cursor: pointer;
-}
-.lcs-cell.is-trace {
-  border-color: var(--verdigris-bright);
-  background: rgba(73, 179, 136, 0.32);
-  color: #fff;
-}
-.lcs-cell.is-trace-match {
-  border-color: var(--brass-bright);
-  background: rgba(216, 166, 66, 0.34);
-  color: #fff;
-  box-shadow: inset 0 0 0 1px var(--brass-bright);
-}
-.lcs-cell.is-err {
-  border-color: var(--vermilion-bright);
-  background: rgba(224, 99, 83, 0.28);
-}
-.lcs-cell.clickable { cursor: pointer; }
-.lcs-cell.clickable:hover { border-color: var(--brass-bright); }
-
 /* Warshall Matrix */
 .warshall-layout {
   display: flex;
@@ -322,8 +240,8 @@
   <section class="hero-stage">
     <div class="hero-copy">
       <div class="hero-meta">
-        <span data-en-only>Decks 08, 10, 11, 14 · Final Scope Only</span>
-        <span data-ar-only>سلايدات 08 و 10 و 11 و 14 · داخل بالفاينل بس</span>
+        <span data-en-only>Decks 11, 14 · Final Scope Only</span>
+        <span data-ar-only>سلايدات 11 و 14 · داخل بالفاينل بس</span>
         <span data-en-only>Excluded: Floyd's Algorithm</span>
         <span data-ar-only>محذوف: <bdi dir="ltr">Floyd's Algorithm</bdi></span>
       </div>
@@ -331,8 +249,8 @@
       <h1 data-en-only>Dynamic Programming</h1>
       <h1 data-ar-only>البرمجة الديناميكية <bdi dir="ltr">Dynamic Programming</bdi></h1>
 
-      <p data-en-only>Solve overlapping subproblems once, store their optimal answers in a table, and build the global optimum bottom-up. Master Assembly Line Scheduling, Coin-Row, Change-Making, Coin-Collecting, LCS, and Warshall's Transitive Closure.</p>
-      <p data-ar-only>بدال ما تحسب نفس المشكلة الصغيرة ألف مرة، تحسبها مرة وحدة وتخزن نتيجتها بجدول وتبني الحل الأمثل من تحت لفوق. راح تتقن <bdi dir="ltr">Assembly Line</bdi> و <bdi dir="ltr">Coin-Row</bdi> و <bdi dir="ltr">Change-Making</bdi> و <bdi dir="ltr">Coin-Collecting</bdi> و <bdi dir="ltr">LCS</bdi> و <bdi dir="ltr">Warshall</bdi>.</p>
+      <p data-en-only>Solve overlapping subproblems once, store their optimal answers in a table, and build the global optimum bottom-up. Master Coin-Row, Change-Making, and Warshall's Transitive Closure.</p>
+      <p data-ar-only>بدال ما تحسب نفس المشكلة الصغيرة ألف مرة، تحسبها مرة وحدة وتخزن نتيجتها بجدول وتبني الحل الأمثل من تحت لفوق. راح تتقن <bdi dir="ltr">Coin-Row</bdi> و <bdi dir="ltr">Change-Making</bdi> وخوارزمية <bdi dir="ltr">Warshall</bdi>.</p>
 
       <div class="hero-actions">
         <a class="btn-primary" href="#sec-coin-row">
@@ -340,9 +258,9 @@
           <span data-ar-only>ابدأ بمسار <bdi dir="ltr">Coin-Row</bdi></span>
           <svg class="icon-dir" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
         </a>
-        <a class="btn-secondary" href="#sec-als">
-          <span data-en-only>Start with Assembly Line</span>
-          <span data-ar-only>اقرأ من <bdi dir="ltr">Assembly Line</bdi></span>
+        <a class="btn-secondary" href="#sec-warshall">
+          <span data-en-only>Jump to Warshall's Matrix</span>
+          <span data-ar-only>روح لمصفوفة <bdi dir="ltr">Warshall</bdi></span>
         </a>
       </div>
     </div>
@@ -394,144 +312,44 @@
 
   <!-- SECTION JUMP BAR -->
   <nav class="section-nav" aria-label="Chapter sections">
-    <a class="section-chip" href="#sec-als"><span class="num">01</span><span data-en-only>Assembly Line Scheduling</span><span data-ar-only>جدولة خطوط التجميع <bdi dir="ltr">ALS</bdi></span></a>
-    <a class="section-chip" href="#sec-coin-row"><span class="num">02</span><span data-en-only>Coin-Row, Change &amp; Collecting</span><span data-ar-only>مسائل العملات الثلاث</span></a>
-    <a class="section-chip" href="#sec-lcs"><span class="num">03</span><span data-en-only>Longest Common Subsequence</span><span data-ar-only>أطول تسلسل مشترك <bdi dir="ltr">LCS</bdi></span></a>
-    <a class="section-chip" href="#sec-warshall"><span class="num">04</span><span data-en-only>Warshall's Algorithm</span><span data-ar-only>خوارزمية <bdi dir="ltr">Warshall</bdi></span></a>
-    <a class="section-chip" href="#sec-practice"><span class="num">05</span><span data-en-only>Exam Practice</span><span data-ar-only>تمارين الفاينل</span></a>
+    <a class="section-chip" href="#sec-coin-row"><span class="num">01</span><span data-en-only>Coin-Row &amp; Change-Making</span><span data-ar-only><bdi dir="ltr">Coin-Row</bdi> و <bdi dir="ltr">Change-Making</bdi></span></a>
+    <a class="section-chip" href="#sec-warshall"><span class="num">02</span><span data-en-only>Warshall's Algorithm</span><span data-ar-only>خوارزمية <bdi dir="ltr">Warshall</bdi></span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">03</span><span data-en-only>Exam Practice</span><span data-ar-only>تمارين الفاينل</span></a>
   </nav>
 
-  <!-- ==================== SECTION 01: DP INTRO & ASSEMBLY LINE SCHEDULING (DECK 08) ==================== -->
-  <article class="sheet" id="sec-als">
-    <div class="sheet-header">
-      <h2 data-en-only>01 · Dynamic Programming &amp; Assembly Line Scheduling</h2>
-      <h2 data-ar-only>01 · مقدمة البرمجة الديناميكية وجدولة خطوط التجميع (<bdi dir="ltr">ALS</bdi>)</h2>
-      <span class="sheet-tag"><span data-en-only>Deck 08 · Slides 1–102</span><span data-ar-only>ملف 08 · سلايدات 1–102</span></span>
-    </div>
-
-    <div class="intuition-panel">
-      <h3 data-en-only>Core Mental Model</h3>
-      <h3 data-ar-only>الفكرة ببساطة</h3>
-      <p data-en-only>Invented by Richard Bellman in the 1950s ("programming" means <em>planning</em>), <strong>Dynamic Programming</strong> solves optimization problems with <strong>overlapping (dependent) subproblems</strong>. Unlike Divide &amp; Conquer (which solves independent subproblems and recomputes overlaps), DP solves every subproblem <strong>exactly once</strong> bottom-up and stores it in a table.</p>
-      <p data-ar-only>البرمجة الديناميكية (<bdi dir="ltr">Dynamic Programming</bdi>) اخترعها <bdi dir="ltr">Richard Bellman</bdi> بالخمسينات، وكلمة <bdi dir="ltr">Programming</bdi> هنا معناها تخطيط مو كود. الفرق الأساسي عن <bdi dir="ltr">Divide &amp; Conquer</bdi> إن المشاكل الصغيرة هنا <strong>متداخلة ومعتمدة على بعض</strong>، فبدال ما نعيد حسابها كل مرة، نحلها مرة وحدة من تحت لفوق ونخزنها بجدول.</p>
-    </div>
-
-    <div class="split-grid">
-      <div class="sub-card">
-        <h3 data-en-only>The 4 Steps of Developing a DP Algorithm</h3>
-        <h3 data-ar-only>الخطوات الأربع لبناء أي خوارزمية <bdi dir="ltr">DP</bdi></h3>
-        <ol data-en-only>
-          <li><strong>Characterize</strong> the structure of an optimal solution.</li>
-          <li><strong>Recursively define</strong> the value of an optimal solution.</li>
-          <li><strong>Compute</strong> the optimal value bottom-up in a table (Steps 1–3 give the value only).</li>
-          <li><strong>Construct</strong> the actual optimal solution from the stored choices.</li>
-        </ol>
-        <ol data-ar-only>
-          <li><strong>توصيف</strong> شكل وبنية الحل الأمثل (<bdi dir="ltr">Optimal Substructure</bdi>).</li>
-          <li><strong>كتابة المعادلة التكرارية</strong> (<bdi dir="ltr">Recurrence</bdi>) لقيمة الحل الأمثل.</li>
-          <li><strong>حساب القيمة</strong> من تحت لفوق داخل جدول (الخطوات 1–3 تعطيك الرقم النهائي بس).</li>
-          <li><strong>بناء المسار الفعلي</strong> للحل من الجدول اللي خزنّاه (مثل مصفوفة <bdi dir="ltr">l</bdi>).</li>
-        </ol>
-      </div>
-
-      <div class="sub-card">
-        <h3 data-en-only>Assembly Line Scheduling (ALS) Rules</h3>
-        <h3 data-ar-only>قواعد مشكلة خطوط التجميع (<bdi dir="ltr">ALS</bdi>)</h3>
-        <ul data-en-only>
-          <li>Two assembly lines <code>i ∈ {1, 2}</code>, each with <code>n</code> stations <code>S[i, j]</code>.</li>
-          <li>A chassis must visit stations <code>1 → 2 → ... → n</code> in order.</li>
-          <li>Staying on the same line costs <code>0</code> transfer time; switching from line <code>i</code> after station <code>j</code> costs <code>t[i, j]</code>.</li>
-          <li><strong>Complexity:</strong> Brute force tries <code>2ⁿ</code> paths; DP solves it in linear <code>Θ(n)</code> time!</li>
-        </ul>
-        <ul data-ar-only>
-          <li>عندنا خطين تجميع <bdi dir="ltr">i ∈ {1, 2}</bdi>، وكل خط فيه <bdi dir="ltr">n</bdi> محطات <bdi dir="ltr">S[i, j]</bdi>.</li>
-          <li>الهيكل لازم يمر على المحطات بالترتيب من 1 إلى <bdi dir="ltr">n</bdi>.</li>
-          <li>لو كملت على نفس الخط ما في تكلفة انتقال، بس لو حوّلت للخط الثاني بعد محطة <bdi dir="ltr">j</bdi> تدفع <bdi dir="ltr">t[i, j]</bdi>.</li>
-          <li><strong>الوقت:</strong> <bdi dir="ltr">Brute Force</bdi> ياخذ <bdi dir="ltr">2ⁿ</bdi> مسار، أما <bdi dir="ltr">DP</bdi> يحلها بزمن خطي <bdi dir="ltr">Θ(n)</bdi>.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="formula-sheet">
-      <div class="formula-title" data-en-only>Assembly Line Scheduling Recurrence (Slides 29–33) — Hover any symbol</div>
-      <div class="formula-title" data-ar-only>معادلة خطوط التجميع (سلايدات 29–33) — مرّر الماوس على أي رمز</div>
-      <div class="formula-math">
-        <math display="block" style="font-size:1.1rem; margin-bottom:8px;">
-          <msub class="term-tip" data-term="f1j"><mi>f</mi><mn>1</mn></msub><mo>[</mo><mn>1</mn><mo>]</mo><mo>=</mo><msub class="term-tip" data-term="ei"><mi>e</mi><mn>1</mn></msub><mo>+</mo><msub class="term-tip" data-term="aij"><mi>a</mi><mrow><mn>1</mn><mo>,</mo><mn>1</mn></mrow></msub>
-          <mspace width="1.8em"/>
-          <msub><mi>f</mi><mn>2</mn></msub><mo>[</mo><mn>1</mn><mo>]</mo><mo>=</mo><msub><mi>e</mi><mn>2</mn></msub><mo>+</mo><msub><mi>a</mi><mrow><mn>2</mn><mo>,</mo><mn>1</mn></mrow></msub>
-        </math>
-        <math display="block" style="font-size:1.08rem; margin-bottom:8px;">
-          <msub class="term-tip" data-term="f1j"><mi>f</mi><mn>1</mn></msub><mo>[</mo><mi>j</mi><mo>]</mo><mo>=</mo><mo>min</mo><mo>(</mo><msub><mi>f</mi><mn>1</mn></msub><mo>[</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo>]</mo><mo>+</mo><msub><mi>a</mi><mrow><mn>1</mn><mo>,</mo><mi>j</mi></mrow></msub><mo>,</mo><mspace width="0.4em"/><msub><mi>f</mi><mn>2</mn></msub><mo>[</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo>]</mo><mo>+</mo><msub class="term-tip" data-term="tij"><mi>t</mi><mrow><mn>2</mn><mo>,</mo><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>a</mi><mrow><mn>1</mn><mo>,</mo><mi>j</mi></mrow></msub><mo>)</mo>
-        </math>
-        <math display="block" style="font-size:1.08rem;">
-          <msup class="term-tip" data-term="fstar"><mi>f</mi><mo>*</mo></msup><mo>=</mo><mo>min</mo><mo>(</mo><msub><mi>f</mi><mn>1</mn></msub><mo>[</mo><mi>n</mi><mo>]</mo><mo>+</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mspace width="0.4em"/><msub><mi>f</mi><mn>2</mn></msub><mo>[</mo><mi>n</mi><mo>]</mo><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>)</mo>
-        </math>
-      </div>
-      <div class="symbol-key">
-        <div><code>e₁, e₂ / x₁, x₂</code> — <span data-en-only>Entry and exit costs for lines 1 and 2</span><span data-ar-only>تكلفة الدخول والخروج لخط 1 وخط 2</span></div>
-        <div><code>a[i, j]</code> — <span data-en-only>Processing time at station <code>j</code> on line <code>i</code></span><span data-ar-only>وقت الشغل بمحطة <bdi dir="ltr">j</bdi> على خط <bdi dir="ltr">i</bdi></span></div>
-        <div><code>t[i, j]</code> — <span data-en-only>Transfer cost to switch off line <code>i</code> after station <code>j</code></span><span data-ar-only>تكلفة التحويل من خط <bdi dir="ltr">i</bdi> للخط الثاني بعد محطة <bdi dir="ltr">j</bdi></span></div>
-      </div>
-    </div>
-
-    <div class="sub-card">
-      <h3 data-en-only>Exact Deck 08 Example 01 (Slides 60–97) · Optimal Total <code>f* = 38</code>, <code>l* = 1</code></h3>
-      <h3 data-ar-only>مثال سلايدات 60–97 بالضبط · أقل وقت كلي <bdi dir="ltr">f* = 38</bdi> عند خط <bdi dir="ltr">l* = 1</bdi></h3>
-      <table class="data-table">
-        <thead>
-          <tr><th><span data-en-only>Station <code>j</code></span><span data-ar-only>المحطة <bdi dir="ltr"><code>j</code></bdi></span></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th><span data-en-only>Exit</span><span data-ar-only>الخروج</span></th></tr>
-        </thead>
-        <tbody>
-          <tr><td><code>a₁,ⱼ</code> / <code>t₁,ⱼ</code> (e₁=2, x₁=3)</td><td>7 / t=2</td><td>9 / t=3</td><td>3 / t=1</td><td>4 / t=3</td><td>8 / t=4</td><td>4 / —</td><td>+3</td></tr>
-          <tr><td><code>a₂,ⱼ</code> / <code>t₂,ⱼ</code> (e₂=4, x₂=2)</td><td>8 / t=2</td><td>5 / t=1</td><td>6 / t=2</td><td>4 / t=2</td><td>5 / t=1</td><td>7 / —</td><td>+2</td></tr>
-          <tr><td><strong><code>f₁[j]</code> <span data-en-only>(from <code>l₁[j]</code>)</span><span data-ar-only>(من <bdi dir="ltr"><code>l₁[j]</code></bdi>)</span></strong></td><td><strong>9</strong></td><td>18 (l=1)</td><td><strong>20</strong> (l=2)</td><td>24 (l=1)</td><td>32 (l=1)</td><td><strong>35</strong> (l=2)</td><td><strong>38 ✓</strong></td></tr>
-          <tr><td><strong><code>f₂[j]</code> <span data-en-only>(from <code>l₂[j]</code>)</span><span data-ar-only>(من <bdi dir="ltr"><code>l₂[j]</code></bdi>)</span></strong></td><td>12</td><td><strong>16</strong> (l=1)</td><td>22 (l=2)</td><td><strong>25</strong> (l=1)</td><td><strong>30</strong> (l=2)</td><td>37 (l=2)</td><td>39</td></tr>
-        </tbody>
-      </table>
-      <p data-en-only style="margin:6px 0 0; font-size:0.9rem; color:var(--ink-secondary);"><strong>Backtracked Optimal Path:</strong> Start at <code>l* = 1</code> (St 6) → <code>l₁[6]=2</code> (St 5) → <code>l₂[5]=2</code> (St 4) → <code>l₂[4]=1</code> (St 3) → <code>l₁[3]=2</code> (St 2) → <code>l₂[2]=1</code> (St 1). Forward: <code>S₁,₁ → S₂,₂ → S₁,₃ → S₂,₄ → S₂,₅ → S₁,₆</code>.</p>
-      <p data-ar-only style="margin:6px 0 0; font-size:0.9rem; color:var(--ink-secondary);"><strong>المسار الأمثل بالعكس:</strong> نبدأ من <bdi dir="ltr">l* = 1</bdi> (محطة 6) ونرجع بجدول <bdi dir="ltr">l</bdi>: محطة 5 خط 2 ← محطة 4 خط 2 ← محطة 3 خط 1 ← محطة 2 خط 2 ← محطة 1 خط 1. يعني من البداية: <bdi dir="ltr">S₁,₁ → S₂,₂ → S₁,₃ → S₂,₄ → S₂,₅ → S₁,₆</bdi>.</p>
-    </div>
-  </article>
-
-  <!-- ==================== SECTION 02: COIN-ROW, CHANGE-MAKING, COIN-COLLECTING (DECK 11) ==================== -->
+  <!-- ==================== SECTION 01: COIN-ROW & CHANGE-MAKING (DECK 11) ==================== -->
   <article class="sheet" id="sec-coin-row">
     <div class="sheet-header">
-      <h2 data-en-only>02 · Coin-Row, Change-Making &amp; Coin-Collecting</h2>
-      <h2 data-ar-only>02 · مسائل العملات: <bdi dir="ltr">Coin-Row</bdi> و <bdi dir="ltr">Change-Making</bdi> و <bdi dir="ltr">Coin-Collecting</bdi></h2>
-      <span class="sheet-tag"><span data-en-only>Deck 11 · Slides 1–183</span><span data-ar-only>ملف 11 · سلايدات 1–183</span></span>
+      <h2 data-en-only>01 · Coin-Row &amp; Change-Making</h2>
+      <h2 data-ar-only>01 · مسائل العملات: <bdi dir="ltr">Coin-Row</bdi> و <bdi dir="ltr">Change-Making</bdi></h2>
+      <span class="sheet-tag"><span data-en-only>Deck 11 · Slides 1–111</span><span data-ar-only>ملف 11 · سلايدات 1–111</span></span>
     </div>
 
     <div class="intuition-panel">
       <h3 data-en-only>Core Mental Model</h3>
       <h3 data-ar-only>الفكرة ببساطة</h3>
-      <p data-en-only>In <strong>Coin-Row</strong>, you want the maximum sum from a row of coins <code>c₁ .. cₙ</code> with <strong>no two adjacent coins</strong>. At coin <code>i</code>, you face one clean binary choice: <strong>take</strong> coin <code>i</code> (so you must skip <code>i − 1</code> and add <code>F[i − 2] + cᵢ</code>) or <strong>skip</strong> coin <code>i</code> (keep <code>F[i − 1]</code>).</p>
-      <p data-ar-only>بمسألة <bdi dir="ltr">Coin-Row</bdi> تبي تاخذ أكبر مجموع ممكن من صف عملات بشرط <strong>ما تاخذ عملتين جنب بعض</strong>. عند كل عملة <bdi dir="ltr">i</bdi> قدامك خيارين بس: يا <strong>تاخذها</strong> وتجمعها مع <bdi dir="ltr">F[i − 2]</bdi>، يا <strong>تتركها</strong> وتحافظ على <bdi dir="ltr">F[i − 1]</bdi>.</p>
+      <p data-en-only><strong>Dynamic Programming</strong> solves optimization problems with <strong>overlapping subproblems</strong> by solving each subproblem once bottom-up and storing it in a table. In <strong>Coin-Row</strong>, you want the maximum sum from a row of coins <code>c₁ .. cₙ</code> with <strong>no two adjacent coins</strong>: at coin <code>i</code>, either <strong>take</strong> it (<code>F[i − 2] + cᵢ</code>) or <strong>skip</strong> it (<code>F[i − 1]</code>).</p>
+      <p data-ar-only>البرمجة الديناميكية (<bdi dir="ltr">Dynamic Programming</bdi>) تحل المشاكل اللي فيها <strong>مشاكل فرعية متداخلة</strong> مرة وحدة من تحت لفوق وتخزن النتيجة بجدول. بمسألة <bdi dir="ltr">Coin-Row</bdi> تبي أكبر مجموع من صف عملات بشرط <strong>ما تاخذ عملتين جنب بعض</strong>: عند كل عملة <bdi dir="ltr">i</bdi> يا <strong>تاخذها</strong> وتجمعها مع <bdi dir="ltr">F[i − 2]</bdi>، يا <strong>تتركها</strong> وتحافظ على <bdi dir="ltr">F[i − 1]</bdi>.</p>
     </div>
 
     <div class="formula-sheet">
-      <div class="formula-title" data-en-only>Three Coin DP Recurrences (Deck 11) — Hover any symbol</div>
-      <div class="formula-title" data-ar-only>معادلات مسائل العملات الثلاث (سلايد 11) — مرّر الماوس على أي رمز</div>
+      <div class="formula-title" data-en-only>Coin-Row &amp; Change-Making Recurrences (Deck 11) — Hover any symbol</div>
+      <div class="formula-title" data-ar-only>معادلات <bdi dir="ltr">Coin-Row</bdi> و <bdi dir="ltr">Change-Making</bdi> (سلايد 11) — مرّر الماوس على أي رمز</div>
       <div class="formula-math">
         <math display="block" style="font-size:1.12rem; margin-bottom:10px;">
           <mtext>Coin-Row:&nbsp;</mtext>
           <mi class="term-tip" data-term="Fn">F</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>=</mo><mo>max</mo><mo>{</mo><msub><mi>c</mi><mi>i</mi></msub><mo>+</mo><mi>F</mi><mo>(</mo><mi>i</mi><mo>−</mo><mn>2</mn><mo>)</mo><mo>,</mo><mspace width="0.4em"/><mi>F</mi><mo>(</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>}</mo>
           <mspace width="1.2em"/><mtext>with&nbsp;</mtext><mi>F</mi><mo>(</mo><mn>0</mn><mo>)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="0.3em"/><mi>F</mi><mo>(</mo><mn>1</mn><mo>)</mo><mo>=</mo><msub><mi>c</mi><mn>1</mn></msub>
         </math>
-        <math display="block" style="font-size:1.08rem; margin-bottom:10px;">
+        <math display="block" style="font-size:1.08rem;">
           <mtext>Change-Making:&nbsp;</mtext>
           <mi class="term-tip" data-term="Fchg">F</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><munder><mo>min</mo><mrow><mi>j</mi><mo>:</mo><mspace width="0.2em"/><mi>n</mi><mo>≥</mo><msub><mi>d</mi><mi>j</mi></msub></mrow></munder><mo>{</mo><mi>F</mi><mo>(</mo><mi>n</mi><mo>−</mo><msub><mi>d</mi><mi>j</mi></msub><mo>)</mo><mo>}</mo><mo>+</mo><mn>1</mn>
           <mspace width="1.2em"/><mtext>with&nbsp;</mtext><mi>F</mi><mo>(</mo><mn>0</mn><mo>)</mo><mo>=</mo><mn>0</mn>
-        </math>
-        <math display="block" style="font-size:1.08rem;">
-          <mtext>Coin-Collecting:&nbsp;</mtext>
-          <mi class="term-tip" data-term="Fgrid">F</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo><mo>=</mo><mo>max</mo><mo>{</mo><mi>F</mi><mo>(</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>j</mi><mo>)</mo><mo>,</mo><mspace width="0.3em"/><mi>F</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>}</mo><mo>+</mo><msub><mi>c</mi><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub>
         </math>
       </div>
       <div class="symbol-key">
         <div><code>Coin-Row</code> — <span data-en-only>Time <code>Θ(n)</code>, Space <code>Θ(n)</code></span><span data-ar-only>الوقت <bdi dir="ltr">Θ(n)</bdi>، المساحة <bdi dir="ltr">Θ(n)</bdi></span></div>
         <div><code>Change-Making</code> — <span data-en-only>Time <code>Θ(n · m)</code> for <code>m</code> denominations</span><span data-ar-only>الوقت <bdi dir="ltr">Θ(n · m)</bdi> لعدد <bdi dir="ltr">m</bdi> فئات عملات</span></div>
-        <div><code>Coin-Collecting</code> — <span data-en-only>Table <code>Θ(n · m)</code>, Path <code>Θ(n + m)</code></span><span data-ar-only>الجدول <bdi dir="ltr">Θ(n · m)</bdi>، استرجاع المسار <bdi dir="ltr">Θ(n + m)</bdi></span></div>
       </div>
     </div>
 
@@ -579,137 +397,25 @@
       <div class="stage-status" id="cr-status"></div>
     </section>
 
-    <div class="split-grid">
-      <div class="sub-card">
-        <h3 data-en-only>Change-Making Example (Slides 73–111: <code>n = 6</code>, <code>D = {1, 3, 4}</code>)</h3>
-        <h3 data-ar-only>مثال <bdi dir="ltr">Change-Making</bdi> (سلايدات 73–111: <bdi dir="ltr">n = 6</bdi>، فئات <bdi dir="ltr">{1, 3, 4}</bdi>)</h3>
-        <table class="data-table">
-          <thead><tr><th><span data-en-only>Amount <code>i</code></span><span data-ar-only>المبلغ <bdi dir="ltr"><code>i</code></bdi></span></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
-          <tbody>
-            <tr><td><strong><span data-en-only>Min coins <code>F[i]</code></span><span data-ar-only>أقل عملات <bdi dir="ltr"><code>F[i]</code></bdi></span></strong></td><td>0</td><td>1</td><td>2</td><td>1</td><td>1</td><td>2</td><td><strong>2</strong></td></tr>
-          </tbody>
-        </table>
-        <p data-en-only style="margin:0; font-size:0.88rem; color:var(--ink-secondary);">For <code>n = 6</code>: <code>min(F[5], F[3], F[2]) + 1 = min(2, 1, 2) + 1 = 2</code> coins (<code>3 + 3</code>). Notice Greedy would fail and return 3 coins (<code>4 + 1 + 1</code>)!</p>
-        <p data-ar-only style="margin:0; font-size:0.88rem; color:var(--ink-secondary);">للمبلغ <bdi dir="ltr">6</bdi>: <bdi dir="ltr">min(F[5], F[3], F[2]) + 1 = 2</bdi> عملتين (<bdi dir="ltr">3 + 3</bdi>). لاحظ إن <bdi dir="ltr">Greedy</bdi> تفشل هنا وتعطيك 3 عملات (<bdi dir="ltr">4 + 1 + 1</bdi>)!</p>
-      </div>
-
-      <div class="sub-card">
-        <h3 data-en-only>Coin-Collecting Robot Grid (Slides 119–183)</h3>
-        <h3 data-ar-only>مشكلة روبوت جمع العملات <bdi dir="ltr">Coin-Collecting</bdi></h3>
-        <ul data-en-only>
-          <li>Robot starts at top-left <code>(1, 1)</code> and moves <strong>only right or down</strong> to bottom-right <code>(n, m)</code>.</li>
-          <li>Each cell holds <code>c[i, j] ∈ {0, 1}</code> coin. Border padding: <code>F[0, j] = 0</code> and <code>F[i, 0] = 0</code>.</li>
-          <li>In the 5×6 Slide 146–180 example, the maximum collected coins is <strong>5</strong>.</li>
-          <li><strong>Time:</strong> <code>Θ(n · m)</code> to fill table; <code>Θ(n + m)</code> to trace the optimal path backwards.</li>
-        </ul>
-        <ul data-ar-only>
-          <li>الروبوت يبدأ من أعلى اليسار <bdi dir="ltr">(1, 1)</bdi> ويتحرك <strong>يمين أو تحت بس</strong> لين يوصل أسفل اليمين <bdi dir="ltr">(n, m)</bdi>.</li>
-          <li>كل خلية فيها عملة (<bdi dir="ltr">1</bdi>) أو فاضية (<bdi dir="ltr">0</bdi>)، والحواف الوهمية قيمتها صفر.</li>
-          <li>بمثال السلايد 146–180 (شبكة 5×6)، أكبر عدد عملات يجمعه الروبوت هو <strong>5</strong>.</li>
-          <li><strong>الوقت:</strong> <bdi dir="ltr">Θ(n · m)</bdi> لتعبئة الجدول، و <bdi dir="ltr">Θ(n + m)</bdi> لتتبع المسار بالعكس.</li>
-        </ul>
-      </div>
+    <div class="sub-card">
+      <h3 data-en-only>Change-Making Example (Slides 73–111: <code>n = 6</code>, <code>D = {1, 3, 4}</code>)</h3>
+      <h3 data-ar-only>مثال <bdi dir="ltr">Change-Making</bdi> (سلايدات 73–111: <bdi dir="ltr">n = 6</bdi>، فئات <bdi dir="ltr">{1, 3, 4}</bdi>)</h3>
+      <table class="data-table">
+        <thead><tr><th><span data-en-only>Amount <code>i</code></span><span data-ar-only>المبلغ <bdi dir="ltr"><code>i</code></bdi></span></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+        <tbody>
+          <tr><td><strong><span data-en-only>Min coins <code>F[i]</code></span><span data-ar-only>أقل عملات <bdi dir="ltr"><code>F[i]</code></bdi></span></strong></td><td>0</td><td>1</td><td>2</td><td>1</td><td>1</td><td>2</td><td><strong>2</strong></td></tr>
+        </tbody>
+      </table>
+      <p data-en-only style="margin:0; font-size:0.88rem; color:var(--ink-secondary);">For <code>n = 6</code>: <code>min(F[5], F[3], F[2]) + 1 = min(2, 1, 2) + 1 = 2</code> coins (<code>3 + 3</code>). Notice Greedy would fail and return 3 coins (<code>4 + 1 + 1</code>)!</p>
+      <p data-ar-only style="margin:0; font-size:0.88rem; color:var(--ink-secondary);">للمبلغ <bdi dir="ltr">6</bdi>: <bdi dir="ltr">min(F[5], F[3], F[2]) + 1 = 2</bdi> عملتين (<bdi dir="ltr">3 + 3</bdi>). لاحظ إن <bdi dir="ltr">Greedy</bdi> تفشل هنا وتعطيك 3 عملات (<bdi dir="ltr">4 + 1 + 1</bdi>)!</p>
     </div>
   </article>
 
-  <!-- ==================== SECTION 03: LONGEST COMMON SUBSEQUENCE (DECK 10) ==================== -->
-  <article class="sheet" id="sec-lcs">
-    <div class="sheet-header">
-      <h2 data-en-only>03 · Longest Common Subsequence (LCS)</h2>
-      <h2 data-ar-only>03 · أطول تسلسل مشترك (<bdi dir="ltr">LCS</bdi>)</h2>
-      <span class="sheet-tag"><span data-en-only>Deck 10 · Slides 1–20</span><span data-ar-only>ملف 10 · سلايدات 1–20</span></span>
-    </div>
-
-    <div class="intuition-panel">
-      <h3 data-en-only>Core Mental Model</h3>
-      <h3 data-ar-only>الفكرة ببساطة</h3>
-      <p data-en-only>A <strong>subsequence</strong> keeps characters in order but does NOT need them to be contiguous (unlike a substring). Comparing prefixes <code>Xᵢ</code> and <code>Yⱼ</code>: if the last characters <strong>match</strong> (<code>xᵢ = yⱼ</code>), take the diagonal <code>c[i−1, j−1] + 1</code> (<code>↖</code>); if they <strong>differ</strong>, take the larger of top <code>c[i−1, j]</code> (<code>↑</code>) or left <code>c[i, j−1]</code> (<code>←</code>).</p>
-      <p data-ar-only>الـ <bdi dir="ltr">Subsequence</bdi> يحافظ على ترتيب الحروف بس مو لازم تكون متلاصقة جنب بعض. لما نقارن <bdi dir="ltr">xᵢ</bdi> مع <bdi dir="ltr">yⱼ</bdi>: لو <strong>تطابقوا</strong> ناخذ القطر اللي فوق يسار ونزيد 1 (<bdi dir="ltr">↖</bdi>)، ولو <strong>اختلفوا</strong> ناخذ الأكبر بين الخانة اللي فوق (<bdi dir="ltr">↑</bdi>) أو اللي على اليسار (<bdi dir="ltr">←</bdi>).</p>
-    </div>
-
-    <div class="formula-sheet">
-      <div class="formula-title" data-en-only>LCS Optimal Substructure Recurrence (Slide 13) — Hover any symbol</div>
-      <div class="formula-title" data-ar-only>معادلة أطول تسلسل مشترك <bdi dir="ltr">LCS</bdi> (سلايد 13) — مرّر الماوس على أي رمز</div>
-      <div class="formula-math">
-        <math display="block" style="font-size:1.12rem;">
-          <mi class="term-tip" data-term="cij">c</mi><mo>[</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>]</mo><mo>=</mo>
-          <mo>{</mo>
-          <mtable>
-            <mtr>
-              <mtd><mn>0</mn></mtd>
-              <mtd><mtext>if i = 0 or j = 0</mtext></mtd>
-            </mtr>
-            <mtr>
-              <mtd><mi>c</mi><mo>[</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo>]</mo><mo>+</mo><mn>1</mn></mtd>
-              <mtd><mtext>if i, j &gt; 0 and xᵢ = yⱼ  (↖ match)</mtext></mtd>
-            </mtr>
-            <mtr>
-              <mtd><mo>max</mo><mo>(</mo><mi>c</mi><mo>[</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>j</mi><mo>]</mo><mo>,</mo><mspace width="0.3em"/><mi>c</mi><mo>[</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>−</mo><mn>1</mn><mo>]</mo><mo>)</mo></mtd>
-              <mtd><mtext>if i, j &gt; 0 and xᵢ ≠ yⱼ  (↑ or ←)</mtext></mtd>
-            </mtr>
-          </mtable>
-        </math>
-      </div>
-      <div class="symbol-key">
-        <div><code>X = ABCBDAB (m=7)</code> — <span data-en-only>Exact Deck 10 Slide 8 string X</span><span data-ar-only>نفس النص الأول بسلايد 8</span></div>
-        <div><code>Y = BDCABA (n=6)</code> — <span data-en-only>Exact Deck 10 Slide 8 string Y (LCS = <code>BCBA</code>, len 4)</span><span data-ar-only>نفس النص الثاني بسلايد 8 (الحل <bdi dir="ltr">BCBA</bdi> بطول 4)</span></div>
-        <div><code>Time &amp; Space</code> — <span data-en-only><code>Θ(m · n)</code> table fill; <code>O(m + n)</code> traceback</span><span data-ar-only>تعبئة الجدول <bdi dir="ltr">Θ(m · n)</bdi>، التتبع <bdi dir="ltr">O(m + n)</bdi></span></div>
-      </div>
-    </div>
-
-    <!-- KINETIC STAGE 2: LCS DP MATRIX -->
-    <section class="kinetic-stage" aria-label="LCS DP Matrix Interactive Stage">
-      <div class="stage-top">
-        <div>
-          <div class="stage-title" data-en-only>Interactive Apparatus · LCS DP Matrix (X = ABCBDAB vs. Y = BDCABA)</div>
-          <div class="stage-title" data-ar-only>جهاز التفاعل · مصفوفة <bdi dir="ltr">LCS</bdi> (<bdi dir="ltr">ABCBDAB</bdi> مقابل <bdi dir="ltr">BDCABA</bdi>)</div>
-          <div class="stage-subtitle" data-en-only>Watch each cell light up its diagonal or top/left dependency, or switch to DIY mode and click the winning source cell yourself!</div>
-          <div class="stage-subtitle" data-ar-only>شوف كل خلية تنوّر المصدر اللي اعتمدت عليه (قطر أو فوق أو يسار)، أو حوّل لوضع التجربة واضغط على الخلية المصدر بيدك!</div>
-        </div>
-        <div class="mode-chooser">
-          <button class="mode-btn active" data-lcs-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
-          <button class="mode-btn" data-lcs-mode="diy"><span data-en-only>Run Yourself</span><span data-ar-only>جرّب بيدك</span></button>
-        </div>
-      </div>
-
-      <div class="stage-legend">
-        <span class="leg-item"><span class="leg-dot" style="background:var(--brass-bright);"></span><span data-en-only>Active cell c[i, j] / Matched LCS letter</span><span data-ar-only>الخلية الحالية / حرف داخل بالـ <bdi dir="ltr">LCS</bdi></span></span>
-        <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>Diagonal match (↖ +1) &amp; traceback path</span><span data-ar-only>تطابق قطري (<bdi dir="ltr">↖ +1</bdi>) ومسار الاسترجاع</span></span>
-        <span class="leg-item"><span class="leg-dot" style="background:var(--lapis-bright);"></span><span data-en-only>Mismatch sources: top (↑) &amp; left (←)</span><span data-ar-only>مصادر الاختلاف: فوق (<bdi dir="ltr">↑</bdi>) ويسار (<bdi dir="ltr">←</bdi>)</span></span>
-      </div>
-
-      <div class="track-viewport">
-        <div class="lcs-grid" id="lcs-grid"></div>
-      </div>
-
-      <div class="stage-controls">
-        <div class="ctrl-group">
-          <button class="ctrl-btn primary" id="lcs-btn-step"><span data-en-only>Next Cell</span><span data-ar-only>الخلية الجاية</span></button>
-          <button class="ctrl-btn" id="lcs-btn-row"><span data-en-only>Complete Current Row</span><span data-ar-only>كمّل الصف الحالي</span></button>
-          <button class="ctrl-btn" id="lcs-btn-play"><span data-en-only>Auto-Play / Pause</span><span data-ar-only>تشغيل / إيقاف</span></button>
-          <button class="ctrl-btn" id="lcs-btn-trace"><span data-en-only>Trace LCS Back</span><span data-ar-only>تتبع الـ <bdi dir="ltr">LCS</bdi> بالعكس</span></button>
-          <button class="ctrl-btn" id="lcs-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة</span></button>
-          <button class="ctrl-btn" id="lcs-btn-rand"><span data-en-only>🎲 Random Strings</span><span data-ar-only>🎲 سلسلتين عشوائيتين</span></button>
-        </div>
-      </div>
-      <div class="stage-status" id="lcs-status"></div>
-    </section>
-
-    <details class="derive-box">
-      <summary>
-        <span data-en-only>Exam Trap: Why does a tie between top c[i−1, j] and left c[i, j−1] mean there can be multiple valid LCS strings?</span>
-        <span data-ar-only>فخ بالامتحان: ليش لما يتساوى اللي فوق <bdi dir="ltr">c[i−1, j]</bdi> مع اللي يسار <bdi dir="ltr">c[i, j−1]</bdi> يطلع عندنا أكثر من <bdi dir="ltr">LCS</bdi>؟</span>
-      </summary>
-      <p data-en-only style="margin-block:8px 0;">Because the length <code>c[m, n]</code> is always unique, but breaking ties upwards (<code>↑</code>) vs. leftwards (<code>←</code>) follows different valid paths of the same maximum length! For <code>ABCBDAB</code> and <code>BDCABA</code>, <code>BCBA</code>, <code>BDAB</code>, and <code>BCAB</code> all have optimal length 4.</p>
-      <p data-ar-only style="margin-block:8px 0;">لأن طول الـ <bdi dir="ltr">LCS</bdi> دايما ثابت (هنا 4)، بس لما يتساوى فوق ويسار وتختار اتجاه فوق أو يسار راح توصل لتسلسلات مختلفة بنفس الطول الأمثل مثل <bdi dir="ltr">BCBA</bdi> أو <bdi dir="ltr">BDAB</bdi> أو <bdi dir="ltr">BCAB</bdi>.</p>
-    </details>
-  </article>
-
-  <!-- ==================== SECTION 04: WARSHALL'S ALGORITHM (DECK 14 — NO FLOYD!) ==================== -->
+  <!-- ==================== SECTION 02: WARSHALL'S ALGORITHM (DECK 14 — NO FLOYD!) ==================== -->
   <article class="sheet" id="sec-warshall">
     <div class="sheet-header">
-      <h2 data-en-only>04 · Warshall's Algorithm (Transitive Closure)</h2>
-      <h2 data-ar-only>04 · خوارزمية <bdi dir="ltr">Warshall</bdi> (الإغلاق المتعدي <bdi dir="ltr">Transitive Closure</bdi>)</h2>
+      <h2 data-en-only>02 · Warshall's Algorithm (Transitive Closure)</h2>
+      <h2 data-ar-only>02 · خوارزمية <bdi dir="ltr">Warshall</bdi> (الإغلاق المتعدي <bdi dir="ltr">Transitive Closure</bdi>)</h2>
       <span class="sheet-tag"><span data-en-only>Deck 14 · Slides 1–35 (Floyd's Excluded)</span><span data-ar-only>ملف 14 · سلايدات 1–35 (<bdi dir="ltr">Floyd</bdi> محذوفة)</span></span>
     </div>
 
@@ -818,11 +524,11 @@
     </details>
   </article>
 
-  <!-- ==================== SECTION 05: EXAM PRACTICE ==================== -->
+  <!-- ==================== SECTION 03: EXAM PRACTICE ==================== -->
   <article class="sheet" id="sec-practice">
     <div class="sheet-header">
-      <h2 data-en-only>05 · Chapter 02 Exam Practice (Instant-Graded)</h2>
-      <h2 data-ar-only>05 · تمارين الفاينل للفصل الثاني (تصحيح فوري)</h2>
+      <h2 data-en-only>03 · Chapter 02 Exam Practice (Instant-Graded)</h2>
+      <h2 data-ar-only>03 · تمارين الفاينل للفصل الثاني (تصحيح فوري)</h2>
       <span class="sheet-tag"><span data-en-only>Rule 13 · Test After Teaching</span><span data-ar-only>اختبر فهمك بعد الشرح</span></span>
     </div>
 
@@ -862,18 +568,18 @@
 
     <div class="mcq-card" data-ans="d">
       <div class="mcq-q">
-        <span data-en-only>3. What is the time complexity of Warshall's Algorithm and the LCS DP table algorithm (for strings of lengths <code>m</code> and <code>n</code>)?</span>
-        <span data-ar-only>3. وش تعقيد الوقت لخوارزمية <bdi dir="ltr">Warshall</bdi> ولمصفوفة <bdi dir="ltr">LCS</bdi> (لطولين <bdi dir="ltr">m</bdi> و <bdi dir="ltr">n</bdi>)؟</span>
+        <span data-en-only>3. What is the time complexity of Warshall's Algorithm (<code>n</code> vertices) and Change-Making DP (amount <code>n</code>, <code>m</code> coin denominations)?</span>
+        <span data-ar-only>3. وش تعقيد الوقت لخوارزمية <bdi dir="ltr">Warshall</bdi> (عدد رؤوس <bdi dir="ltr">n</bdi>) ومسألة <bdi dir="ltr">Change-Making</bdi> (مبلغ <bdi dir="ltr">n</bdi> وعدد فئات <bdi dir="ltr">m</bdi>)؟</span>
       </div>
       <div class="mcq-opts">
-        <button class="mcq-opt" data-opt="a">Warshall: <code>Θ(n²)</code> · LCS: <code>Θ(m + n)</code></button>
-        <button class="mcq-opt" data-opt="b">Warshall: <code>Θ(n² log n)</code> · LCS: <code>Θ(2ⁿ)</code></button>
-        <button class="mcq-opt" data-opt="c">Warshall: <code>Θ(n³)</code> · LCS: <code>Θ(m + n)</code></button>
-        <button class="mcq-opt" data-opt="d">Warshall: <code>Θ(n³)</code> · LCS: <code>Θ(m · n)</code></button>
+        <button class="mcq-opt" data-opt="a">Warshall: <code>Θ(n²)</code> · Change-Making: <code>Θ(n + m)</code></button>
+        <button class="mcq-opt" data-opt="b">Warshall: <code>Θ(n² log n)</code> · Change-Making: <code>Θ(2ⁿ)</code></button>
+        <button class="mcq-opt" data-opt="c">Warshall: <code>Θ(n³)</code> · Change-Making: <code>Θ(n + m)</code></button>
+        <button class="mcq-opt" data-opt="d">Warshall: <code>Θ(n³)</code> · Change-Making: <code>Θ(n · m)</code></button>
       </div>
       <div class="mcq-fb">
-        <span data-en-only>Warshall uses 3 nested loops of size <code>n</code> → <code>Θ(n³)</code>. LCS fills an <code>(m+1) × (n+1)</code> table in <code>O(1)</code> per cell → <code>Θ(m · n)</code>.</span>
-        <span data-ar-only><bdi dir="ltr">Warshall</bdi> فيها 3 حلقات <bdi dir="ltr">n</bdi> فتعطينا <bdi dir="ltr">Θ(n³)</bdi>، و <bdi dir="ltr">LCS</bdi> تعبي جدول <bdi dir="ltr">m × n</bdi> فتعطينا <bdi dir="ltr">Θ(m · n)</bdi>.</span>
+        <span data-en-only>Warshall uses 3 nested loops of size <code>n</code> → <code>Θ(n³)</code>. Change-Making computes <code>n</code> table entries, checking up to <code>m</code> denominations per entry → <code>Θ(n · m)</code>.</span>
+        <span data-ar-only><bdi dir="ltr">Warshall</bdi> فيها 3 حلقات <bdi dir="ltr">n</bdi> فتعطينا <bdi dir="ltr">Θ(n³)</bdi>، و <bdi dir="ltr">Change-Making</bdi> تحسب <bdi dir="ltr">n</bdi> خانة وتجرب عليها <bdi dir="ltr">m</bdi> فئات فتعطينا <bdi dir="ltr">Θ(n · m)</bdi>.</span>
       </div>
     </div>
   </article>

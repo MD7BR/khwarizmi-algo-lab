@@ -234,7 +234,7 @@
     </div>
 
     <div class="drawer-group">
-      <h4><span data-ar-only>02 · البرمجة الديناميكية (Coin-Row و LCS و Warshall)</span><span data-en-only>02 · Dynamic Programming (Coin-Row, LCS &amp; Warshall)</span></h4>
+      <h4><span data-ar-only>02 · البرمجة الديناميكية (Coin-Row و Change-Making و Warshall)</span><span data-en-only>02 · Dynamic Programming (Coin-Row, Change-Making &amp; Warshall)</span></h4>
       <math display="block"><mi>F</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mo>max</mo><mo>(</mo><msub><mi>c</mi><mi>n</mi></msub><mo>+</mo><mi>F</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mo>)</mo><mo>,</mo><mspace width="0.3em"/><mi>F</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>)</mo></math>
       <math display="block"><msubsup><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msubsup><mo>=</mo><msubsup><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mo>(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></msubsup><mo>∨</mo><mo>(</mo><msubsup><mi>r</mi><mrow><mi>i</mi><mi>k</mi></mrow><mrow><mo>(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></msubsup><mo>∧</mo><msubsup><mi>r</mi><mrow><mi>k</mi><mi>j</mi></mrow><mrow><mo>(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></msubsup><mo>)</mo></math>
     </div>
@@ -247,8 +247,8 @@
     <div class="drawer-group">
       <h4><span data-ar-only>04–06 · التدفق و Branch &amp; Bound و NP-Complete</span><span data-en-only>04–06 · Max-Flow, B&amp;B &amp; NP-Complete</span></h4>
       <div style="font-size:0.82rem; color:var(--chalk-secondary); line-height:1.65;">
-        <span data-ar-only>• <bdi dir="ltr">Max-Flow = Min-Cut</bdi> · التوقف لما ما في مسار معزز.<br/>• <bdi dir="ltr">Gale-Shapley</bdi>: دائما ينتهي بزواج مستقر وأفضل للطرف المبادر.<br/>• <bdi dir="ltr">B&amp;B</bdi>: نقلم أي فرع <bdi dir="ltr">lb ≥ best</bdi>.<br/>• إثبات <bdi dir="ltr">NP-Complete</bdi>: (1) <bdi dir="ltr">X ∈ NP</bdi> و (2) <bdi dir="ltr">Known-NPC ≤_p X</bdi>.</span>
-        <span data-en-only>• Max-Flow = Min-Cut; halt when no augmenting path exists.<br/>• Gale-Shapley: always stable, optimal for proposers.<br/>• B&amp;B Pruning: prune any node with lb ≥ best.<br/>• NP-Complete Proof: (1) X ∈ NP AND (2) Known-NPC ≤_p X.</span>
+        <span data-ar-only>• <bdi dir="ltr">Max-Flow = Min-Cut</bdi> · التوقف لما ما في مسار معزز.<br/>• <bdi dir="ltr">B&amp;B</bdi>: نقلم أي فرع <bdi dir="ltr">lb ≥ best</bdi>.<br/>• إثبات <bdi dir="ltr">NP-Complete</bdi>: (1) <bdi dir="ltr">X ∈ NP</bdi> و (2) <bdi dir="ltr">Known-NPC ≤_p X</bdi>.</span>
+        <span data-en-only>• Max-Flow = Min-Cut; halt when no augmenting path exists.<br/>• B&amp;B Pruning: prune any node with lb ≥ best.<br/>• NP-Complete Proof: (1) X ∈ NP AND (2) Known-NPC ≤_p X.</span>
       </div>
     </div>
   `;
@@ -341,6 +341,73 @@
           numEl.appendChild(badge);
         }
       }
+    });
+  }
+
+  /* ==================== 6. SMART LOCAL VIDEO PLAYER (file:// ONLY) ==================== */
+  const LOCAL_VIDEOS = {
+    ch01: [
+      { file: 'Ch02.mp4', ar: 'Counting Sort (فيديو 02)', en: 'Counting Sort (Video 02)' },
+      { file: 'Ch04.mp4', ar: 'Horspool (فيديو 04)', en: 'Horspool (Video 04)' },
+      { file: 'Ch05.mp4', ar: 'Boyer-Moore (فيديو 05)', en: 'Boyer-Moore (Video 05)' },
+      { file: 'Ch06.mp4', ar: 'Hashing (فيديو 06)', en: 'Hashing (Video 06)' }
+    ],
+    ch02: [
+      { file: 'Ch11.mp4', ar: 'Coin-Row & Change-Making (فيديو 11)', en: 'Coin-Row & Change-Making (Video 11)' },
+      { file: 'Ch14.mp4', ar: 'Warshall (فيديو 14)', en: 'Warshall (Video 14)' }
+    ],
+    ch03: [
+      { file: 'Ch17.mp4', ar: 'Kruskal MST (فيديو 17)', en: 'Kruskal MST (Video 17)' },
+      { file: 'Ch18A.mp4', ar: 'Dijkstra (فيديو 18A)', en: 'Dijkstra (Video 18A)' },
+      { file: 'Ch18B.mp4', ar: 'Huffman Coding (فيديو 18B)', en: 'Huffman Coding (Video 18B)' }
+    ],
+    ch04: [
+      { file: 'Ch19.mp4', ar: 'مقدمة التحسين التكراري (فيديو 19)', en: 'Iterative Improvement Intro (Video 19)' },
+      { file: 'Ch22.mp4', ar: 'Max Flow / Ford-Fulkerson (فيديو 22)', en: 'Max Flow / Ford-Fulkerson (Video 22)' },
+      { file: 'Ch23.mp4', ar: 'Maximum Bipartite Matching (فيديو 23)', en: 'Maximum Bipartite Matching (Video 23)' }
+    ],
+    ch05: [
+      { file: 'Ch25.mp4', ar: 'Backtracking (فيديو 25)', en: 'Backtracking (Video 25)' },
+      { file: 'Ch26.mp4', ar: 'Branch & Bound (فيديو 26)', en: 'Branch & Bound (Video 26)' }
+    ],
+    ch06: [
+      { file: 'Ch27.mp4', ar: 'P, NP & NP-Complete (فيديو 27)', en: 'P, NP & NP-Complete (Video 27)' }
+    ]
+  };
+
+  if (window.location.protocol === 'file:' && chMatch && LOCAL_VIDEOS[chMatch[0]] && mainEl) {
+    const vids = LOCAL_VIDEOS[chMatch[0]];
+    const vBox = document.createElement('details');
+    vBox.className = 'derive-box';
+    vBox.style.marginBlockEnd = '20px';
+    vBox.style.background = 'var(--walnut-900)';
+    vBox.style.color = 'var(--chalk-primary)';
+    vBox.style.borderColor = 'var(--walnut-line)';
+    vBox.style.borderInlineStartColor = 'var(--brass-bright)';
+    const pills = vids.map((v, idx) =>
+      '<button type="button" class="ctrl-btn' + (idx === 0 ? ' primary' : '') + '" data-vfile="../videos/' + v.file + '">' +
+      '<span data-ar-only>' + v.ar + '</span><span data-en-only>' + v.en + '</span></button>'
+    ).join('');
+    vBox.innerHTML =
+      '<summary style="color:var(--brass-bright); margin-block-start:0;">' +
+      '<span data-ar-only>فيديوهات الشرح المحلية لهذا الفصل (' + vids.length + ' فيديو)</span>' +
+      '<span data-en-only>Local Chapter Video Explanations (' + vids.length + ' videos)</span>' +
+      '</summary>' +
+      '<div style="margin-top:12px;">' +
+      '<div class="ctrl-group" style="margin-bottom:12px;">' + pills + '</div>' +
+      '<video id="local-ch-video" controls preload="metadata" style="width:100%; max-height:460px; border-radius:8px; background:#000;" src="../videos/' + vids[0].file + '"></video>' +
+      '</div>';
+    const secNav = mainEl.querySelector('.section-nav');
+    if (secNav) secNav.after(vBox); else mainEl.prepend(vBox);
+
+    const vEl = vBox.querySelector('#local-ch-video');
+    vBox.querySelectorAll('button[data-vfile]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        vBox.querySelectorAll('button[data-vfile]').forEach(b => b.classList.remove('primary'));
+        btn.classList.add('primary');
+        vEl.src = btn.dataset.vfile;
+        vEl.play().catch(() => {});
+      });
     });
   }
 })();

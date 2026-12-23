@@ -45,110 +45,6 @@
   }
   .metric-pill strong { color: var(--brass-bright); }
   .metric-pill.ok strong { color: var(--verdigris-bright); }
-
-  /* Gale-Shapley Stable Marriage Arena */
-  .gs-arena {
-    display: grid;
-    grid-template-columns: minmax(190px, 1fr) minmax(180px, 0.9fr) minmax(190px, 1fr);
-    gap: 14px;
-    align-items: center;
-  }
-  @media (max-width: 720px) {
-    .gs-arena { grid-template-columns: 1fr; }
-  }
-  .gs-col {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .gs-col-head {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--brass-bright);
-    text-align: center;
-    margin-bottom: 2px;
-  }
-  .gs-card {
-    background: var(--walnut-800);
-    border: 1.5px solid var(--walnut-line);
-    border-radius: var(--r-ctrl);
-    padding: 10px 12px;
-    transition: border-color 180ms ease, background-color 180ms ease, transform 180ms var(--ease-kinetic);
-  }
-  .gs-card.active-man {
-    border-color: var(--brass-bright);
-    background: rgba(216, 166, 66, 0.14);
-  }
-  .gs-card.matched {
-    border-color: var(--verdigris-bright);
-    background: rgba(73, 179, 136, 0.14);
-  }
-  .gs-card.rejected-flash {
-    border-color: var(--vermilion-bright);
-    background: rgba(224, 99, 83, 0.2);
-  }
-  .gs-card.clickable { cursor: pointer; }
-  .gs-card.clickable:hover {
-    border-color: var(--brass-bright);
-    transform: translateY(-2px);
-  }
-  .gs-name-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 6px;
-  }
-  .gs-name {
-    font-weight: 700;
-    font-size: 0.95rem;
-    color: var(--chalk-primary);
-  }
-  .gs-badge {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    padding: 2px 7px;
-    border-radius: 4px;
-    background: rgba(244, 239, 230, 0.08);
-    color: var(--chalk-secondary);
-  }
-  .gs-badge.engaged {
-    background: rgba(73, 179, 136, 0.22);
-    color: var(--verdigris-bright);
-  }
-  .gs-prefs {
-    display: flex;
-    gap: 5px;
-    flex-wrap: wrap;
-  }
-  .gs-pref {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    padding: 2px 7px;
-    border-radius: 4px;
-    background: var(--walnut-950);
-    border: 1px solid var(--walnut-line);
-    color: var(--chalk-secondary);
-  }
-  .gs-pref.next-pick {
-    border-color: var(--brass-bright);
-    color: var(--brass-bright);
-    font-weight: 700;
-  }
-  .gs-pref.used {
-    opacity: 0.35;
-    text-decoration: line-through;
-  }
-  .gs-pref.current-mate {
-    border-color: var(--verdigris-bright);
-    background: rgba(73, 179, 136, 0.2);
-    color: #fff;
-    font-weight: 700;
-  }
-  .gs-svg-mid {
-    width: 100%;
-    height: 250px;
-    display: block;
-  }
 </style>
 </head>
 <body>
@@ -187,8 +83,8 @@
   <section class="hero-stage">
     <div class="hero-copy">
       <div class="hero-meta">
-        <span data-en-only>Decks 19, 22, 23, 24 · Final Scope Only</span>
-        <span data-ar-only>سلايدات 19 و 22 و 23 و 24 · داخل بالفاينل بس</span>
+        <span data-en-only>Decks 19, 22, 23 · Final Scope Only</span>
+        <span data-ar-only>سلايدات 19 و 22 و 23 · داخل بالفاينل بس</span>
         <span data-en-only>Excluded: Simplex Method</span>
         <span data-ar-only>محذوف: <bdi dir="ltr">Simplex Method</bdi></span>
       </div>
@@ -196,8 +92,8 @@
       <h1 data-en-only>Iterative Improvement</h1>
       <h1 data-ar-only>التحسين التكراري <bdi dir="ltr">Iterative Improvement</bdi></h1>
 
-      <p data-en-only>Start from any feasible solution and keep applying small local upgrades until no improvement remains. Push flow through residual backward pipes in Ford-Fulkerson, flip alternating paths in Bipartite Matching, and resolve blocking pairs in Gale-Shapley.</p>
-      <p data-ar-only>تبدأ بحل مقبول وتقعد تحسّنه بخطوات صغيرة لين توقف وما عاد تقدر تزيد. جرّب دفع التدفق عبر الأنابيب العكسية بـ <bdi dir="ltr">Ford-Fulkerson</bdi>، والمطابقة الثنائية القصوى، وحل مسألة الزواج المستقر <bdi dir="ltr">Gale-Shapley</bdi> بيدك.</p>
+      <p data-en-only>Start from any feasible solution and keep applying small local upgrades until no improvement remains. Push flow through residual backward pipes in Ford-Fulkerson and flip alternating augmenting paths in Maximum Bipartite Matching.</p>
+      <p data-ar-only>تبدأ بحل مقبول وتقعد تحسّنه بخطوات صغيرة لين توقف وما عاد تقدر تزيد. جرّب دفع التدفق عبر الأنابيب العكسية بـ <bdi dir="ltr">Ford-Fulkerson</bdi>، وتعلّم كيف تعكس المسارات التعزيزية المتناوبة في المطابقة الثنائية القصوى.</p>
 
       <div class="hero-actions">
         <a class="btn-primary" href="#sec-maxflow">
@@ -205,9 +101,9 @@
           <span data-ar-only>ابدأ بشبكة أقصى تدفق</span>
           <svg class="icon-dir" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
         </a>
-        <a class="btn-secondary" href="#sec-marriage">
-          <span data-en-only>Jump to Gale-Shapley Arena</span>
-          <span data-ar-only>روح لساحة <bdi dir="ltr">Gale-Shapley</bdi></span>
+        <a class="btn-secondary" href="#sec-matching">
+          <span data-en-only>Jump to Bipartite Matching</span>
+          <span data-ar-only>روح للمطابقة الثنائية</span>
         </a>
       </div>
     </div>
@@ -257,8 +153,7 @@
     <a class="section-chip" href="#sec-intro"><span class="num">01</span><span data-en-only>Core Paradigm</span><span data-ar-only>فكرة التحسين التكراري</span></a>
     <a class="section-chip" href="#sec-maxflow"><span class="num">02</span><span data-en-only>Maximum Flow &amp; Min-Cut</span><span data-ar-only>أقصى تدفق <bdi dir="ltr">Ford-Fulkerson</bdi></span></a>
     <a class="section-chip" href="#sec-matching"><span class="num">03</span><span data-en-only>Bipartite Matching</span><span data-ar-only>المطابقة الثنائية القصوى</span></a>
-    <a class="section-chip" href="#sec-marriage"><span class="num">04</span><span data-en-only>Stable Marriage</span><span data-ar-only>الزواج المستقر <bdi dir="ltr">Gale-Shapley</bdi></span></a>
-    <a class="section-chip" href="#sec-practice"><span class="num">05</span><span data-en-only>Exam Practice</span><span data-ar-only>تمارين الفاينل</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">04</span><span data-en-only>Exam Practice</span><span data-ar-only>تمارين الفاينل</span></a>
   </nav>
 
   <!-- ==================== SECTION 01: INTRO (DECK 19) ==================== -->
@@ -298,13 +193,11 @@
         <ul data-en-only>
           <li><strong>Maximum Flow Problem</strong> (Ford-Fulkerson / Shortest-Augmenting-Path &amp; Max-Flow Min-Cut).</li>
           <li><strong>Maximum Matching in Bipartite Graphs</strong> (Augmenting paths alternating between unmatched and matched edges).</li>
-          <li><strong>Stable Marriage Problem</strong> (Gale-Shapley proposal algorithm, blocking pairs, man-optimality).</li>
-          <li><em>Note: Simplex Method &amp; Linear Programming tables are officially excluded from the Final Exam.</em></li>
+          <li><em>Note: Simplex Method &amp; Linear Programming tables are excluded from the Final Exam.</em></li>
         </ul>
         <ul data-ar-only>
           <li><strong>مسألة أقصى تدفق (<bdi dir="ltr">Maximum Flow</bdi>):</strong> خوارزمية <bdi dir="ltr">Ford-Fulkerson</bdi> وأقصر مسار تعزيزي ونظرية <bdi dir="ltr">Max-Flow Min-Cut</bdi>.</li>
           <li><strong>المطابقة القصوى بالرسم الثنائي (<bdi dir="ltr">Bipartite Matching</bdi>):</strong> استخدام المسار التعزيزي المتناوب.</li>
-          <li><strong>مسألة الزواج المستقر (<bdi dir="ltr">Stable Marriage</bdi>):</strong> خوارزمية <bdi dir="ltr">Gale-Shapley</bdi> وكشف الـ <bdi dir="ltr">Blocking Pair</bdi>.</li>
           <li><em>تنبيه: طريقة <bdi dir="ltr">Simplex Method</bdi> محذوفة من الفاينل.</em></li>
         </ul>
       </div>
@@ -463,94 +356,11 @@
     </div>
   </article>
 
-  <!-- ==================== SECTION 04: STABLE MARRIAGE (DECK 24) ==================== -->
-  <article class="sheet" id="sec-marriage">
-    <div class="sheet-header">
-      <h2 data-en-only>04 · The Stable Marriage Problem (Gale-Shapley Algorithm)</h2>
-      <h2 data-ar-only>04 · مسألة الزواج المستقر (<bdi dir="ltr">Gale-Shapley</bdi>)</h2>
-      <span class="sheet-tag"><span data-en-only>Deck 24 · Slides 1–35</span><span data-ar-only>ملف 24 · سلايدات 1–35</span></span>
-    </div>
-
-    <div class="intuition-panel">
-      <h3 data-en-only>Core Mental Model</h3>
-      <h3 data-ar-only>الفكرة ببساطة</h3>
-      <p data-en-only>Given <code>n</code> men and <code>n</code> women, each with a strict preference list (no ties), a <strong>marriage matching M</strong> pairs everyone 1-to-1. A pair <code>(m, w)</code> NOT in <code>M</code> is a <strong>Blocking Pair</strong> if <code>m</code> prefers <code>w</code> over his current mate AND <code>w</code> prefers <code>m</code> over her current mate. A matching is <strong>Stable</strong> if it has zero blocking pairs.</p>
-      <p data-ar-only>عندنا <bdi dir="ltr">n</bdi> رجال و <bdi dir="ltr">n</bdi> نساء، وكل شخص مرتب تفضيلاته بدون تعادل. الزوج <bdi dir="ltr">(m, w)</bdi> غير المرتبطين ببعض يسمى <strong>زوج حاجز (<bdi dir="ltr">Blocking Pair</bdi>)</strong> لو <bdi dir="ltr">m</bdi> يفضل <bdi dir="ltr">w</bdi> على زوجته الحالية وبنفس الوقت <bdi dir="ltr">w</bdi> تفضل <bdi dir="ltr">m</bdi> على زوجها الحالي. الزواج يكون <strong>مستقر (<bdi dir="ltr">Stable</bdi>)</strong> لو ما في ولا <bdi dir="ltr">Blocking Pair</bdi>.</p>
-    </div>
-
-    <div class="formula-sheet">
-      <div class="formula-title" data-en-only>Gale-Shapley Bounds &amp; Optimality (Deck 24, Slides 33–34) — Hover any symbol</div>
-      <div class="formula-title" data-ar-only>تحليل خوارزمية <bdi dir="ltr">Gale-Shapley</bdi> (سلايدات 33–34) — مرّر الماوس على أي رمز</div>
-      <div class="formula-math">
-        <math display="block" style="font-size:1.12rem;">
-          <mtext>Max Proposals:&nbsp;</mtext>
-          <msup class="term-tip" data-term="gs_n2"><mi>n</mi><mn>2</mn></msup>
-          <mspace width="1.6em"/>
-          <mtext>Result:&nbsp;</mtext>
-          <mtext class="term-tip" data-term="man_opt">Always Stable &amp; Man-Optimal (Woman-Pessimal)</mtext>
-        </math>
-      </div>
-      <div class="symbol-key">
-        <div><code>≤ n² iterations</code> — <span data-en-only>Each of <code>n</code> men proposes to each of <code>n</code> women at most once</span><span data-ar-only>كل رجل من الـ <bdi dir="ltr">n</bdi> يتقدم لكل امرأة مرة وحدة بالكثير</span></div>
-        <div><code>Blocking Pair</code> — <span data-en-only>Unmatched <code>(m, w)</code> who mutually prefer each other over current mates</span><span data-ar-only>اثنين مو مرتبطين ببعض وكل واحد يفضل الثاني على شريكه الحالي</span></div>
-        <div><code>Not Gender Neutral</code> — <span data-en-only>Proposers get their best stable match; receivers get their worst stable match</span><span data-ar-only>الخوارزمية تنحاز للي يتقدم أول؛ الرجال ياخذون أفضل خيار مستقر ممكن لهم</span></div>
-      </div>
-    </div>
-
-    <!-- KINETIC STAGE 2: GALE-SHAPLEY STABLE MARRIAGE ARENA -->
-    <section class="kinetic-stage" aria-label="Gale-Shapley Stable Marriage Interactive Arena">
-      <div class="stage-top">
-        <div>
-          <div class="stage-title" data-en-only>Interactive Apparatus · Gale-Shapley Arena (Deck 24 Exact Table: Bob, Jim, Tom × Ann, Lea, Sue)</div>
-          <div class="stage-title" data-ar-only>جهاز التفاعل · ساحة <bdi dir="ltr">Gale-Shapley</bdi> (جدول سلايد 24: <bdi dir="ltr">Bob, Jim, Tom</bdi>)</div>
-          <div class="stage-subtitle" data-en-only>Watch proposals fly, rejections bounce, and Lea dump Bob for Tom — or click the next proposal yourself in DIY mode!</div>
-          <div class="stage-subtitle" data-ar-only>شوف عروض الزواج والرفض ولحظة ما <bdi dir="ltr">Lea</bdi> تترك <bdi dir="ltr">Bob</bdi> عشان <bdi dir="ltr">Tom</bdi>، أو اضغط على الاختيار الصح بيدك!</div>
-        </div>
-        <div class="mode-chooser">
-          <button class="mode-btn active" data-gs-mode="demo"><span data-en-only>Watch Demo</span><span data-ar-only>ورّني أول</span></button>
-          <button class="mode-btn" data-gs-mode="diy"><span data-en-only>Run Yourself</span><span data-ar-only>جرّب بيدك</span></button>
-        </div>
-      </div>
-
-      <div class="stage-legend">
-        <span class="leg-item"><span class="leg-dot" style="background:var(--brass-bright);"></span><span data-en-only>Active free proposer / top unproposed pick</span><span data-ar-only>المتقدم الحر الحالي وأول خيار بقائمته</span></span>
-        <span class="leg-item"><span class="leg-dot" style="background:var(--verdigris-bright);"></span><span data-en-only>Current engagement</span><span data-ar-only>خطوبة حالية</span></span>
-        <span class="leg-item"><span class="leg-dot" style="background:var(--vermilion-bright);"></span><span data-en-only>Rejected proposal / dumped fiancé</span><span data-ar-only>رفض أو فك خطوبة</span></span>
-      </div>
-
-      <div class="track-viewport">
-        <div class="gs-arena">
-          <div class="gs-col" id="gs-men-col"></div>
-          <svg id="gs-svg" class="gs-svg-mid" viewBox="0 0 220 250" xmlns="http://www.w3.org/2000/svg"></svg>
-          <div class="gs-col" id="gs-women-col"></div>
-        </div>
-      </div>
-
-      <div class="stage-controls">
-        <div class="ctrl-group">
-          <button class="ctrl-btn primary" id="gs-btn-step"><span data-en-only>Next Proposal</span><span data-ar-only>العرض الجاي</span></button>
-          <button class="ctrl-btn" id="gs-btn-reset"><span data-en-only>Reset</span><span data-ar-only>إعادة من الأول</span></button>
-          <button class="ctrl-btn" id="gs-btn-rand"><span data-en-only>🎲 Random Preferences</span><span data-ar-only>🎲 تفضيلات عشوائية</span></button>
-        </div>
-      </div>
-      <div class="stage-status" id="gs-status"></div>
-    </section>
-
-    <details class="derive-box">
-      <summary>
-        <span data-en-only>Exam Trap (Deck 24, Slide 8): Why is M = {(Bob, Ann), (Jim, Lea), (Tom, Sue)} UNSTABLE?</span>
-        <span data-ar-only>فخ بالامتحان (سلايد 8): ليش التطابق <bdi dir="ltr">{(Bob, Ann), (Jim, Lea), (Tom, Sue)}</bdi> مو مستقر؟</span>
-      </summary>
-      <p data-en-only style="margin-block:8px 0;">Check the unmatched pair <code>(Bob, Lea)</code>: Bob's list is <code>Lea &gt; Ann &gt; Sue</code>, so Bob prefers Lea over Ann. Lea's list is <code>Tom &gt; Bob &gt; Jim</code>, so Lea prefers Bob over Jim. Since BOTH prefer each other over their assigned partners, <code>(Bob, Lea)</code> is a <strong>blocking pair</strong> → unstable!</p>
-      <p data-ar-only style="margin-block:8px 0;">شيك على <bdi dir="ltr">(Bob, Lea)</bdi>: قائمة <bdi dir="ltr">Bob</bdi> هي <bdi dir="ltr">Lea &gt; Ann &gt; Sue</bdi> يعني يفضل <bdi dir="ltr">Lea</bdi> على <bdi dir="ltr">Ann</bdi>. وقائمة <bdi dir="ltr">Lea</bdi> هي <bdi dir="ltr">Tom &gt; Bob &gt; Jim</bdi> يعني تفضل <bdi dir="ltr">Bob</bdi> على <bdi dir="ltr">Jim</bdi>. الاثنين يفضلون بعض على شركائهم الحاليين، يعني <bdi dir="ltr">(Bob, Lea)</bdi> يعتبر <bdi dir="ltr">Blocking Pair</bdi> والتطابق غير مستقر!</p>
-    </details>
-  </article>
-
-  <!-- ==================== SECTION 05: EXAM PRACTICE ==================== -->
+  <!-- ==================== SECTION 04: EXAM PRACTICE ==================== -->
   <article class="sheet" id="sec-practice">
     <div class="sheet-header">
-      <h2 data-en-only>05 · Chapter 04 Exam Practice (Instant-Graded)</h2>
-      <h2 data-ar-only>05 · تمارين الفاينل للفصل الرابع (تصحيح فوري)</h2>
+      <h2 data-en-only>04 · Chapter 04 Exam Practice (Instant-Graded)</h2>
+      <h2 data-ar-only>04 · تمارين الفاينل للفصل الرابع (تصحيح فوري)</h2>
       <span class="sheet-tag"><span data-en-only>Rule 13 · Test After Teaching</span><span data-ar-only>اختبر فهمك بعد الشرح</span></span>
     </div>
 
@@ -590,18 +400,18 @@
 
     <div class="mcq-card" data-ans="a">
       <div class="mcq-q">
-        <span data-en-only>3. Which statement is TRUE about the men-proposing Gale-Shapley Stable Marriage algorithm on <code>n</code> men and <code>n</code> women?</span>
-        <span data-ar-only>3. أي عبارة صح عن خوارزمية <bdi dir="ltr">Gale-Shapley</bdi> لما الرجال هم اللي يتقدمون لـ <bdi dir="ltr">n</bdi> نساء؟</span>
+        <span data-en-only>3. By the Max-Flow Min-Cut Theorem, when Ford-Fulkerson terminates with no augmenting path from source to sink, the maximum flow equals:</span>
+        <span data-ar-only>3. حسب نظرية <bdi dir="ltr">Max-Flow Min-Cut</bdi>، لما توقف خوارزمية <bdi dir="ltr">Ford-Fulkerson</bdi> وما يبقَ أي مسار تعزيزي، فإن أقصى تدفق يساوي:</span>
       </div>
       <div class="mcq-opts">
-        <button class="mcq-opt" data-opt="a"><span data-en-only>It terminates in at most n² proposals and always yields a man-optimal stable matching</span><span data-ar-only>تخلص بحد أقصى <bdi dir="ltr">n²</bdi> عرض زواج ودايما تعطي تطابق مستقر وأفضل للرجال (<bdi dir="ltr">Man-Optimal</bdi>)</span></button>
-        <button class="mcq-opt" data-opt="b"><span data-en-only>It is completely gender-neutral and gives the same result regardless of who proposes</span><span data-ar-only>محايدة تماما وتعطي نفس النتيجة سواء تقدموا الرجال أو النساء</span></button>
-        <button class="mcq-opt" data-opt="c"><span data-en-only>It may fail to terminate if a woman rejects two men</span><span data-ar-only>ممكن ما توقف لو امرأة رفضت رجلين</span></button>
-        <button class="mcq-opt" data-opt="d"><span data-en-only>It requires exponential O(2ⁿ) proposals in the worst case</span><span data-ar-only>تحتاج وقت أسي <bdi dir="ltr">O(2ⁿ)</bdi> بأسوأ حالة</span></button>
+        <button class="mcq-opt" data-opt="a"><span data-en-only>The minimum total capacity of edges going from the reachable set S to the unreachable set T</span><span data-ar-only>أصغر مجموع لسعات الحواف الخارجة من مجموعة العقد الموصلة <bdi dir="ltr">S</bdi> إلى المجموعة المقطوعة <bdi dir="ltr">T</bdi></span></button>
+        <button class="mcq-opt" data-opt="b"><span data-en-only>The sum of capacities of all edges in the entire network</span><span data-ar-only>مجموع سعات كل الحواف بالشبكة كلها</span></button>
+        <button class="mcq-opt" data-opt="c"><span data-en-only>The largest single edge capacity leaving the source</span><span data-ar-only>أكبر سعة لحافة وحدة طالعة من المصدر</span></button>
+        <button class="mcq-opt" data-opt="d"><span data-en-only>The number of vertices in the shortest augmenting path</span><span data-ar-only>عدد العقد في أقصر مسار تعزيزي</span></button>
       </div>
       <div class="mcq-fb">
-        <span data-en-only>No man ever proposes to the same woman twice, so at most <code>n²</code> proposals occur. It is guaranteed to produce a stable matching that is <strong>man-optimal</strong> (and woman-pessimal).</span>
-        <span data-ar-only>ما في رجل يتقدم لنفس المرأة مرتين، يعني حدها الأقصى <bdi dir="ltr">n²</bdi> عرض. وتضمن تطابق مستقر ينحاز للي يتقدمون (<bdi dir="ltr">Man-Optimal</bdi>).</span>
+        <span data-en-only>At termination, let <code>S</code> be all vertices reachable from Source <code>1</code> via residual edges and <code>T = V − S</code>. Every edge from <code>S</code> to <code>T</code> is saturated, and their total capacity equals the Maximum Flow!</span>
+        <span data-ar-only>عند التوقف، <bdi dir="ltr">S</bdi> هي كل العقد اللي نقدر نوصل لها من المصدر عبر الشبكة المتبقية، وكل حافة طالعة من <bdi dir="ltr">S</bdi> إلى <bdi dir="ltr">T</bdi> تكون ممتلئة بالكامل، ومجموع سعاتها يساوي أقصى تدفق!</span>
       </div>
     </div>
   </article>
